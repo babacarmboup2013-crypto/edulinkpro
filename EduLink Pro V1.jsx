@@ -2212,8 +2212,21 @@ function GlobalStyles({ dark }) {
       .sygenop-cta{ background:var(--gold)!important; color:#0a1e3d!important; font-weight:700; box-shadow:0 8px 24px -8px rgba(255,209,0,.55); transition:transform .2s cubic-bezier(.2,0,0,1), box-shadow .2s, background .2s; }
       .sygenop-cta:hover{ background:#ffd100!important; color:#0a1e3d!important; transform:translateY(-1px); box-shadow:0 12px 28px -8px rgba(255,209,0,.75); }
       .sygenop-eyebrow{ font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); line-height:1.2; }
-      .sygenop-login-input{ border-radius:12px!important; padding-top:14px!important; padding-bottom:14px!important; font-size:14px; }
-      .sygenop-login-input:focus{ border-color:var(--gold)!important; box-shadow:0 0 0 4px rgba(255,209,0,.18)!important; }
+      .sygenop-auth{ font-family:'Geist','IBM Plex Sans',sans-serif!important; color:#16233d; }
+      .sygenop-auth h1,.sygenop-auth h2.auth-serif{ font-family:'Source Serif 4',Georgia,serif!important; }
+      .sygenop-auth label{ color:#4b5371; font-size:13px; font-weight:600; }
+      .sygenop-auth .sygenop-input,.sygenop-login-input{ border-color:#e6e8f0!important; border-radius:12px!important; min-height:48px; padding-top:12px!important; padding-bottom:12px!important; font-size:14px; color:#1b2a4a; background:#fff; }
+      .sygenop-auth .sygenop-input::placeholder,.sygenop-login-input::placeholder{ color:#a9b0c2; }
+      .sygenop-auth .sygenop-input:focus,.sygenop-login-input:focus{ border-color:#c89b3c!important; box-shadow:0 0 0 4px rgba(200,155,60,.14)!important; }
+      .sygenop-auth .sygenop-card{ background:#fff!important; border:1px solid #e6e8f0!important; border-radius:20px!important; box-shadow:0 1px 2px rgba(26,33,56,.04),0 24px 48px -24px rgba(26,33,56,.20)!important; transition:none; }
+      .sygenop-auth .sygenop-card:hover{ transform:none; border-color:#e6e8f0!important; box-shadow:0 1px 2px rgba(26,33,56,.04),0 24px 48px -24px rgba(26,33,56,.20)!important; }
+      .sygenop-auth .sygenop-eyebrow{ color:#8a6a1f; font-size:11px; letter-spacing:.12em; }
+      .sygenop-auth .auth-badge{ background:#f3f0e6; border:1px solid #e8dfc4; color:#8a6a1f; }
+      .sygenop-auth .auth-tab{ color:#8a92a8; }
+      .sygenop-auth .auth-tab[aria-selected="true"]{ color:#1b2a4a; }
+      .sygenop-auth .auth-tab-num{ background:#f2f4f7; color:#8a92a8; }
+      .sygenop-auth .auth-tab[aria-selected="true"] .auth-tab-num{ background:#1b2a4a; color:#fff; }
+      .sygenop-auth .auth-hint{ color:#8a92a8; font-size:12px; line-height:1.6; }
       .sygenop-input{ width:100%; padding:.65rem .9rem; border-radius:.65rem; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:.9rem; transition:border-color .2s, box-shadow .2s; }
 
       /* ---------- Tableaux : lisibilité + lignes alternées + survol ---------- */
@@ -2478,9 +2491,13 @@ function LoginClock() {
   const d = now.toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
   const date = d.charAt(0).toUpperCase() + d.slice(1);
   return (
-    <div className="mt-8 lg:mt-12 flex flex-col items-center" data-testid="login-clock">
-      <div className="text-[48px] lg:text-[64px] font-bold leading-none tabular-nums tracking-wide">{time}</div>
-      <div className="mt-3 text-sm lg:text-base font-semibold opacity-90">{date}</div>
+    <div className="mt-8 flex flex-col items-center text-center" data-testid="login-clock">
+      <div className="text-[64px] font-extrabold leading-none tracking-tight tabular-nums sm:text-[76px]">{time}</div>
+      <div className="mt-4 text-[15px] font-medium tracking-wide text-white/70 sm:text-[18px]">{date}</div>
+      <div className="mt-9 h-px w-16 bg-white/25" />
+      <p className="mt-6 max-w-[320px] text-[13px] leading-relaxed text-white/60">
+        Portail sécurisé EduLink Pro — gestion scolaire, suivis, évaluations et administration.
+      </p>
     </div>
   );
 }
@@ -2788,99 +2805,88 @@ const entered = String(code).trim();
     ...(tab === 'ief' ? [{ id: 'ief', label: 'IEF', icon: Building2 }] : []),
     ...(tab === 'admin' ? [{ id: 'admin', label: 'Super Admin', icon: UserCog }] : []),
   ];
-  if (adminOnly) tabs.length = 0;
+  const visibleTabs = adminOnly ? [{ id: 'admin', label: 'Super Admin', icon: UserCog }] : tabs;
+  const activeTabIndex = Math.max(0, visibleTabs.findIndex((t) => t.id === tab));
 
   return (
-    <div className="sygenop-root relative flex flex-col lg:flex-row min-h-screen" style={{ padding: 0 }} data-testid="login-split">
+    <div className="sygenop-root sygenop-auth grid min-h-screen w-full grid-cols-1 overflow-hidden lg:grid-cols-2" style={{ padding: 0, background: '#f2f4f7' }} data-testid="login-split">
       <GlobalStyles dark={dark} />
       {onBack && (
         <button
           type="button"
           onClick={onBack}
           title="Retour à l'accueil"
-          className="absolute"
-          style={{
-            top: 18, left: 18, zIndex: 70, cursor: 'pointer',
-            width: 42, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            borderRadius: '50%', border: '2px solid var(--gold, #ffd100)',
-            background: 'rgba(255,255,255,.92)', backdropFilter: 'blur(6px)',
-            boxShadow: '0 6px 16px -6px rgba(10,30,61,.45)', color: 'var(--green-d, #0a1e3d)',
-          }}
+          className="absolute left-5 top-5 z-20 flex size-[42px] items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20"
+          style={{ zIndex: 70 }}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h5v-6h4v6h5V9.5" /></svg>
         </button>
       )}
-      {/* Panneau gauche : identité EduLink Pro, heure et date */}
-      <aside className="relative flex flex-col items-center justify-center text-white text-center px-6 py-10 lg:w-1/2 lg:min-h-screen overflow-hidden" style={{ background: 'linear-gradient(160deg,#0a1e3d 0%,#0d2a5c 55%,#0b3d91 100%)' }}>
-        <div aria-hidden="true" style={{ position: 'absolute', top: '-12%', right: '-14%', width: 420, height: 420, borderRadius: '50%', background: 'rgba(255,255,255,.05)' }} />
-        <div aria-hidden="true" style={{ position: 'absolute', bottom: '-18%', left: '-12%', width: 360, height: 360, borderRadius: '50%', background: 'rgba(255,209,0,.06)' }} />
-        {/* Filigrane : logo EduLink */}
-        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', zIndex: 0 }}>
-          <img src={`${import.meta.env.BASE_URL}edulink-logo-icon.png`} alt="" style={{ width: 'min(560px, 92%)', height: 'auto', opacity: 0.09 }} />
-        </div>
-        <div className="relative flex flex-col items-center" style={{ zIndex: 1 }}>
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.18em]" style={{ background: 'rgba(255,209,0,.14)', border: '1px solid rgba(255,209,0,.35)', color: '#ffd100' }}>
-            Accès sécurisé · V1
+      {/* Panneau gauche : identité, horloge et date (inspiré du portail IEF) */}
+      <aside
+        className="relative flex min-h-[300px] flex-col items-center justify-center overflow-hidden px-6 py-14 text-center text-white lg:min-h-dvh lg:px-12"
+        style={{ background: 'linear-gradient(150deg,#1b2a4a 0%,#101c33 72%)' }}
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 size-[300px] rounded-full bg-white/[0.06]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 size-[350px] rounded-full bg-white/[0.04]" />
+        <div aria-hidden="true" className="pointer-events-none absolute left-[-40px] top-[40%] size-[150px] rounded-full bg-white/[0.05]" />
+        <div className="relative z-10 flex flex-col items-center text-center">
+          <div className="mb-8 flex size-[120px] items-center justify-center rounded-[26px] bg-white p-3 shadow-[0_20px_40px_rgba(0,0,0,0.3)]">
+            <img src={`${import.meta.env.BASE_URL}edulink-logo-icon.png`} alt="EduLink Pro" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           </div>
-          <img src={`${import.meta.env.BASE_URL}edulink-logo-icon.png`} alt="EduLink Pro" style={{ width: 128, height: 128, objectFit: 'contain', filter: 'drop-shadow(0 0 1.5px rgba(255,255,255,.7)) drop-shadow(0 12px 22px rgba(0,0,0,.45))' }} />
-          <h1 className="mt-5 text-[40px] lg:text-[52px] font-extrabold tracking-tight leading-none">
-            EduLink <span style={{ color: 'var(--gold, #ffd100)' }}>Pro</span>
-          </h1>
-          <p className="mt-2 text-xs lg:text-sm opacity-80">La plateforme intelligente de gestion scolaire</p>
           <LoginClock />
         </div>
-        <div className="relative mt-8 lg:mt-0 lg:absolute lg:left-0 lg:right-0 lg:bottom-4 flex flex-col items-center gap-2 px-4" style={{ zIndex: 1 }}>
-          <div className="text-[11px] font-medium tracking-wide opacity-70">
-            © {new Date().getFullYear()} EduLink Pro — Built by <b>InTechSoft Enterprises</b>
-          </div>
-          <div className="flex items-center justify-center" style={{ background: '#fff', borderRadius: 10, padding: '5px 14px', boxShadow: '0 6px 16px -8px rgba(0,0,0,.5)' }}>
-            <img src={`${import.meta.env.BASE_URL}gis-logo.jpg`} alt="Groupe InTechSoft Enterprises" style={{ height: 'auto', width: 'min(190px, 60vw)', display: 'block' }} />
-          </div>
+        <div className="absolute bottom-6 z-10 text-center text-[11px] text-white/35">
+          © {new Date().getFullYear()} EduLink Pro — Built by InTechSoft Enterprises
         </div>
       </aside>
 
       {/* Panneau droit : connexion */}
-      <div className="relative flex-1 flex items-center justify-center p-6 py-10 overflow-hidden">
-        {/* Filigrane : logo EduLink */}
-        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', zIndex: 0 }}>
-          <img src={`${import.meta.env.BASE_URL}edulink-logo-icon.png`} alt="" style={{ width: 'min(620px, 96%)', height: 'auto', opacity: 0.05 }} />
-        </div>
-        <div className="relative w-full max-w-md" style={{ zIndex: 1 }}>
-        <div className="mb-6">
-          <div className="sygenop-eyebrow mb-1">Espace utilisateur</div>
-          <h2 className="text-[30px] font-extrabold text-ink">Connexion</h2>
-          <p className="text-xs mt-1 text-muted">Choisissez votre profil puis saisissez votre code d’accès.</p>
-        </div>
+      <div className="relative flex min-h-[300px] items-center justify-center bg-[#f6f7fb] px-5 py-12 sm:px-8 lg:min-h-dvh">
+        <div className="w-full max-w-[440px]">
+          <div className="sygenop-card px-8 py-9 sm:px-9 sm:py-10" style={{ position: 'relative', overflow: 'hidden' }}>
+            <div className="absolute inset-x-0 top-0 h-[3px]" style={{ background: 'linear-gradient(90deg,#c89b3c,#e0bd6d,#c89b3c)' }} />
 
-        <div className="sygenop-card px-8 py-10" style={{ position: 'relative', overflow: 'hidden' }}>
-          <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: 'var(--gold)' }} />
-          <div aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', opacity: 0.06, zIndex: 0 }}>
-            <img src={`${import.meta.env.BASE_URL}edulink-logo-icon.png`} alt="" style={{ width: 300, maxWidth: '80%', height: 'auto' }} />
-          </div>
-          <div className="relative" style={{ position: 'relative', zIndex: 1 }}>
-          {adminOnly && (
-            <div className="flex flex-col items-center gap-1 mb-6">
-              <UserCog size={22} style={{ color: 'var(--green-d)' }} />
-              <div className="font-bold text-ink">Espace Administration</div>
+            <div className="mb-6">
+              <span className="auth-badge inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.14em]">
+                <span className="size-1.5 rounded-full bg-[#c89b3c]" />
+                Espace sécurisé
+              </span>
+              <h2 className="auth-serif mt-3 text-[26px] leading-tight" style={{ color: '#16233d' }}>Connexion</h2>
+              <p className="auth-hint mt-1.5">Choisissez votre profil puis saisissez votre code d’accès.</p>
             </div>
-          )}
-          {!adminOnly && (
-          <div className="grid gap-1 mb-6 p-1 rounded-xl bg-bg" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => { setTab(t.id); setCode(''); }}
-                className="flex flex-col items-center gap-1 py-2 rounded-lg text-[11px] font-semibold transition-colors"
-                style={tab === t.id
-                  ? { background: 'var(--gold)', color: '#0a1e3d', boxShadow: '0 6px 16px -8px rgba(255,209,0,.7)' }
-                  : { color: 'var(--muted)' }}
-              >
-                <t.icon size={15} />
-                {t.label}
-              </button>
-            ))}
-          </div>
-          )}
+
+            <div className="mb-4 flex items-stretch gap-1 border-b border-[#e6e8f0]" role="tablist" aria-label="Profil de connexion">
+              {visibleTabs.map((t, index) => {
+                const Icon = t.icon;
+                const active = t.id === tab;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => { setTab(t.id); setCode(''); }}
+                    className={`auth-tab relative flex flex-1 flex-col items-center gap-1.5 pb-3 pt-1 text-[11px] font-semibold transition-colors ${active ? '' : 'hover:text-[#1b2a4a]'}`}
+                  >
+                    <span className="auth-tab-num flex size-6 items-center justify-center rounded-full text-[10px] font-bold">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <Icon size={15} strokeWidth={2} />
+                    <span className="whitespace-nowrap">{t.label}</span>
+                    {active && <span className="absolute inset-x-1 -bottom-px h-[2px] rounded-full bg-[#1b2a4a]" />}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mb-6 h-[3px] overflow-hidden rounded-full bg-[#e6e8f0]">
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{ width: `${((activeTabIndex + 1) / visibleTabs.length) * 100}%`, background: 'linear-gradient(90deg,#c89b3c,#e0bd6d)' }}
+              />
+            </div>
+
+            <div className="relative">
 
           {tab === 'school' && (
             <form onSubmit={submitSchool} className="space-y-4">
@@ -2971,18 +2977,20 @@ const entered = String(code).trim();
           </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-center gap-4 text-[11px] text-muted">
-          {tab === 'ief' && !adminOnly && (
-            <button type="button" onClick={() => { setTab('school'); setCode(''); }} className="underline opacity-80 hover:opacity-100">← Retour à la connexion</button>
-          )}
+          <div className="mt-5 flex flex-col items-center gap-1.5 text-center text-[12px]" style={{ color: '#9aa2b4' }}>
+            <div>© {new Date().getFullYear()} EduLink Pro · Accès sécurisé</div>
+            {tab === 'ief' && !adminOnly && (
+              <button type="button" onClick={() => { setTab('school'); setCode(''); }} className="underline underline-offset-2 transition-colors hover:text-[#1b2a4a]">← Retour à la connexion</button>
+            )}
+            <button
+              type="button"
+              onClick={() => setDark(!dark)}
+              className="mt-1 inline-flex items-center gap-1.5 text-[11px] transition-colors hover:text-[#1b2a4a]"
+            >
+              {dark ? <Sun size={13} /> : <Moon size={13} />} {dark ? 'Thème clair' : 'Thème sombre'}
+            </button>
+          </div>
         </div>
-        <button
-          onClick={() => setDark(!dark)}
-          className="mx-auto mt-3 flex items-center gap-2 text-xs font-medium text-muted"
-        >
-          {dark ? <Sun size={14} /> : <Moon size={14} />} {dark ? 'Thème clair' : 'Thème sombre'}
-        </button>
-      </div>
       </div>
 
     </div>
@@ -2992,18 +3000,24 @@ const entered = String(code).trim();
 function CodeField({ code, setCode, show, setShow, label }) {
   return (
     <div>
-      <label className="text-xs font-semibold block mb-1 text-muted">{label}</label>
+      <label className="mb-1.5 block">{label}</label>
       <div className="relative">
-        <KeyRound size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+        <KeyRound size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" style={{ color: '#a9b0c2' }} />
         <input
           type={show ? 'text' : 'password'}
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          className="w-full pl-9 pr-9 rounded-lg border text-sm sygenop-input sygenop-login-input"
+          className="sygenop-input sygenop-login-input h-12 w-full pl-11 pr-12"
           placeholder="••••••"
         />
-        <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted">
-          {show ? <EyeOff size={15} /> : <Eye size={15} />}
+        <button
+          type="button"
+          onClick={() => setShow(!show)}
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 transition-colors hover:bg-[#f6f7fb]"
+          style={{ color: '#a9b0c2' }}
+          aria-label={show ? 'Masquer le code' : 'Afficher le code'}
+        >
+          {show ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>
       </div>
     </div>
@@ -3020,24 +3034,25 @@ function CodeField({ code, setCode, show, setShow, label }) {
 function SearchPicker({ label, placeholder, query, setQuery, results, loading, selected, onSelect, onClear, disabled, emptyHint, getKey, renderOption, minChars = 2 }) {
   return (
     <div>
-      <label className="text-xs font-semibold block mb-1 text-muted">{label}</label>
+      <label className="mb-1.5 block">{label}</label>
       {selected ? (
         <div
-          className="w-full px-3 py-3 rounded-lg border text-sm flex items-center justify-between gap-2 sygenop-input"
+          className="flex h-12 w-full items-center justify-between gap-2 rounded-xl border px-4 text-sm sygenop-input sygenop-login-input"
         >
           <span className="truncate">{renderOption(selected)}</span>
-          <button type="button" onClick={onClear} className="text-xs font-semibold flex-shrink-0" style={{ color: 'var(--green-d)' }}>
+          <button type="button" onClick={onClear} className="flex-shrink-0 text-xs font-semibold" style={{ color: '#8a6a1f' }}>
             Changer
           </button>
         </div>
       ) : (
         <div className="relative">
+          <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" style={{ color: '#a9b0c2' }} />
           <input
             type="text"
             value={query}
             disabled={disabled}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full px-3 rounded-lg border text-sm disabled:opacity-50 sygenop-input sygenop-login-input"
+            className="sygenop-input sygenop-login-input h-12 w-full pl-11 pr-4 disabled:opacity-50"
             placeholder={disabled ? emptyHint : placeholder}
             autoComplete="off"
           />
@@ -3076,10 +3091,15 @@ function SubmitBtn({ children, busy }) {
     <button
       type="submit"
       disabled={busy}
-      className="sygenop-cta w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60 disabled:transform-none"
+      className="group mt-2 flex h-[50px] w-full items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-white transition-all disabled:opacity-60 disabled:transform-none"
+      style={{
+        background: 'linear-gradient(90deg,#1b2a4a,#101c33)',
+        boxShadow: '0 10px 20px -8px rgba(27,42,74,.6)',
+      }}
     >
-      {busy && <Loader2 size={15} className="animate-spin" />}
+      {busy && <Loader2 size={16} className="animate-spin" />}
       {children}
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:translate-x-1"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
     </button>
   );
 }
