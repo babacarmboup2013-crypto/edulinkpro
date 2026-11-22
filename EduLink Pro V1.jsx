@@ -12312,45 +12312,47 @@ function VisiteGuideeView({ session, setActive, hasActiveSchool, dark, agentCont
   const [step, setStep] = useState(0);
   const allowed = useMemo(() => allowedPagesFor(session || { role: '' }), [session]);
 
+  // Captures réelles des rubriques de l'application (et non des illustrations
+  // de la page d'accueil). Elles sont régénérées depuis l'interface connectée.
   const steps = [
     {
       title: 'Tableau de bord',
-      img: 'tableau-de-bord.svg',
+      img: 'reels/tableau-de-bord.jpg',
       page: 'dash',
       text: 'Le tableau de bord est votre point de départ : effectifs, indicateurs, actualités et accès rapides aux rubriques.',
       bullets: ['Vérifiez l’année et la période actives en haut de page.', 'Utilisez les raccourcis pour ouvrir une rubrique.', 'Les actualités de l’école défilent sous l’en-tête.'],
     },
     {
       title: 'Élèves & personnel',
-      img: 'eleves-personnel.svg',
+      img: 'reels/personnel.jpg',
       page: 'personnel',
       text: 'Créez d’abord les fiches du personnel, puis importez les élèves et répartissez-les dans les classes.',
-      bullets: ['Personnel : fiches, rôles de connexion et pointage.', 'IMPORTANT : importer le personnel AVANT les élèves.', ' Une école membre d’un groupe ne couvre qu’un cycle.'],
+      bullets: ['Personnel : fiches, rôles de connexion et pointage.', 'IMPORTANT : importer le personnel AVANT les élèves.', 'Une école membre d’un groupe ne couvre qu’un cycle.'],
     },
     {
       title: 'Évaluation & bulletins',
-      img: 'evaluations.svg',
+      img: 'reels/espace-eleves.jpg',
       page: 'classes',
       text: 'La saisie des notes, la synthèse et les bulletins se pilotent depuis « Classes → Espace élèves ».',
       bullets: ['Choisissez la classe et la période.', 'Saisissez les notes puis générez la synthèse.', 'Exportez les bulletins au format PDF.'],
     },
     {
       title: 'Paiements & scolarité',
-      img: 'paiements.svg',
+      img: 'reels/comptabilite.jpg',
       page: 'paiements',
       text: 'Suivez pensions, frais, recettes et impayés école par école depuis la rubrique « Comptabilité ».',
       bullets: ['Enregistrez les paiements et éditez les reçus.', 'Consultez les recettes et dépenses en temps réel.', 'GS BPEN : certaines actions demandent une double validation.'],
     },
     {
       title: 'Import, export & migrations',
-      img: 'import-export.svg',
+      img: 'reels/donnees.jpg',
       page: 'data',
       text: 'La rubrique « Données » permet d’importer vos listes et d’exporter des documents ciblés.',
       bullets: ['Importez le personnel puis les élèves.', 'Exportez listes, bulletins et états.', 'La sauvegarde complète JSON a été supprimée.'],
     },
     {
       title: 'Sécurité & rôles',
-      img: 'securite.svg',
+      img: 'reels/administration.jpg',
       page: 'admin',
       text: 'Chaque profil voit uniquement ses rubriques : direction, enseignant, comptable, secrétaire, IEF ou Super Admin.',
       bullets: ['Les codes d’accès ne sont jamais affichés aux profils lecture seule.', 'Le mode sombre se règle depuis l’en-tête.', 'Chester répond à vos questions à tout moment.'],
@@ -12376,7 +12378,7 @@ function VisiteGuideeView({ session, setActive, hasActiveSchool, dark, agentCont
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded" style={{ background: 'var(--gold-l)', color: '#8a6d00' }}>GUIDE</span>
               </div>
               <p className="text-sm text-muted mt-1">
-                Suivez les étapes illustrées, puis posez vos questions à <b>Chester</b>, l’agent IA intégré à EduLink Pro.
+                Suivez les captures réelles de chaque rubrique, puis posez vos questions à <b>Chester</b>, l’agent IA intégré à EduLink Pro.
               </p>
             </div>
           </div>
@@ -12412,12 +12414,18 @@ function VisiteGuideeView({ session, setActive, hasActiveSchool, dark, agentCont
             </div>
           </div>
 
-          <img
-            src={`${import.meta.env.BASE_URL}illustrations/${current.img}`}
-            alt={`Guide visuel : ${current.title}`}
-            className="w-full h-52 object-contain rounded-xl mt-4"
-            style={{ background: 'var(--bg)', border: '1px solid var(--line)' }}
-          />
+          <div className="relative rounded-xl mt-4 overflow-hidden" style={{ border: '1px solid var(--line)' }}>
+            <img
+              src={`${import.meta.env.BASE_URL}illustrations/${current.img}`}
+              alt={`Capture réelle de l’interface : ${current.title}`}
+              className="w-full h-56 object-cover object-top"
+              style={{ background: 'var(--bg)' }}
+            />
+            <span className="absolute bottom-2 left-2 px-2 py-1 rounded-md text-[10px] font-semibold"
+              style={{ background: 'rgba(16,28,51,.78)', color: '#fff' }}>
+              Interface réelle — {targetLabel}
+            </span>
+          </div>
 
           <h3 className="font-bold text-ink mt-4">{step + 1}. {current.title}</h3>
           <p className="text-sm text-muted mt-1">{current.text}</p>
@@ -12457,14 +12465,14 @@ function VisiteGuideeView({ session, setActive, hasActiveSchool, dark, agentCont
       </section>
 
       <section className="sygenop-card p-5">
-        <h3 className="font-bold text-ink">Tous les guides visuels</h3>
-        <p className="text-xs text-muted mt-0.5">Cliquez sur une image pour charger l’étape correspondante.</p>
+        <h3 className="font-bold text-ink">Captures réelles des rubriques</h3>
+        <p className="text-xs text-muted mt-0.5">Cliquez sur une capture pour charger l’étape correspondante.</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4">
           {steps.map((s, i) => (
             <button key={s.title} type="button" onClick={() => setStep(i)}
               className="rounded-xl border p-2 text-left transition-shadow hover:shadow-md"
               style={{ borderColor: i === step ? 'var(--gold)' : 'var(--line)', background: 'var(--panel)' }}>
-              <img src={`${import.meta.env.BASE_URL}illustrations/${s.img}`} alt={s.title} className="w-full h-20 object-contain" loading="lazy" />
+              <img src={`${import.meta.env.BASE_URL}illustrations/${s.img}`} alt={`Interface réelle : ${s.title}`} className="w-full h-20 object-cover object-top rounded-md" loading="lazy" />
               <div className="text-[11px] font-semibold text-ink mt-1 leading-tight">{s.title}</div>
             </button>
           ))}
