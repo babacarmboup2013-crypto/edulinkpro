@@ -9,7 +9,7 @@ import {
   MessageCircle, Receipt, History, Trophy, Building2, Printer, FileSpreadsheet,
   Upload, Save, RotateCcw, AlertCircle, Globe, TrendingDown, ArrowUpCircle,
   ArrowDownCircle, Scale, Package, ScanLine, FileText, Award, ClipboardCheck,
-  CalendarX, Layers
+  CalendarX, Layers, Compass
 } from 'lucide-react';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -20,6 +20,8 @@ import {
   getInstantCache, primeCacheFromServer, retrySync, clearQueue, pendingSchools, blockedSchools,
 } from './offline/syncManager';
 import ChesterWidget from './components/Chester';
+import AgentChat from './components/AgentChat';
+import { buildAgentContext } from './lib/aiAgent';
 import { invoicesPdfBlob, invoiceFileName } from './invoices/invoicePdf';
 import flagSenegal from './assets/flag-senegal.webp';
 
@@ -3163,6 +3165,13 @@ const PERSONNEL_SPACE_ITEM = {
   badge: 'V2',
 };
 
+// Rubrique de prise en main : tutoriels Chester + guides visuels.
+const VISITE_GUIDEE_ITEM = {
+  id: 'visite_guidee',
+  label: 'Visite Guidée',
+  icon: Compass,
+};
+
 const NAV_ITEMS = (session) => {
   const items = [];
   // La consultation de circonscription (« Vue d'ensemble IEF »)
@@ -3180,6 +3189,7 @@ const NAV_ITEMS = (session) => {
   if (session.role === 'teacher') {
     items.push(
       { id: 'dash', label: 'Tableau de bord', icon: LayoutDashboard, needsSchool: true },
+      VISITE_GUIDEE_ITEM,
       { id: 'actualites', label: 'Actualités', icon: MessageCircle, needsSchool: true },
       { id: 'mesdemandes', label: 'Mes demandes', icon: ClipboardCheck, needsSchool: true },
       PERSONNEL_SPACE_ITEM,
@@ -3194,11 +3204,12 @@ const NAV_ITEMS = (session) => {
     return items;
   }
   if (session.role === 'guard') {
-    return [{ id: 'gate', label: 'Contrôle portail', icon: ScanLine, needsSchool: true }, { id: 'mesdemandes', label: 'Mes demandes', icon: ClipboardCheck, needsSchool: true }];
+    return [{ id: 'gate', label: 'Contrôle portail', icon: ScanLine, needsSchool: true }, VISITE_GUIDEE_ITEM, { id: 'mesdemandes', label: 'Mes demandes', icon: ClipboardCheck, needsSchool: true }];
   }
   if (session.role === 'accountant') {
     return [
       { id: 'dash', label: 'Tableau de bord', icon: LayoutDashboard, needsSchool: true },
+      VISITE_GUIDEE_ITEM,
       { id: 'paiements', label: 'Comptabilité', icon: CreditCard, needsSchool: true },
       { id: 'mesdemandes', label: 'Mes demandes', icon: ClipboardCheck, needsSchool: true },
       PERSONNEL_SPACE_ITEM,
@@ -3209,6 +3220,7 @@ const NAV_ITEMS = (session) => {
     return [
       { id: 'dash', label: 'Tableau de bord', icon: LayoutDashboard, needsSchool: true },
       { id: 'admin', label: 'Administration', icon: Settings, needsSchool: true },
+      VISITE_GUIDEE_ITEM,
       { id: 'actualites', label: 'Actualités', icon: MessageCircle, needsSchool: true },
       { id: 'mesdemandes', label: 'Mes demandes', icon: ClipboardCheck, needsSchool: true },
       { id: 'personnel', label: 'Personnel', icon: Users, needsSchool: true },
@@ -3220,6 +3232,7 @@ const NAV_ITEMS = (session) => {
   items.push(
     { id: 'dash', label: 'Tableau de bord', icon: LayoutDashboard, needsSchool: true },
     { id: 'admin', label: 'Administration', icon: Settings, needsSchool: true },
+    VISITE_GUIDEE_ITEM,
     { id: 'actualites', label: 'Actualités', icon: MessageCircle, needsSchool: true },
     { id: 'personnel', label: 'Personnel', icon: Users, needsSchool: true },
     PERSONNEL_SPACE_ITEM,
@@ -3251,6 +3264,7 @@ const PAGE_TITLES = {
   bull: ['Bulletins', 'Élèves — Bulletins'],
   gate: ['Contrôle portail', 'Vérification des cartes à l’entrée'],
   admin: ['Administration', 'Configuration de l\u2019établissement'],
+  visite_guidee: ['Visite Guidée', 'Tutoriels Chester et guides visuels pas à pas'],
   paiements: ['Comptabilité', 'Finance, dépenses et matériel de l’établissement'],
   data: ['Données', 'Import / export'],
 };
@@ -12292,6 +12306,175 @@ function PersonnelSpaceView() {
 }
 
 /* ============================================================
+   VISITE GUIDÉE — tutoriels IA + guides visuels
+   ============================================================ */
+function VisiteGuideeView({ session, setActive, hasActiveSchool, dark, agentContext = {} }) {
+  const [step, setStep] = useState(0);
+  const allowed = useMemo(() => allowedPagesFor(session || { role: '' }), [session]);
+
+  const steps = [
+    {
+      title: 'Tableau de bord',
+      img: 'tableau-de-bord.svg',
+      page: 'dash',
+      text: 'Le tableau de bord est votre point de départ : effectifs, indicateurs, actualités et accès rapides aux rubriques.',
+      bullets: ['Vérifiez l’année et la période actives en haut de page.', 'Utilisez les raccourcis pour ouvrir une rubrique.', 'Les actualités de l’école défilent sous l’en-tête.'],
+    },
+    {
+      title: 'Élèves & personnel',
+      img: 'eleves-personnel.svg',
+      page: 'personnel',
+      text: 'Créez d’abord les fiches du personnel, puis importez les élèves et répartissez-les dans les classes.',
+      bullets: ['Personnel : fiches, rôles de connexion et pointage.', 'IMPORTANT : importer le personnel AVANT les élèves.', ' Une école membre d’un groupe ne couvre qu’un cycle.'],
+    },
+    {
+      title: 'Évaluation & bulletins',
+      img: 'evaluations.svg',
+      page: 'classes',
+      text: 'La saisie des notes, la synthèse et les bulletins se pilotent depuis « Classes → Espace élèves ».',
+      bullets: ['Choisissez la classe et la période.', 'Saisissez les notes puis générez la synthèse.', 'Exportez les bulletins au format PDF.'],
+    },
+    {
+      title: 'Paiements & scolarité',
+      img: 'paiements.svg',
+      page: 'paiements',
+      text: 'Suivez pensions, frais, recettes et impayés école par école depuis la rubrique « Comptabilité ».',
+      bullets: ['Enregistrez les paiements et éditez les reçus.', 'Consultez les recettes et dépenses en temps réel.', 'GS BPEN : certaines actions demandent une double validation.'],
+    },
+    {
+      title: 'Import, export & migrations',
+      img: 'import-export.svg',
+      page: 'data',
+      text: 'La rubrique « Données » permet d’importer vos listes et d’exporter des documents ciblés.',
+      bullets: ['Importez le personnel puis les élèves.', 'Exportez listes, bulletins et états.', 'La sauvegarde complète JSON a été supprimée.'],
+    },
+    {
+      title: 'Sécurité & rôles',
+      img: 'securite.svg',
+      page: 'admin',
+      text: 'Chaque profil voit uniquement ses rubriques : direction, enseignant, comptable, secrétaire, IEF ou Super Admin.',
+      bullets: ['Les codes d’accès ne sont jamais affichés aux profils lecture seule.', 'Le mode sombre se règle depuis l’en-tête.', 'Chester répond à vos questions à tout moment.'],
+    },
+  ];
+
+  const current = steps[step];
+  const targetLabel = PAGE_TITLES[current.page]?.[0] || current.title;
+  const canOpen = !!current.page && allowed.has(current.page) && !!hasActiveSchool;
+  const guideContext = { ...agentContext, page: 'visite_guidee' };
+
+  return (
+    <div className="space-y-5 sygenop-fade">
+      <section className="sygenop-card p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}>
+              <Compass size={23} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-lg font-bold text-ink">Visite Guidée</h2>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded" style={{ background: 'var(--gold-l)', color: '#8a6d00' }}>GUIDE</span>
+              </div>
+              <p className="text-sm text-muted mt-1">
+                Suivez les étapes illustrées, puis posez vos questions à <b>Chester</b>, l’agent IA intégré à EduLink Pro.
+              </p>
+            </div>
+          </div>
+          <div className="text-xs text-muted">Étape {step + 1} sur {steps.length}</div>
+        </div>
+      </section>
+
+      <section className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <div className="sygenop-card p-5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex gap-1">
+              {steps.map((s, i) => (
+                <button
+                  key={s.title}
+                  type="button"
+                  title={s.title}
+                  aria-label={`Étape ${i + 1} : ${s.title}`}
+                  onClick={() => setStep(i)}
+                  className="h-2 rounded-full transition-all"
+                  style={{ width: i === step ? 26 : 10, background: i === step ? 'var(--gold)' : 'var(--line)' }}
+                />
+              ))}
+            </div>
+            <div className="flex gap-1.5">
+              <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}
+                className="w-8 h-8 rounded-lg flex items-center justify-center disabled:opacity-35" style={{ background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--line)' }}>
+                <ChevronLeft size={16} />
+              </button>
+              <button type="button" onClick={() => setStep((s) => Math.min(steps.length - 1, s + 1))} disabled={step === steps.length - 1}
+                className="w-8 h-8 rounded-lg flex items-center justify-center disabled:opacity-35" style={{ background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--line)' }}>
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
+
+          <img
+            src={`${import.meta.env.BASE_URL}illustrations/${current.img}`}
+            alt={`Guide visuel : ${current.title}`}
+            className="w-full h-52 object-contain rounded-xl mt-4"
+            style={{ background: 'var(--bg)', border: '1px solid var(--line)' }}
+          />
+
+          <h3 className="font-bold text-ink mt-4">{step + 1}. {current.title}</h3>
+          <p className="text-sm text-muted mt-1">{current.text}</p>
+          <ul className="mt-3 space-y-1.5">
+            {current.bullets.map((b) => (
+              <li key={b} className="flex items-start gap-2 text-xs text-ink">
+                <CheckCircle2 size={14} className="flex-shrink-0 mt-0.5" style={{ color: 'var(--gold)' }} />
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+
+          {canOpen ? (
+            <button type="button" onClick={() => setActive(current.page)}
+              className="mt-5 px-4 py-2.5 rounded-lg text-sm font-semibold text-white inline-flex items-center gap-1.5"
+              style={{ background: 'var(--green-d)' }}>
+              Ouvrir « {targetLabel} » <ChevronRight size={15} />
+            </button>
+          ) : (
+            <p className="text-xs text-muted mt-5">Cette rubrique n’est pas accessible depuis votre profil ou avant l’ouverture d’une école.</p>
+          )}
+        </div>
+
+        <div className="sygenop-card p-5 flex flex-col">
+          <AgentChat
+            dark={!!dark}
+            context={guideContext}
+            greeting="Bonjour ! Je suis Chester. Je peux vous expliquer chaque étape de la Visite Guidée ou répondre à vos questions sur EduLink Pro. Utilisez les suggestions ou écrivez votre question."
+            suggestions={[
+              'Comment saisir les notes ?',
+              'Comment importer les élèves ?',
+              'Où sont les modules V2 ?',
+              'Comment publier une actualité ?',
+            ]}
+          />
+        </div>
+      </section>
+
+      <section className="sygenop-card p-5">
+        <h3 className="font-bold text-ink">Tous les guides visuels</h3>
+        <p className="text-xs text-muted mt-0.5">Cliquez sur une image pour charger l’étape correspondante.</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4">
+          {steps.map((s, i) => (
+            <button key={s.title} type="button" onClick={() => setStep(i)}
+              className="rounded-xl border p-2 text-left transition-shadow hover:shadow-md"
+              style={{ borderColor: i === step ? 'var(--gold)' : 'var(--line)', background: 'var(--panel)' }}>
+              <img src={`${import.meta.env.BASE_URL}illustrations/${s.img}`} alt={s.title} className="w-full h-20 object-contain" loading="lazy" />
+              <div className="text-[11px] font-semibold text-ink mt-1 leading-tight">{s.title}</div>
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* ============================================================
    SUPER ADMIN — TRANSPARENCE GS BPEN
    Lecture seule du miroir d'audit protégé (RPC dédiée).
    ============================================================ */
@@ -15517,6 +15700,13 @@ function openSchool(id, name, actif) {
     : session.role === 'ief' ? (session.iefName || 'IEF')
     : personFullName(currentStaff) || teacherName || '';
 
+  const agentContext = buildAgentContext({
+    session,
+    schoolName: activeSchoolName,
+    activePage: active,
+    schoolState,
+  });
+
   let body;
   if (active === 'ief') {
     body = <IEFSchoolsView onOpenSchool={openSchool} session={session} />;
@@ -15551,6 +15741,8 @@ function openSchool(id, name, actif) {
         authorName={authorName}
       />
     );
+  } else if (active === 'visite_guidee') {
+    body = <VisiteGuideeView session={session} setActive={setActive} hasActiveSchool={!!activeSchoolId} dark={dark} agentContext={agentContext} />;
   } else if (active === 'personnel') {
     body = <PersonnelView state={schoolState} loading={loadingState} updateState={updateState} notify={notify} session={session} readOnly={readOnly} />;
   } else if (active === 'mesdemandes') {
@@ -15664,7 +15856,7 @@ function openSchool(id, name, actif) {
         </div>
       </div>
       <Toast toast={toast} />
-      <ChesterWidget dark={dark} session={session} />
+      <ChesterWidget dark={dark} session={session} context={agentContext} />
     </div>
   );
 }
