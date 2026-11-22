@@ -12407,18 +12407,46 @@ function TransparenceBpenView({ session, notify }) {
    ESPACE ENSEIGNANTS — sous-rubrique « Classes » (V2)
    ============================================================ */
 function EnseignantsSpaceView({ state, loading, updateState, notify, teacherName, teacherStaffId, readOnly }) {
+  const upcomingModules = [
+    { title: 'Fiches enseignants', desc: 'Fiches individuelles et coordonnées des enseignants.' },
+    { title: 'Affectations', desc: 'Classes, niveaux et matières confiés à chaque enseignant.' },
+    { title: 'Emplois du temps', desc: 'Planning des cours et des interventions pédagogiques.' },
+    { title: 'Suivi pédagogique', desc: 'Suivi des programmes, évaluations et réunions pédagogiques.' },
+  ];
   return (
-    <SaisieView
-      state={state}
-      loading={loading}
-      updateState={updateState}
-      notify={notify}
-      teacherName={teacherName}
-      teacherStaffId={teacherStaffId}
-      readOnly={readOnly}
-      initialSection="appel"
-      sections={ENSEIGNANT_SECTIONS}
-    />
+    <div className="space-y-5 sygenop-fade">
+      <SaisieView
+        state={state}
+        loading={loading}
+        updateState={updateState}
+        notify={notify}
+        teacherName={teacherName}
+        teacherStaffId={teacherStaffId}
+        readOnly={readOnly}
+        initialSection="appel"
+        sections={ENSEIGNANT_SECTIONS}
+      />
+      <div className="rounded-2xl border p-5" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h3 className="font-bold text-ink">Modules réservés à la V2</h3>
+            <p className="text-xs text-muted mt-0.5">Ces modules sont planifiés mais restent inactifs pour le moment.</p>
+          </div>
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded" style={{ background: 'var(--gold-l)', color: '#8a6d00' }}>V2</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+          {upcomingModules.map((m) => (
+            <div key={m.title} aria-disabled="true" title="Disponible en V2" className="rounded-lg border p-3 opacity-60 cursor-not-allowed" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="font-semibold text-sm text-ink mb-0.5">{m.title}</div>
+                <Clock size={14} className="flex-shrink-0 text-muted" />
+              </div>
+              <div className="text-xs text-muted">{m.desc}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
