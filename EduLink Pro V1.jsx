@@ -2227,6 +2227,27 @@ function GlobalStyles({ dark }) {
       .sygenop-auth .auth-tab-num{ background:#f2f4f7; color:#8a92a8; }
       .sygenop-auth .auth-tab[aria-selected="true"] .auth-tab-num{ background:#1b2a4a; color:#fff; }
       .sygenop-auth .auth-hint{ color:#8a92a8; font-size:12px; line-height:1.6; }
+      .sygenop-auth .auth-change{ color:#8a6a1f; }
+      .sygenop-auth .auth-eye:hover{ background:#f6f7fb; }
+      .sygenop-auth .auth-progress-track{ background:#e6e8f0; }
+      .sygenop-auth .auth-tab-active-bar{ background:#1b2a4a; }
+      .sygenop-auth.auth-dark{ color:#e2e8f0!important; }
+      .sygenop-auth.auth-dark .auth-right{ background:#0b1220!important; }
+      .sygenop-auth.auth-dark .sygenop-card{ background:#16233d!important; border-color:#2c3a57!important; box-shadow:0 1px 2px rgba(0,0,0,.3),0 24px 48px -24px rgba(0,0,0,.7)!important; }
+      .sygenop-auth.auth-dark .sygenop-card:hover{ border-color:#2c3a57!important; box-shadow:0 1px 2px rgba(0,0,0,.3),0 24px 48px -24px rgba(0,0,0,.7)!important; }
+      .sygenop-auth.auth-dark label{ color:#aeb8cd; }
+      .sygenop-auth.auth-dark .sygenop-input,.sygenop-auth.auth-dark .sygenop-login-input{ background:#0f172a!important; color:#e2e8f0!important; border-color:#2c3a57!important; }
+      .sygenop-auth.auth-dark .sygenop-input::placeholder,.sygenop-auth.auth-dark .sygenop-login-input::placeholder{ color:#64748b!important; }
+      .sygenop-auth.auth-dark .auth-hint{ color:#94a3b8; }
+      .sygenop-auth.auth-dark .auth-badge{ background:#2a2415; border-color:#6b5420; color:#e0bd6d; }
+      .sygenop-auth.auth-dark .auth-tab{ color:#94a3b8; }
+      .sygenop-auth.auth-dark .auth-tab[aria-selected="true"]{ color:#f1f5f9; }
+      .sygenop-auth.auth-dark .auth-tab-num{ background:#0f172a; color:#94a3b8; }
+      .sygenop-auth.auth-dark .auth-tab[aria-selected="true"] .auth-tab-num{ background:#c89b3c; color:#101c33; }
+      .sygenop-auth.auth-dark .auth-progress-track{ background:#2c3a57; }
+      .sygenop-auth.auth-dark .auth-tab-active-bar{ background:#e0bd6d; }
+      .sygenop-auth.auth-dark .auth-change{ color:#e0bd6d; }
+      .sygenop-auth.auth-dark .auth-eye:hover{ background:#0f172a; }
       .sygenop-input{ width:100%; padding:.65rem .9rem; border-radius:.65rem; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:.9rem; transition:border-color .2s, box-shadow .2s; }
 
       /* ---------- Tableaux : lisibilité + lignes alternées + survol ---------- */
@@ -2809,7 +2830,11 @@ const entered = String(code).trim();
   const activeTabIndex = Math.max(0, visibleTabs.findIndex((t) => t.id === tab));
 
   return (
-    <div className="sygenop-root sygenop-auth grid min-h-screen w-full grid-cols-1 overflow-hidden lg:grid-cols-2" style={{ padding: 0, background: '#f2f4f7' }} data-testid="login-split">
+    <div
+      className={`sygenop-root sygenop-auth grid min-h-screen w-full grid-cols-1 overflow-hidden lg:grid-cols-2${dark ? ' auth-dark' : ''}`}
+      style={{ padding: 0, background: dark ? '#0b1220' : '#f2f4f7' }}
+      data-testid="login-split"
+    >
       <GlobalStyles dark={dark} />
       {onBack && (
         <button
@@ -2825,7 +2850,7 @@ const entered = String(code).trim();
       {/* Panneau gauche : identité, horloge et date (inspiré du portail IEF) */}
       <aside
         className="relative flex min-h-[300px] flex-col items-center justify-center overflow-hidden px-6 py-14 text-center text-white lg:min-h-dvh lg:px-12"
-        style={{ background: 'linear-gradient(150deg,#1b2a4a 0%,#101c33 72%)' }}
+        style={{ background: dark ? 'linear-gradient(150deg,#0d1629 0%,#050a13 72%)' : 'linear-gradient(150deg,#1b2a4a 0%,#101c33 72%)' }}
       >
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 size-[300px] rounded-full bg-white/[0.06]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 size-[350px] rounded-full bg-white/[0.04]" />
@@ -2842,7 +2867,7 @@ const entered = String(code).trim();
       </aside>
 
       {/* Panneau droit : connexion */}
-      <div className="relative flex min-h-[300px] items-center justify-center bg-[#f6f7fb] px-5 py-12 sm:px-8 lg:min-h-dvh">
+      <div className="auth-right relative flex min-h-[300px] items-center justify-center bg-[#f6f7fb] px-5 py-12 sm:px-8 lg:min-h-dvh">
         <div className="w-full max-w-[440px]">
           <div className="sygenop-card px-8 py-9 sm:px-9 sm:py-10" style={{ position: 'relative', overflow: 'hidden' }}>
             <div className="absolute inset-x-0 top-0 h-[3px]" style={{ background: 'linear-gradient(90deg,#c89b3c,#e0bd6d,#c89b3c)' }} />
@@ -2852,7 +2877,7 @@ const entered = String(code).trim();
                 <span className="size-1.5 rounded-full bg-[#c89b3c]" />
                 Espace sécurisé
               </span>
-              <h2 className="auth-serif mt-3 text-[26px] leading-tight" style={{ color: '#16233d' }}>Connexion</h2>
+              <h2 className="auth-serif mt-3 text-[26px] leading-tight" style={{ color: dark ? '#f1f5f9' : '#16233d' }}>Connexion</h2>
               <p className="auth-hint mt-1.5">Choisissez votre profil puis saisissez votre code d’accès.</p>
             </div>
 
@@ -2874,12 +2899,12 @@ const entered = String(code).trim();
                     </span>
                     <Icon size={15} strokeWidth={2} />
                     <span className="whitespace-nowrap">{t.label}</span>
-                    {active && <span className="absolute inset-x-1 -bottom-px h-[2px] rounded-full bg-[#1b2a4a]" />}
+                    {active && <span className="auth-tab-active-bar absolute inset-x-1 -bottom-px h-[2px] rounded-full" />}
                   </button>
                 );
               })}
             </div>
-            <div className="mb-6 h-[3px] overflow-hidden rounded-full bg-[#e6e8f0]">
+            <div className="auth-progress-track mb-6 h-[3px] overflow-hidden rounded-full">
               <div
                 className="h-full rounded-full transition-all duration-300"
                 style={{ width: `${((activeTabIndex + 1) / visibleTabs.length) * 100}%`, background: 'linear-gradient(90deg,#c89b3c,#e0bd6d)' }}
@@ -2977,7 +3002,7 @@ const entered = String(code).trim();
           </div>
         </div>
 
-          <div className="mt-5 flex flex-col items-center gap-1.5 text-center text-[12px]" style={{ color: '#9aa2b4' }}>
+          <div className="mt-5 flex flex-col items-center gap-1.5 text-center text-[12px]" style={{ color: dark ? '#7c8aa5' : '#9aa2b4' }}>
             <div>© {new Date().getFullYear()} EduLink Pro · Accès sécurisé</div>
             {tab === 'ief' && !adminOnly && (
               <button type="button" onClick={() => { setTab('school'); setCode(''); }} className="underline underline-offset-2 transition-colors hover:text-[#1b2a4a]">← Retour à la connexion</button>
@@ -3013,7 +3038,7 @@ function CodeField({ code, setCode, show, setShow, label }) {
         <button
           type="button"
           onClick={() => setShow(!show)}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 transition-colors hover:bg-[#f6f7fb]"
+          className="auth-eye absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 transition-colors"
           style={{ color: '#a9b0c2' }}
           aria-label={show ? 'Masquer le code' : 'Afficher le code'}
         >
@@ -3040,7 +3065,7 @@ function SearchPicker({ label, placeholder, query, setQuery, results, loading, s
           className="flex h-12 w-full items-center justify-between gap-2 rounded-xl border px-4 text-sm sygenop-input sygenop-login-input"
         >
           <span className="truncate">{renderOption(selected)}</span>
-          <button type="button" onClick={onClear} className="flex-shrink-0 text-xs font-semibold" style={{ color: '#8a6a1f' }}>
+          <button type="button" onClick={onClear} className="auth-change flex-shrink-0 text-xs font-semibold">
             Changer
           </button>
         </div>
