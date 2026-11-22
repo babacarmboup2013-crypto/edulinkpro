@@ -6410,14 +6410,29 @@ const ENSEIGNANT_SECTIONS = [
   ['appel', 'Faire l\u2019appel'],
   ['rapport', 'Statistiques'],
   ['timetable', 'Emploi du temps'],
+  ['journal', 'Journal de classe', true],
+  ['planification', 'Planification', true],
+  ['fiches', 'Fiches enseignants', true],
+  ['affectations', 'Affectations', true],
+  ['suivi', 'Suivi pédagogique', true],
 ];
 
 function StudentSectionNav({ section, onChange, sections = STUDENT_SECTIONS }) {
   return (
     <div className="no-print flex flex-wrap gap-1.5 p-1 rounded-xl w-fit" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-      {sections.map(([id, label]) => (
-        <button key={id} onClick={() => onChange(id)} className="px-3.5 py-2 rounded-lg text-sm font-semibold" style={section === id ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}>
+      {sections.map(([id, label, disabled]) => (
+        <button
+          key={id}
+          type="button"
+          disabled={!!disabled}
+          aria-disabled={!!disabled}
+          title={disabled ? 'Disponible en V2' : undefined}
+          onClick={() => { if (!disabled) onChange(id); }}
+          className={`px-3.5 py-2 rounded-lg text-sm font-semibold ${disabled ? 'opacity-45 cursor-not-allowed' : ''}`}
+          style={section === id ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}
+        >
           {label}
+          {disabled && <span className="ml-1.5 rounded px-1 py-0.5 text-[9px] font-bold align-middle" style={{ background: 'var(--gold-l)', color: '#8a6d00' }}>V2</span>}
         </button>
       ))}
     </div>
@@ -12404,7 +12419,7 @@ function TransparenceBpenView({ session, notify }) {
 }
 
 /* ============================================================
-   ESPACE ENSEIGNANTS — sous-rubrique « Classes » (V2)
+   ESPACE ENSEIGNANTS — sous-rubrique « Classes »
    ============================================================ */
 function EnseignantsSpaceView({ state, loading, updateState, notify, teacherName, teacherStaffId, readOnly }) {
   const upcomingModules = [
@@ -12431,7 +12446,7 @@ function EnseignantsSpaceView({ state, loading, updateState, notify, teacherName
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h3 className="font-bold text-ink">Modules réservés à la V2</h3>
-            <p className="text-xs text-muted mt-0.5">Ces modules sont planifiés mais restent inactifs pour le moment.</p>
+            <p className="text-xs text-muted mt-0.5">Rappel informatif : ces modules figurent aussi dans la barre d’onglets ci-dessus, mais restent inactifs.</p>
           </div>
           <span className="text-[10px] font-bold px-2 py-0.5 rounded" style={{ background: 'var(--gold-l)', color: '#8a6d00' }}>V2</span>
         </div>
