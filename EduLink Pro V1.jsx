@@ -22,6 +22,7 @@ import {
 import ChesterWidget from './components/Chester';
 import AgentChat from './components/AgentChat';
 import { buildAgentContext } from './lib/aiAgent';
+import { effectifsParNiveau } from './lib/effectifs';
 import { invoicesPdfBlob, invoiceFileName } from './invoices/invoicePdf';
 import flagSenegal from './assets/flag-senegal.webp';
 
@@ -3731,6 +3732,79 @@ class ErrorBoundary extends React.Component {
 }
 
 /* ============================================================
+   EFFECTIFS PAR NIVEAU — diagramme G/F + tableau (directeur & enseignant)
+   ============================================================ */
+function EffectifsParNiveauCard({ stats, note }) {
+  const showUnknown = (stats.inconnu || 0) > 0 || stats.byLevel.some((r) => r.inconnu > 0);
+  const swatch = (color, label) => (
+    <span className="flex items-center gap-1.5">
+      <i className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: color }} /> {label}
+    </span>
+  );
+  return (
+    <div className="sygenop-card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <div className="font-bold text-sm text-ink">Effectifs par niveau — garçons et filles</div>
+          {note ? <div className="text-xs text-muted mt-0.5">{note}</div> : null}
+        </div>
+        <div className="flex flex-wrap gap-3 text-[11px] text-muted">
+          {swatch('#0a1e3d', 'Garçons')}
+          {swatch('#ffd100', 'Filles')}
+          {showUnknown ? swatch('#94a3b8', 'Non renseigné') : null}
+        </div>
+      </div>
+      <ResponsiveContainer width="100%" height={260}>
+        <BarChart data={stats.byLevel} margin={{ top: 8, right: 8, left: -20, bottom: 4 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
+          <XAxis dataKey="niveau" tick={{ fontSize: 11, fill: 'var(--muted)' }} interval={0} />
+          <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--muted)' }} />
+          <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid var(--line)', fontSize: 12 }} />
+          <Bar dataKey="garcons" name="Garçons" stackId="effectif" fill="#0a1e3d" maxBarSize={52} />
+          <Bar dataKey="filles" name="Filles" stackId="effectif" fill="#ffd100" radius={showUnknown ? undefined : [6, 6, 0, 0]} maxBarSize={52} />
+          {showUnknown ? (
+            <Bar dataKey="inconnu" name="Non renseigné" stackId="effectif" fill="#94a3b8" radius={[6, 6, 0, 0]} maxBarSize={52} />
+          ) : null}
+        </BarChart>
+      </ResponsiveContainer>
+      <div className="overflow-x-auto mt-4">
+        <table className="w-full text-xs border-collapse">
+          <thead>
+            <tr className="text-left" style={{ color: 'var(--muted)' }}>
+              <th className="py-2 font-semibold">Niveau</th>
+              <th className="py-2 text-right font-semibold">Garçons</th>
+              <th className="py-2 text-right font-semibold">Filles</th>
+              {showUnknown ? <th className="py-2 text-right font-semibold">Non renseigné</th> : null}
+              <th className="py-2 text-right font-semibold">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {stats.byLevel.map((row) => (
+              <tr key={row.niveau} style={{ borderTop: '1px solid var(--line)' }}>
+                <td className="py-1.5">{row.niveau}</td>
+                <td className="py-1.5 text-right">{row.garcons}</td>
+                <td className="py-1.5 text-right">{row.filles}</td>
+                {showUnknown ? <td className="py-1.5 text-right">{row.inconnu}</td> : null}
+                <td className="py-1.5 text-right font-semibold">{row.effectif}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="font-bold" style={{ borderTop: '2px solid var(--line)' }}>
+              <td className="py-2">Total</td>
+              <td className="py-2 text-right">{stats.garcons}</td>
+              <td className="py-2 text-right">{stats.filles}</td>
+              {showUnknown ? <td className="py-2 text-right">{stats.inconnu}</td> : null}
+              <td className="py-2 text-right">{stats.total}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
    TABLEAU DE BORD (école)
    ============================================================ */
 function DashboardView({ state, loading, teacherName, teacherStaffId, role, updateState, notify, setActive, authorName }) {
@@ -3751,28 +3825,19 @@ function DashboardView({ state, loading, teacherName, teacherStaffId, role, upda
   const academic = useMemo(() => (state ? schoolAcademicSummary(state, notePeriod) : null), [state, notePeriod]);
   const stats = useMemo(() => {
     if (!state) return null;
-    const allEntries = Object.entries(state.classes || {});
-    const classEntries = isTeacherScoped ? allEntries.filter(([, c]) => classHasTeacher(c, teacherName)) : allEntries;
-    const schoolLevels = levelsForSchool(state);
-    let total = 0, garcons = 0, filles = 0;
-    const byLevel = schoolLevels.map((lvl) => ({ niveau: lvl, effectif: 0 }));
-    classEntries.forEach(([, c]) => {
-      const n = (c.students || []).length;
-      total += n;
-      (c.students || []).forEach((s) => {
-        if (String(s.genre).toUpperCase() === 'M') garcons++;
-        else if (String(s.genre).toUpperCase() === 'F') filles++;
-      });
-      const row = byLevel.find((r) => r.niveau === c.level);
-      if (row) row.effectif += n;
-    });
-    const activeClasses = classEntries.filter(([, c]) => (c.students || []).length > 0).length;
+    const classEntries = Object.entries(state.classes || {});
+    const scope = isTeacherScoped ? classEntries.filter(([, c]) => classHasTeacher(c, teacherName)) : classEntries;
+    const effectifs = effectifsParNiveau(
+      classEntries,
+      levelsForSchool(state),
+      isTeacherScoped ? ([, c]) => classHasTeacher(c, teacherName) : null
+    );
     const personnel = state.personnel || [];
     const personnelActif = personnel.filter((p) => p.statut !== 'Absent').length;
     const personnelGender = staffGenderSummary(personnel);
-    const myClasses = classEntries.map(([, c]) => ({ name: c.name, level: c.level }));
+    const myClasses = scope.map(([, c]) => ({ name: c.name, level: c.level }));
     return {
-      total, garcons, filles, byLevel, activeClasses, totalClasses: classEntries.length,
+      ...effectifs,
       personnelActif, personnelTotal: personnelGender.total, personnelMale: personnelGender.male, personnelFemale: personnelGender.female, personnelUnknown: personnelGender.unknown, myClasses,
     };
   }, [state, isTeacherScoped, teacherName]);
@@ -3806,7 +3871,7 @@ function DashboardView({ state, loading, teacherName, teacherStaffId, role, upda
     return (
       <div className="space-y-6 sygenop-fade">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <StatCard icon={GraduationCap} label="Élèves inscrits" value={stats.total} sub={`${stats.garcons} garçons · ${stats.filles} filles`} tone="green" />
+          <StatCard icon={GraduationCap} label="Élèves inscrits" value={stats.total} sub={`${stats.garcons} garçon${stats.garcons > 1 ? 's' : ''} · ${stats.filles} fille${stats.filles > 1 ? 's' : ''}`} tone="green" />
           <StatCard icon={School} label="Ma classe" value={classLabel} sub={stats.myClasses.length > 1 ? `${stats.myClasses.length} classes assignées` : 'Assignée par la direction'} tone="gold" />
           <StatCard icon={CheckCircle2} label={cycleTerminology(state.header?.cycle).teacher} value={teacherName} sub="Compte connecté" tone="green" />
         </div>
@@ -3830,8 +3895,8 @@ function DashboardView({ state, loading, teacherName, teacherStaffId, role, upda
           {visibleAssignments.length ? <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">{visibleAssignments.map((a) => <div key={a.id} className="rounded-lg px-3 py-2 bg-bg"><b>{(state.materiel || []).find((m) => m.id === a.materielId)?.nom || 'Matériel'}</b> — {a.quantite} unité(s) <span className="text-muted">· {(state.classes || {})[a.classId]?.name}</span></div>)}</div> : <div className="text-sm text-muted">Aucun matériel n’est encore affecté à votre classe.</div>}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="sygenop-card p-5 lg:col-span-2 flex flex-col items-center justify-center text-center py-10 text-muted">
-            <div className="text-sm">Ce tableau de bord affiche uniquement les données de votre classe. Retrouvez la saisie des notes, la synthèse et les bulletins dans le menu « Évaluation ».</div>
+          <div className="lg:col-span-2">
+            <EffectifsParNiveauCard stats={stats} note="Effectifs limités aux classes qui vous sont confiées." />
           </div>
           <div className="sygenop-card p-5">
             <div className="font-bold text-sm mb-4 text-ink">Répartition par genre</div>
@@ -3862,7 +3927,7 @@ function DashboardView({ state, loading, teacherName, teacherStaffId, role, upda
   return (
     <div className="space-y-6 sygenop-fade">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={GraduationCap} label="Élèves inscrits" value={stats.total} sub={`${stats.garcons} garçons · ${stats.filles} filles`} tone="green" />
+        <StatCard icon={GraduationCap} label="Élèves inscrits" value={stats.total} sub={`${stats.garcons} garçon${stats.garcons > 1 ? 's' : ''} · ${stats.filles} fille${stats.filles > 1 ? 's' : ''}`} tone="green" />
         <StatCard icon={School} label="Classes actives" value={`${stats.activeClasses} / ${stats.totalClasses}`} sub="avec élèves inscrits" tone="gold" />
         <StatCard icon={Users} label="Personnel" value={stats.personnelTotal} sub={`${stats.personnelMale} hommes · ${stats.personnelFemale} femmes${stats.personnelUnknown ? ` · ${stats.personnelUnknown} non renseigné(s)` : ''}`} tone="green" />
         <StatCard icon={CheckCircle2} label="Niveaux couverts" value={stats.byLevel.filter((l) => l.effectif > 0).length + ' / ' + stats.byLevel.length} sub={cycleLabel(state.header?.cycle)} tone="gold" />
@@ -3873,17 +3938,8 @@ function DashboardView({ state, loading, teacherName, teacherStaffId, role, upda
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="sygenop-card p-5 lg:col-span-2">
-          <div className="font-bold text-sm mb-4 text-ink">Effectifs par niveau</div>
-          <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={stats.byLevel}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
-              <XAxis dataKey="niveau" tick={{ fontSize: 12, fill: 'var(--muted)' }} />
-              <YAxis tick={{ fontSize: 12, fill: 'var(--muted)' }} />
-              <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid var(--line)', fontSize: 12 }} />
-              <Bar dataKey="effectif" fill="#0a1e3d" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+        <div className="lg:col-span-2">
+          <EffectifsParNiveauCard stats={stats} note="Garçons et filles pour chaque niveau du cycle." />
         </div>
         <div className="sygenop-card p-5">
           <div className="font-bold text-sm mb-4 text-ink">Répartition par genre</div>
