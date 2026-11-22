@@ -12408,9 +12408,10 @@ function TransparenceBpenView({ session, notify }) {
    ============================================================ */
 function EnseignantsSpaceView({ state, loading, updateState, notify, teacherName, teacherStaffId, readOnly }) {
   const upcomingModules = [
+    { title: 'Journal de classe', desc: 'Suivi quotidien des activités et des événements de la classe.' },
+    { title: 'Planification', desc: 'Programmation des leçons, évaluations et activités pédagogiques.' },
     { title: 'Fiches enseignants', desc: 'Fiches individuelles et coordonnées des enseignants.' },
     { title: 'Affectations', desc: 'Classes, niveaux et matières confiés à chaque enseignant.' },
-    { title: 'Emplois du temps', desc: 'Planning des cours et des interventions pédagogiques.' },
     { title: 'Suivi pédagogique', desc: 'Suivi des programmes, évaluations et réunions pédagogiques.' },
   ];
   return (
