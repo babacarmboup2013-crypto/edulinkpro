@@ -11548,6 +11548,7 @@ function PresenceElevesCard({ state, updateState, notify, readOnly, session }) {
   const [form, setForm] = useState({
     ecole: h.ecole || '', type: schoolTypeLabel(h.type), ia: h.ia || '',
     ief: h.ief || '', directeur: h.directeur || '', tel: h.tel || '', annee: h.annee || '',
+    localite: h.localite || h.adresse || '',
     logo: h.logo || '',
   });
   const [mohebs, setMohebs] = useState(!!(state && state.mohebs));
@@ -11558,6 +11559,7 @@ function PresenceElevesCard({ state, updateState, notify, readOnly, session }) {
     setForm({
       ecole: hh.ecole || '', type: schoolTypeLabel(hh.type), ia: hh.ia || '',
       ief: hh.ief || '', directeur: hh.directeur || '', tel: hh.tel || '', annee: hh.annee || '',
+      localite: hh.localite || hh.adresse || '',
       logo: hh.logo || '',
     });
     setMohebs(!!(state && state.mohebs));
@@ -11604,6 +11606,7 @@ function PresenceElevesCard({ state, updateState, notify, readOnly, session }) {
           <EtabField label={cycleTerminology(form.cycle || state.header?.cycle).head} value={form.directeur} onChange={(v) => set('directeur', v)} disabled={readOnly} placeholder={`Nom du/de la ${cycleTerminology(form.cycle || state.header?.cycle).head.toLowerCase()}`} />
           <EtabField label="Téléphone" value={form.tel} onChange={(v) => set('tel', v)} disabled={readOnly} placeholder="Ex : 77 000 00 00" />
           <EtabField label="Année scolaire" value={form.annee} onChange={(v) => set('annee', v)} disabled={readOnly} placeholder="Ex : 2026/2027" />
+          <EtabField label="Localité / Adresse" value={form.localite} onChange={(v) => set('localite', v)} disabled={readOnly} placeholder="Ex : Dakar, Grand Dakar" />
         </div>
         <div className="pt-2" style={{ borderTop: '1px solid var(--line)' }}>
           <label className="text-xs font-semibold block mb-1 text-muted">Logo de l’école (affiché sur les bulletins, cartes, certificats, reçus et PDF)</label>
