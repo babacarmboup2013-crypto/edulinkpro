@@ -2355,7 +2355,7 @@ function GlobalStyles({ dark }) {
         #student-card-print .student-id-card-front .text-sm, #staff-card-print .student-id-card-front .text-sm{ font-size:10pt !important; }
         #student-card-print .student-id-card-front .text-xs, #student-card-print .student-id-card-back .text-xs, #staff-card-print .student-id-card-front .text-xs, #staff-card-print .student-id-card-back .text-xs{ font-size:9pt !important; }
         #student-card-print .student-id-card-front img, #staff-card-print .student-id-card-front img{ max-height:38mm !important; }
-        #student-card-print .school-logo, #staff-card-print .school-logo, #student-cert-print .school-logo, #staff-cert-print .school-logo{ max-height:15mm !important; width:auto !important; height:auto !important; }
+        #student-card-print .school-logo, #staff-card-print .school-logo, #student-cert-print .school-logo, #staff-cert-print .school-logo, #staff-payslip-print .school-logo{ max-height:15mm !important; width:auto !important; height:auto !important; }
         #student-card-print .student-id-card-back svg, #staff-card-print .student-id-card-back svg{ width:58mm !important; height:58mm !important; }
         #student-cert-print, #student-cert-print *{ visibility:visible; }
         #student-cert-print{ position:absolute !important; left:0 !important; top:0 !important; width:100% !important; height:auto !important; padding:0 !important; margin:0 !important; overflow:visible !important; background:#fff !important; }
@@ -2363,6 +2363,9 @@ function GlobalStyles({ dark }) {
         #staff-cert-print, #staff-cert-print *{ visibility:visible; }
         #staff-cert-print{ position:absolute !important; left:0 !important; top:0 !important; width:100% !important; height:auto !important; padding:0 !important; margin:0 !important; overflow:visible !important; background:#fff !important; }
         #staff-cert-print > div{ margin:0 auto !important; max-width:none !important; }
+        #staff-payslip-print, #staff-payslip-print *{ visibility:visible; }
+        #staff-payslip-print{ position:absolute !important; left:0 !important; top:0 !important; width:100% !important; height:auto !important; padding:0 !important; margin:0 !important; overflow:visible !important; background:#fff !important; }
+        #staff-payslip-print > div{ margin:0 auto !important; max-width:none !important; }
         @page{ margin:0; size:A4 portrait; }
       }
     `}</style>
@@ -4904,6 +4907,7 @@ function PaieTab({ personnel, pointage, state, updateState, readOnly }) {
   const [ponctionOuverte, setPonctionOuverte] = useState(null);
   const [pMotif, setPMotif] = useState('');
   const [pMontant, setPMontant] = useState('');
+  const [payslipRow, setPayslipRow] = useState(null);
   const [mois, setMois] = useState(currentMonthISO());
   const horaires = attendanceSettings(state);
   const joursOuvres = joursOuvresDuMois(mois, horaires.joursOuvres);
@@ -5037,7 +5041,7 @@ function PaieTab({ personnel, pointage, state, updateState, readOnly }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left" style={{ borderBottom: '1px solid var(--line)' }}>
-                {['Nom', 'Fonction', 'Salaire de base', 'Présents', 'Absents', 'Retards', 'Congés', 'Heures', 'Retenue abs./retards', 'Ponctions', 'Salaire net'].map((h) => (
+                {['Nom', 'Fonction', 'Salaire de base', 'Présents', 'Absents', 'Retards', 'Congés', 'Heures', 'Retenue abs./retards', 'Ponctions', 'Salaire net', 'Bulletin'].map((h) => (
                   <th key={h} className="px-4 py-3 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap text-muted">{h}</th>
                 ))}
               </tr>
@@ -5087,10 +5091,15 @@ function PaieTab({ personnel, pointage, state, updateState, readOnly }) {
                     </button>
                   </td>
                   <td className="px-4 py-3 font-bold whitespace-nowrap" style={{ color: 'var(--green-d)' }}>{fmtFCFA(r.net)}</td>
+                  <td className="px-4 py-3">
+                    <button type="button" onClick={() => setPayslipRow(r)} className="px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap" style={{ background: 'var(--green-l)', color: 'var(--green-d)' }} title="Voir / imprimer le bulletin de salaire">
+                      <FileText size={13} /> Bulletin
+                    </button>
+                  </td>
                 </tr>
                 {ponctionOuverte === r.id && (
                   <tr style={{ borderBottom: '1px solid var(--line)', background: 'var(--bg)' }}>
-                    <td colSpan={11} className="px-4 py-3">
+                    <td colSpan={12} className="px-4 py-3">
                       <div className="text-xs font-bold uppercase tracking-wide text-muted mb-2">Ponctions de {personFullName(r)} — {monthLabelFr(mois)}</div>
                       {r.ponctions.length === 0 && <div className="text-xs text-muted mb-2">Aucune ponction ce mois-ci.</div>}
                       {r.ponctions.map((x) => (
@@ -5122,6 +5131,7 @@ function PaieTab({ personnel, pointage, state, updateState, readOnly }) {
                 <td className="px-4 py-3 font-bold" style={{ color: 'var(--red)' }}>− {fmtFCFA(totalRetenue)}</td>
                 <td className="px-4 py-3 font-bold" style={{ color: 'var(--red)' }}>− {fmtFCFA(totalPonctionsAll)}</td>
                 <td className="px-4 py-3 font-bold" style={{ color: 'var(--green-d)' }}>{fmtFCFA(totalNet)}</td>
+                <td></td>
               </tr>
             </tfoot>
           </table>
@@ -5130,6 +5140,20 @@ function PaieTab({ personnel, pointage, state, updateState, readOnly }) {
       <p className="text-xs px-1 text-muted">
         Calcul indicatif : taux journalier = salaire de base ÷ jours ouvrés du mois. Une absence retire un jour complet, un retard un quart de jour. Les ponctions (avances, sanctions…) se saisissent par agent et par mois ; salaire net = base − retenues − ponctions. {isPrivateSchool ? 'Les retenues peuvent être ajustées directement dans le tableau.' : 'Les jours fériés ne sont pas encore pris en compte.'}
       </p>
+
+      {payslipRow && (
+        <div id="staff-payslip-print" className="fixed inset-0 z-50 overflow-auto p-4">
+          <div className="max-w-[220mm] mx-auto mt-4">
+            <div className="no-print flex flex-wrap justify-end gap-2 mb-2">
+              <button onClick={() => window.print()} className="px-3 py-2 rounded-lg text-white flex items-center gap-1" style={{ background: 'var(--green-d)' }}>
+                <Printer size={14} /> Imprimer / PDF
+              </button>
+              <button onClick={() => setPayslipRow(null)} className="px-3 py-2 rounded-lg bg-panel">Fermer</button>
+            </div>
+            <StaffPayslip state={state} person={payslipRow} mois={mois} row={payslipRow} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -5909,6 +5933,113 @@ function StaffAttestRequestsPanel({ state, updateState, notify, session, readOnl
           {decided.slice(0, 30).map((request) => <StaffAttestStatus key={request.id} request={request} showDecider />)}
         </div>
       )}
+    </div>
+  );
+}
+
+/* ============================================================
+   BULLETIN DE SALAIRE — document imprimable pour le personnel
+   ============================================================ */
+function StaffPayslip({ state, person, mois, row }) {
+  const school = state.header?.ecole || 'Établissement scolaire';
+  const directeur = state.header?.directeur || '';
+  const localite = state.header?.localite || state.header?.adresse || 'à Dakar';
+  const annee = state.header?.annee || 'année scolaire en cours';
+  const today = new Date();
+  const dateStr = today.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const code = staffCardCode(person);
+  const nomComplet = personFullName(person) || '—';
+  const fonction = person.role ? displayStaffRole(person.role, state.header?.cycle) : '—';
+  const periodLabel = (() => {
+    try { return new Date(mois + '-01T00:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); }
+    catch { return mois || '—'; }
+  })();
+  const num = `N° ${String((state.payslipCounter || 0) + 1).padStart(4, '0')}/${mois?.slice(0, 4) || today.getFullYear()}`;
+  const base = Number(row?.salaireBase) || 0;
+  const retenue = Number(row?.retenue) || 0;
+  const totalPonctions = Number(row?.totalPonctions) || 0;
+  const net = Math.max(0, Math.round(base - retenue - totalPonctions));
+  const line = (label, value, tone, bold) => (
+    <tr style={{ borderBottom: '1px solid #d8e5dd' }}>
+      <td className="px-3 py-2" style={{ fontWeight: bold ? 700 : 400 }}>{label}</td>
+      <td className="px-3 py-2 text-right" style={{ color: tone || '#11231b', fontWeight: bold ? 700 : 400 }}>{value}</td>
+    </tr>
+  );
+  return (
+    <div className="mx-auto bg-white" style={{ color: '#11231b', width: '210mm', minHeight: '148mm' }}>
+      <div className="relative h-full border-4 p-1.5" style={{ borderColor: 'var(--green-d, #0a1e3d)' }}>
+        <div className="h-full border-2 px-7 py-6 flex flex-col" style={{ borderColor: 'var(--green-d, #0a1e3d)' }}>
+          <div className="flex items-center justify-between border-b-2 pb-3" style={{ borderColor: 'var(--green-d, #0a1e3d)' }}>
+            <SenegalFlag className="w-12 h-auto" />
+            <div className="text-center">
+              <div className="text-[10px]" style={{ color: '#4b6a5c' }}>République du Sénégal · Un Peuple, Un But, Une Foi</div>
+              <div className="text-[10px]" style={{ color: '#4b6a5c' }}>Adresse : {localite} — {num}</div>
+              <div className="text-base font-extrabold leading-tight" style={{ color: 'var(--green-d, #0a1e3d)' }}>{school}</div>
+            </div>
+            {schoolLogoData(state) ? <SchoolLogoMark state={state} width={44} /> : <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffd100" strokeWidth="1.5"><circle cx="12" cy="12" r="9" /><path d="M8 7h8M8 12h8M8 17h5" /></svg>}
+          </div>
+          <div className="mt-3 text-center">
+            <div className="inline-block px-5 py-1 font-extrabold text-base tracking-wide" style={{ border: '2px solid var(--green-d, #0a1e3d)', color: 'var(--green-d, #0a1e3d)' }}>BULLETIN DE SALAIRE</div>
+            <div className="text-xs mt-1" style={{ color: '#4b6a5c' }}>Période : <b style={{ textTransform: 'capitalize' }}>{periodLabel}</b> · Année scolaire : {annee}</div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 text-[13px]">
+            <div className="rounded-lg border p-3" style={{ borderColor: '#d8e5dd', background: '#f8fbf9' }}>
+              <div className="text-[10px] font-bold uppercase tracking-wide mb-1" style={{ color: '#4b6a5c' }}>Employeur</div>
+              <div><b>Établissement :</b> {school}</div>
+              <div><b>Directeur :</b> {directeur || '—'}</div>
+              <div><b>Localité :</b> {localite}</div>
+            </div>
+            <div className="rounded-lg border p-3" style={{ borderColor: '#d8e5dd', background: '#f8fbf9' }}>
+              <div className="text-[10px] font-bold uppercase tracking-wide mb-1" style={{ color: '#4b6a5c' }}>Salarié</div>
+              <div><b>Nom :</b> {nomComplet}</div>
+              <div><b>Matricule :</b> {code}</div>
+              <div><b>Fonction :</b> {fonction}</div>
+            </div>
+          </div>
+
+          <div className="mt-4 rounded-lg border overflow-hidden" style={{ borderColor: '#d8e5dd' }}>
+            <table className="w-full text-[13px]">
+              <thead>
+                <tr style={{ background: '#0a1e3d', color: '#fff' }}>
+                  <th className="px-3 py-2 text-left">Rubrique</th>
+                  <th className="px-3 py-2 text-right">Montant</th>
+                </tr>
+              </thead>
+              <tbody>
+                {line('Salaire de base', fmtFCFA(base))}
+                {line('Jours présents / Absents / Retards / Congés', `${row?.present || 0} / ${row?.absent || 0} / ${row?.retard || 0} / ${row?.conge || 0}`)}
+                {line('Heures servies', `${row?.heures || 0} h`)}
+                {line('Retenues absences / retards', `− ${fmtFCFA(retenue)}`, retenue > 0 ? '#b42318' : '#11231b')}
+                {(row?.ponctions || []).length > 0
+                  ? row.ponctions.map((p) => line(`Ponction — ${p.motif || 'Ponction'}`, `− ${fmtFCFA(p.montant || 0)}`, '#b42318'))
+                  : line('Ponctions', '− 0 FCFA')}
+                {line('Total ponctions', `− ${fmtFCFA(totalPonctions)}`, totalPonctions > 0 ? '#b42318' : '#11231b')}
+                {line('Salaire net à payer', fmtFCFA(net), '#176b49', true)}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-4 text-[12px] leading-relaxed" style={{ color: '#4b6a5c' }}>
+            Ce bulletin est établi sur la base du pointage et des éléments de paie saisis dans EduLink Pro pour la période indiquée. Il est délivré à l’intéressé(e) pour tous droits et usages utiles.
+          </div>
+          <div className="mt-4 flex-1"></div>
+          <p className="text-[13px] leading-relaxed">Fait {localite}, le {dateStr}.</p>
+          <div className="mt-4 flex items-end justify-between">
+            <div>
+              <div className="text-[11px] mb-8" style={{ color: '#4b6a5c' }}>Signature du salarié</div>
+              <div className="text-[13px] font-semibold">{nomComplet}</div>
+            </div>
+            <div className="text-center">
+              <QRBadge value={`SYGENOP|PAY|${code}|${mois}|${net}`} size={72} label="Vérifier le bulletin" />
+            </div>
+            <div className="text-right">
+              <div className="text-[11px] mb-8" style={{ color: '#4b6a5c' }}>Cachet et signature</div>
+              <div className="text-[13px] font-semibold">{directeur || 'Le Directeur(trice)'}</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
