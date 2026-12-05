@@ -2133,28 +2133,28 @@ function computeAttendanceStats(state, classIds, startISO, endISO) {
    THÈME — palette Bleu Nuit / Cyan / Or, clair + sombre
    ============================================================ */
 const THEME_VARS_LIGHT = {
-  '--ink': '#172033', '--green': '#0a1e3d', '--green-d': '#0a1e3d', '--green-l': '#dde6f2',
-  '--green-hover': '#07152b',
-  '--gold': '#ffd100', '--gold-l': '#fff8cf', '--gold-hover': '#e6bc00',
+  '--ink': '#16233d', '--green': '#1b2a4a', '--green-d': '#1b2a4a', '--green-l': '#eef2f8',
+  '--green-hover': '#101c33',
+  '--gold': '#c89b3c', '--gold-l': '#f8f3e6', '--gold-hover': '#b88a2f',
   '--red': '#d64b55', '--red-l': '#ffedef',
   '--success': '#159a70', '--success-l': '#e8f8f1',
   '--warning': '#b7791f', '--warning-l': '#fff6df',
   '--info': '#2a5a94', '--info-l': '#e4edf9',
-  '--bg': '#ffffff', '--panel': '#ffffff', '--line': '#e5e9f1', '--muted': '#6d778b',
-  '--sidebar': '#0a1e3d', '--sidebar-muted': '#8fa8c9',
-  '--modal-overlay': 'rgba(10,30,61,.5)', '--modal-card': 'rgba(255,255,255,.92)', '--modal-line': 'rgba(229,233,241,.85)',
+  '--bg': '#f2f4f7', '--panel': '#ffffff', '--line': '#e6e8f0', '--muted': '#6b7285',
+  '--sidebar': '#1b2a4a', '--sidebar-muted': '#a9b7d0',
+  '--modal-overlay': 'rgba(16,28,51,.45)', '--modal-card': 'rgba(255,255,255,.96)', '--modal-line': 'rgba(230,232,240,.9)',
 };
 const THEME_VARS_DARK = {
-  '--ink': '#e2e8f0', '--green': '#0a1e3d', '--green-d': '#dde6f2', '--green-l': '#1e293b',
-  '--green-hover': '#07152b',
-  '--gold': '#ffd100', '--gold-l': '#422006', '--gold-hover': '#e6bc00',
+  '--ink': '#e2e8f0', '--green': '#1b2a4a', '--green-d': '#e2e8f0', '--green-l': '#1a2742',
+  '--green-hover': '#101c33',
+  '--gold': '#e0bd6d', '--gold-l': '#2a2415', '--gold-hover': '#c89b3c',
   '--red': '#f87171', '--red-l': '#450a0a',
   '--success': '#34d399', '--success-l': '#064e3b',
   '--warning': '#fbbf24', '--warning-l': '#422006',
   '--info': '#60a5fa', '--info-l': '#1e3a5f',
-  '--bg': '#0f172a', '--panel': '#1e293b', '--line': '#334155', '--muted': '#94a3b8',
-  '--sidebar': '#0a1e3d', '--sidebar-muted': '#8fa8c9',
-  '--modal-overlay': 'rgba(10,30,61,.62)', '--modal-card': 'rgba(15,23,42,.84)', '--modal-line': 'rgba(51,65,85,.5)',
+  '--bg': '#0b1220', '--panel': '#16233d', '--line': '#2c3a57', '--muted': '#94a3b8',
+  '--sidebar': '#101c33', '--sidebar-muted': '#a9b7d0',
+  '--modal-overlay': 'rgba(5,10,19,.62)', '--modal-card': 'rgba(22,35,61,.96)', '--modal-line': 'rgba(44,58,87,.8)',
 };
 
 function GlobalStyles({ dark }) {
@@ -2210,10 +2210,10 @@ function GlobalStyles({ dark }) {
       .sygenop-btn--danger{ background:var(--red); }
       .sygenop-btn--danger:hover{ box-shadow:0 8px 18px -6px rgba(214,75,85,.5); }
       .sygenop-btn--sm{ padding:.4rem .7rem; font-size:.78rem; border-radius:.5rem; }
-      .sygenop-btn--gold{ background:var(--gold); color:#172033; transition:transform .15s ease, box-shadow .2s ease, background .2s ease; }
+      .sygenop-btn--gold{ background:var(--gold); color:#16233d; transition:transform .15s ease, box-shadow .2s ease, background .2s ease; }
       .sygenop-btn--gold:hover{ box-shadow:0 8px 18px -6px rgba(255,209,0,.5); background:var(--gold-hover); }
-      .sygenop-cta{ background:var(--gold)!important; color:#0a1e3d!important; font-weight:700; box-shadow:0 8px 24px -8px rgba(255,209,0,.55); transition:transform .2s cubic-bezier(.2,0,0,1), box-shadow .2s, background .2s; }
-      .sygenop-cta:hover{ background:#ffd100!important; color:#0a1e3d!important; transform:translateY(-1px); box-shadow:0 12px 28px -8px rgba(255,209,0,.75); }
+      .sygenop-cta{ background:var(--gold)!important; color:#1b2a4a!important; font-weight:700; box-shadow:0 8px 24px -8px rgba(255,209,0,.55); transition:transform .2s cubic-bezier(.2,0,0,1), box-shadow .2s, background .2s; }
+      .sygenop-cta:hover{ background:#c89b3c!important; color:#1b2a4a!important; transform:translateY(-1px); box-shadow:0 12px 28px -8px rgba(255,209,0,.75); }
       .sygenop-eyebrow{ font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); line-height:1.2; }
       .sygenop-auth{ font-family:'Geist','IBM Plex Sans',sans-serif!important; color:#16233d; }
       .sygenop-auth h1,.sygenop-auth h2.auth-serif{ font-family:'Source Serif 4',Georgia,serif!important; }
@@ -2320,10 +2320,10 @@ function GlobalStyles({ dark }) {
       .synth-rate-bad{ color:var(--red); font-weight:700; }
       .synth-rate-n{ font-size:10px; opacity:.75; display:block; }
 
-      .bull-sheet{ background:#fff; color:#172033; width:210mm; min-height:297mm; margin:0 auto; padding:14mm 12mm; box-sizing:border-box; font-size:11.5px; }
+      .bull-sheet{ background:#fff; color:#16233d; width:210mm; min-height:297mm; margin:0 auto; padding:14mm 12mm; box-sizing:border-box; font-size:11.5px; }
       .bull-sheet table{ width:100%; border-collapse:collapse; }
       .bull-sheet th, .bull-sheet td{ border:1px solid var(--line); padding:4px 6px; }
-      .bull-sheet .domrow td{ background:#dde6f2; font-weight:700; color:#0a1e3d; text-align:left; }
+      .bull-sheet .domrow td{ background:#dde6f2; font-weight:700; color:#1b2a4a; text-align:left; }
       .bull-sheet tr.tot td{ background:#fff8cf; font-weight:800; }
 
       /* ---------- Carte d’identité élève ---------- */
@@ -2332,11 +2332,11 @@ function GlobalStyles({ dark }) {
       .student-id-card-back{ display:flex; flex-direction:column; align-items:center; justify-content:center; }
 
       /* ---------- Reçu de paiement ---------- */
-      .recu-sheet{ background:#fff; color:#172033; width:148mm; min-height:auto; margin:0 auto 14px; padding:10mm; box-sizing:border-box; font-size:12px; border:1px dashed #ffd100; }
+      .recu-sheet{ background:#fff; color:#16233d; width:148mm; min-height:auto; margin:0 auto 14px; padding:10mm; box-sizing:border-box; font-size:12px; border:1px dashed #c89b3c; }
       .recu-sheet table{ width:100%; border-collapse:collapse; }
       .recu-sheet th, .recu-sheet td{ border:1px solid #cbd5e1; padding:5px 7px; }
       .recu-sheet .recu-total td{ background:#fff8cf; font-weight:800; }
-      .recu-sheet .recu-stub{ border-top:1px dashed #ffd100; margin-top:10px; padding-top:8px; font-size:10px; color:#64748b; }
+      .recu-sheet .recu-stub{ border-top:1px dashed #c89b3c; margin-top:10px; padding-top:8px; font-size:10px; color:#64748b; }
 
       @media print{
         .no-print{ display:none !important; }
@@ -3283,7 +3283,7 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
       {mobileOpen && <div className="fixed inset-0 bg-black/40 z-30 md:hidden" onClick={() => setMobileOpen(false)} />}
       <aside
         className={`no-print fixed md:sticky top-0 z-40 h-screen w-60 flex-shrink-0 flex flex-col text-white transition-transform duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
-        style={{ background: 'linear-gradient(160deg,#0a1e3d 0%,#0d2448 60%,#132d55 100%)' }}
+        style={{ background: 'linear-gradient(150deg,#1b2a4a 0%,#101c33 72%)' }}
       >
         <div className="px-4 pt-5 pb-4 border-b border-white/10">
           <button
@@ -3298,7 +3298,7 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
             />
             <div className="flex items-center gap-1.5">
               <h1 className="text-lg font-bold">EduLink Pro</h1>
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: 'var(--gold, #ffd100)', color: '#0a1e3d' }}>V1</span>
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: '#c89b3c', color: '#101c33' }}>V1</span>
             </div>
           </button>
           <p className="text-[11px] mt-1 text-[#94a3b8] font-medium leading-tight">
@@ -3316,7 +3316,7 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
                     disabled={disabled}
                     onClick={() => setEvalOpen((o) => !o)}
                     className={`w-full text-left px-3 py-2.5 rounded-lg text-[13.5px] font-medium flex items-center gap-2.5 mb-0.5 transition-colors ${disabled ? 'opacity-35 cursor-not-allowed' : 'hover:bg-white/10 hover:text-white'}`}
-                    style={isActiveGroup ? { background: 'rgba(255,255,255,.1)', boxShadow: 'inset 3px 0 0 var(--gold, #ffd100)', color: '#fff', fontWeight: 700 } : { color: '#cbe0d3' }}
+                    style={isActiveGroup ? { background: 'rgba(255,255,255,.1)', boxShadow: 'inset 3px 0 0 #c89b3c', color: '#fff', fontWeight: 700 } : { color: '#c5d0e2' }}
                   >
                     <item.icon size={16} className="w-[18px]" />
                     {item.label}
@@ -3329,7 +3329,7 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
                           key={c.id}
                           onClick={() => { setActive(c.id); setMobileOpen(false); }}
                           className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium mb-0.5 transition-colors"
-                          style={active === c.id ? { background: 'rgba(255,255,255,.1)', boxShadow: 'inset 3px 0 0 var(--gold, #ffd100)', color: '#fff', fontWeight: 700 } : { color: '#cbe0d3' }}
+                          style={active === c.id ? { background: 'rgba(255,255,255,.1)', boxShadow: 'inset 3px 0 0 #c89b3c', color: '#fff', fontWeight: 700 } : { color: '#c5d0e2' }}
                         >
                           {c.label}
                         </button>
@@ -3345,12 +3345,12 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
                 disabled={disabled}
                 onClick={() => { setActive(item.id); setMobileOpen(false); }}
                 className={`w-full text-left px-3 py-2.5 rounded-lg text-[13.5px] font-medium flex items-center gap-2.5 mb-0.5 transition-colors ${disabled ? 'opacity-35 cursor-not-allowed' : 'hover:bg-white/10 hover:text-white hover:translate-x-0.5'}`}
-                style={active === item.id ? { background: 'rgba(255,255,255,.1)', boxShadow: 'inset 3px 0 0 var(--gold, #ffd100)', color: '#fff', fontWeight: 700 } : { color: '#cbe0d3' }}
+                style={active === item.id ? { background: 'rgba(255,255,255,.1)', boxShadow: 'inset 3px 0 0 #c89b3c', color: '#fff', fontWeight: 700 } : { color: '#c5d0e2' }}
               >
                 <item.icon size={16} className="w-[18px]" />
                 {item.label}
                 {item.badge && (
-                  <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: 'var(--gold, #ffd100)', color: '#0a1e3d' }}>
+                  <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: '#c89b3c', color: '#101c33' }}>
                     {item.badge}
                   </span>
                 )}
@@ -3360,7 +3360,7 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
         </nav>
         <div className="px-4 py-3.5 text-[11px] text-[#86b79d] border-t border-white/10">
           <b className="text-[#cbe0d3] font-semibold">EduLink Pro</b> — V1
-          <div className="mt-1.5 pt-1.5 border-t border-white/10 text-[9.5px] text-[#6f9d84]">
+          <div className="mt-1.5 pt-1.5 border-t border-white/10 text-[9.5px] text-[#8fa3c2]">
             © {new Date().getFullYear()} Groupe InTechSoft Enterprises
           </div>
         </div>
@@ -3413,8 +3413,8 @@ function Topbar({ title, sub, session, schoolName, dark, setDark, onLogout, setM
     <div
       className="no-print sticky top-0 z-20 px-4 md:px-7 py-2.5"
       style={{
-        background: 'linear-gradient(120deg,#0a1e3d 0%,#0d2448 55%,#132d55 100%)',
-        boxShadow: 'inset 0 -3px 0 #ffd100, 0 10px 30px -12px rgba(0,0,0,.45)',
+        background: 'linear-gradient(120deg,#1b2a4a 0%,#101c33 72%)',
+        boxShadow: 'inset 0 -3px 0 #c89b3c, 0 10px 30px -12px rgba(0,0,0,.35)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
       }}
@@ -3443,7 +3443,7 @@ function Topbar({ title, sub, session, schoolName, dark, setDark, onLogout, setM
             }
           }}
           placeholder="Rechercher une rubrique…"
-          className="w-full pl-9 pr-3 py-2 rounded-xl text-sm font-medium outline-none placeholder:text-white/55 focus:ring-2 focus:ring-[#ffd100]/40"
+          className="w-full pl-9 pr-3 py-2 rounded-xl text-sm font-medium outline-none placeholder:text-white/55 focus:ring-2 focus:ring-[#c89b3c]/40"
           style={{ background: 'rgba(255,255,255,.10)', border: '1px solid rgba(255,255,255,.18)', color: '#fff' }}
           aria-label="Rechercher une rubrique"
         />
@@ -3463,7 +3463,7 @@ function Topbar({ title, sub, session, schoolName, dark, setDark, onLogout, setM
                 onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
               >
-                <Search size={13} style={{ color: 'var(--gold)' }} /> {item.label}
+                <Search size={13} style={{ color: '#c89b3c' }} /> {item.label}
               </button>
             )) : (
               <div className="px-4 py-3 text-xs text-muted">Aucune rubrique trouvée.</div>
@@ -3504,7 +3504,7 @@ function Topbar({ title, sub, session, schoolName, dark, setDark, onLogout, setM
               className="text-[11px] font-bold px-2 py-0.5 rounded-md border-0 outline-none cursor-pointer whitespace-nowrap"
               style={{ background: 'rgba(255,255,255,.15)', color: '#fff' }}
             >
-              {periodeOptions.map((p) => <option key={p.key} value={p.key} style={{ color: '#0a1e3d' }}>{p.label}</option>)}
+              {periodeOptions.map((p) => <option key={p.key} value={p.key} style={{ color: '#16233d' }}>{p.label}</option>)}
             </select>
           ) : periodeKey ? (
             <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-white/15 text-white whitespace-nowrap">
@@ -3753,8 +3753,8 @@ function EffectifsParNiveauCard({ stats, note }) {
           {note ? <div className="text-xs text-muted mt-0.5">{note}</div> : null}
         </div>
         <div className="flex flex-wrap gap-3 text-[11px] text-muted">
-          {swatch('#0a1e3d', 'Garçons')}
-          {swatch('#ffd100', 'Filles')}
+          {swatch('#1b2a4a', 'Garçons')}
+          {swatch('#c89b3c', 'Filles')}
           {showUnknown ? swatch('#94a3b8', 'Non renseigné') : null}
         </div>
       </div>
@@ -3764,8 +3764,8 @@ function EffectifsParNiveauCard({ stats, note }) {
           <XAxis dataKey="niveau" tick={{ fontSize: 11, fill: 'var(--muted)' }} interval={0} />
           <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--muted)' }} />
           <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid var(--line)', fontSize: 12 }} />
-          <Bar dataKey="garcons" name="Garçons" stackId="effectif" fill="#0a1e3d" maxBarSize={52} />
-          <Bar dataKey="filles" name="Filles" stackId="effectif" fill="#ffd100" radius={showUnknown ? undefined : [6, 6, 0, 0]} maxBarSize={52} />
+          <Bar dataKey="garcons" name="Garçons" stackId="effectif" fill="#1b2a4a" maxBarSize={52} />
+          <Bar dataKey="filles" name="Filles" stackId="effectif" fill="#c89b3c" radius={showUnknown ? undefined : [6, 6, 0, 0]} maxBarSize={52} />
           {showUnknown ? (
             <Bar dataKey="inconnu" name="Non renseigné" stackId="effectif" fill="#94a3b8" radius={[6, 6, 0, 0]} maxBarSize={52} />
           ) : null}
@@ -3854,13 +3854,13 @@ function DashboardView({ state, loading, teacherName, teacherStaffId, role, upda
     { name: 'Garçons', value: stats.garcons },
     { name: 'Filles', value: stats.filles },
   ];
-  const GENDER_COLORS = ['#0a1e3d', '#ffd100'];
+  const GENDER_COLORS = ['#1b2a4a', '#c89b3c'];
   const personnelGenderData = [
     { name: 'Hommes', value: stats.personnelMale || 0 },
     { name: 'Femmes', value: stats.personnelFemale || 0 },
     ...(stats.personnelUnknown ? [{ name: 'Non renseigné', value: stats.personnelUnknown }] : []),
   ];
-  const PERSONNEL_GENDER_COLORS = ['#0a1e3d', '#ffd100', '#94a3b8'];
+  const PERSONNEL_GENDER_COLORS = ['#1b2a4a', '#c89b3c', '#94a3b8'];
   const visibleClassIds = Object.entries(state.classes || {}).filter(([, cls]) => !isTeacherScoped || classHasTeacher(cls, teacherName)).map(([id]) => id);
   const visibleAssignments = (state.affectationsMateriel || []).filter((a) => visibleClassIds.includes(a.classId));
 
@@ -5579,7 +5579,7 @@ function absenceDocumentHtml(state, request) {
   const qrValue = `SYGENOP|ABS|${request.id}`;
   const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&ecc=M&margin=4&format=png&data=${encodeURIComponent(qrValue)}`;
   const logoImg = schoolLogoData(state);
-  const logoHtml = logoImg ? `<img class="logo" src="${escapeHtml(logoImg)}" alt="Logo" />` : `<svg class="logo-fallback" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ffd100" strokeWidth="1.5"><circle cx="12" cy="12" r="9"/><path d="M8 7h8M8 12h8M8 17h5"/></svg>`;
+  const logoHtml = logoImg ? `<img class="logo" src="${escapeHtml(logoImg)}" alt="Logo" />` : `<svg class="logo-fallback" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#c89b3c" strokeWidth="1.5"><circle cx="12" cy="12" r="9"/><path d="M8 7h8M8 12h8M8 17h5"/></svg>`;
 
   const bodyHtml = `<!doctype html>
 <html lang="fr">
@@ -5596,18 +5596,18 @@ function absenceDocumentHtml(state, request) {
   .toolbar .dl { background: #1d4ed8; }
   .toolbar span { margin-left: auto; font-size: 12px; color: #475569; }
   @media print { .toolbar { display: none; } }
-  .frame { border: 4px solid #0a1e3d; padding: 6px; }
-  .inner { border: 2px solid #0a1e3d; padding: 22px 26px; }
-  .head { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0a1e3d; padding-bottom: 14px; }
+  .frame { border: 4px solid #1b2a4a; padding: 6px; }
+  .inner { border: 2px solid #1b2a4a; padding: 22px 26px; }
+  .head { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1b2a4a; padding-bottom: 14px; }
   .head .flag { width: 54px; height: auto; flex-shrink: 0; display: block; object-fit: contain; }
   .head .center { text-align: center; flex: 1; padding: 0 12px; }
-  .head .school { font-weight: 800; font-size: 19px; text-transform: uppercase; letter-spacing: .5px; color: #0a1e3d; }
+  .head .school { font-weight: 800; font-size: 19px; text-transform: uppercase; letter-spacing: .5px; color: #1b2a4a; }
   .head .republic { font-size: 11px; color: #4b6a5c; margin-top: 3px; }
   .head .addr { font-size: 10.5px; color: #4b6a5c; margin-top: 2px; }
   .head .logo { max-height: 52px; max-width: 80px; object-fit: contain; flex-shrink: 0; }
   .head .logo-fallback { flex-shrink: 0; }
   .titlebox { text-align: center; margin: 18px 0 6px; }
-  .titlebox .t { display: inline-block; padding: 8px 22px; border: 2px solid #0a1e3d; color: #0a1e3d; font-weight: 800; font-size: 21px; letter-spacing: 1px; }
+  .titlebox .t { display: inline-block; padding: 8px 22px; border: 2px solid #1b2a4a; color: #1b2a4a; font-weight: 800; font-size: 21px; letter-spacing: 1px; }
   .bref { text-align: center; font-size: 12px; color: #444; margin-bottom: 26px; }
   .body { font-size: 15px; line-height: 1.9; text-align: justify; }
   table.grid { width: 100%; border-collapse: collapse; margin: 22px 0; font-size: 14px; }
@@ -5991,14 +5991,14 @@ function StaffPayslip({ state, person, mois, row, draft }) {
           <SenegalFlag className="w-14 h-auto" />
           <div className="text-center flex-1 px-3">
             <div className="text-[11px]" style={{ color: '#4b6a5c' }}>République du Sénégal · Un Peuple, Un But, Une Foi</div>
-            <div className="text-[18px] font-extrabold leading-tight mt-1" style={{ color: '#0a1e3d' }}>{school}</div>
+            <div className="text-[18px] font-extrabold leading-tight mt-1" style={{ color: '#16233d' }}>{school}</div>
             <div className="text-[11px] mt-1" style={{ color: '#4b6a5c' }}>Adresse : {localite} — {num}</div>
           </div>
-          {schoolLogoData(state) ? <SchoolLogoMark state={state} width={52} /> : <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0a1e3d" strokeWidth="1.5"><circle cx="12" cy="12" r="9" /><path d="M8 7h8M8 12h8M8 17h5" /></svg>}
+          {schoolLogoData(state) ? <SchoolLogoMark state={state} width={52} /> : <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#1b2a4a" strokeWidth="1.5"><circle cx="12" cy="12" r="9" /><path d="M8 7h8M8 12h8M8 17h5" /></svg>}
         </div>
 
         <div className="mt-5 text-center">
-          <div className="inline-block px-8 py-2 font-extrabold text-[20px] tracking-[0.08em]" style={{ color: '#0a1e3d', borderBottom: '2px solid #0a1e3d' }}>BULLETIN DE SALAIRE</div>
+          <div className="inline-block px-8 py-2 font-extrabold text-[20px] tracking-[0.08em]" style={{ color: '#1b2a4a', borderBottom: '2px solid #1b2a4a' }}>BULLETIN DE SALAIRE</div>
           <div className="text-sm mt-2" style={{ color: '#4b6a5c' }}>Période : <b style={{ textTransform: 'capitalize', color: '#11231b' }}>{periodLabel}</b> &nbsp;|&nbsp; Année scolaire : <b style={{ color: '#11231b' }}>{annee}</b></div>
         </div>
 
@@ -6021,7 +6021,7 @@ function StaffPayslip({ state, person, mois, row, draft }) {
         <div className="mt-6 overflow-hidden rounded" style={{ border: '1px solid #d8e5dd' }}>
           <table className="w-full text-[13px]" style={{ borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#0a1e3d', color: '#fff' }}>
+              <tr style={{ background: '#1b2a4a', color: '#fff' }}>
                 <th className="px-4 py-3 text-left" style={{ width: '34%' }}>Gains / Rubriques</th>
                 <th className="px-4 py-3 text-right" style={{ width: '16%' }}>Montant</th>
                 <th className="px-4 py-3 text-left" style={{ width: '34%', borderLeft: '1px solid rgba(255,255,255,0.25)' }}>Retenues</th>
@@ -6050,7 +6050,7 @@ function StaffPayslip({ state, person, mois, row, draft }) {
         </div>
 
         <div className="mt-5 flex justify-end">
-          <div className="px-6 py-4 rounded" style={{ background: '#0a1e3d', color: '#fff', minWidth: 280 }}>
+          <div className="px-6 py-4 rounded" style={{ background: '#1b2a4a', color: '#fff', minWidth: 280 }}>
             <div className="text-[11px] uppercase tracking-wide" style={{ opacity: 0.85 }}>Salaire net à payer</div>
             <div className="text-2xl font-extrabold mt-1" style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtFCFA(totals.net)}</div>
           </div>
@@ -6107,15 +6107,15 @@ function StaffPayslipEditorModal({ state, person, mois, row, onClose }) {
           </div>
           <div className="flex flex-wrap gap-2">
             {!validated ? (
-              <button onClick={() => setValidated(true)} className="px-4 py-2 rounded-lg text-white flex items-center gap-1.5 font-semibold" style={{ background: '#0a1e3d' }}>
+              <button onClick={() => setValidated(true)} className="px-4 py-2 rounded-lg text-white flex items-center gap-1.5 font-semibold" style={{ background: '#1b2a4a' }}>
                 <CheckCircle2 size={15} /> Valider et générer
               </button>
             ) : (
               <>
-                <button onClick={() => setValidated(false)} className="px-4 py-2 rounded-lg bg-white flex items-center gap-1.5 font-semibold" style={{ color: '#0a1e3d' }}>
+                <button onClick={() => setValidated(false)} className="px-4 py-2 rounded-lg bg-white flex items-center gap-1.5 font-semibold" style={{ color: '#16233d' }}>
                   <Pencil size={15} /> Modifier
                 </button>
-                <button onClick={() => window.print()} className="px-4 py-2 rounded-lg text-white flex items-center gap-1.5 font-semibold" style={{ background: '#0a1e3d' }}>
+                <button onClick={() => window.print()} className="px-4 py-2 rounded-lg text-white flex items-center gap-1.5 font-semibold" style={{ background: '#1b2a4a' }}>
                   <Printer size={15} /> Imprimer / PDF
                 </button>
               </>
@@ -6137,7 +6137,7 @@ function StaffPayslipEditorModal({ state, person, mois, row, onClose }) {
                 <div className="font-semibold mt-1 capitalize">{monthLabelFr(draft.mois)}</div>
                 <div className="text-sm" style={{ color: '#4b6a5c' }}>Pointage: {row?.present || 0}P / {row?.absent || 0}A / {row?.retard || 0}R / {row?.conge || 0}C</div>
               </div>
-              <div className="rounded-lg p-4" style={{ background: '#0a1e3d', color: '#fff' }}>
+              <div className="rounded-lg p-4" style={{ background: '#1b2a4a', color: '#fff' }}>
                 <div className="text-xs font-bold uppercase tracking-wide" style={{ opacity: 0.85 }}>Net à payer (calculé)</div>
                 <div className="text-2xl font-extrabold mt-1">{fmtFCFA(totals.net)}</div>
                 <div className="text-xs mt-1" style={{ opacity: 0.85 }}>Gains {fmtFCFA(totals.gains)} — Retenues {fmtFCFA(totals.retenues)}</div>
@@ -6189,7 +6189,7 @@ function StaffPayslipEditorModal({ state, person, mois, row, onClose }) {
               <div className="ml-auto text-sm flex items-center gap-4">
                 <span>Gains: <b>{fmtFCFA(totals.gains)}</b></span>
                 <span style={{ color: '#b42318' }}>Retenues: <b>{fmtFCFA(totals.retenues)}</b></span>
-                <span style={{ color: '#0a1e3d' }}>Net: <b>{fmtFCFA(totals.net)}</b></span>
+                <span style={{ color: '#16233d' }}>Net: <b>{fmtFCFA(totals.net)}</b></span>
               </div>
             </div>
             <p className="text-xs mt-3" style={{ color: '#6b7f76' }}>Modifiez les rubriques (IPM, IPRES, avance Tabaski, primes, etc.), puis cliquez sur « Valider et générer » pour obtenir le bulletin prêt à imprimer.</p>
@@ -6222,19 +6222,19 @@ function StaffServiceAttestation({ state, person }) {
   const num = `N° ${nb}/${annee}`;
   return (
     <div className="mx-auto bg-white" style={{ color: '#11231b', width: '210mm', minHeight: '148mm' }}>
-      <div className="relative h-full border-4 p-1.5" style={{ borderColor: 'var(--green-d, #0a1e3d)' }}>
-        <div className="h-full border-2 px-7 py-6 flex flex-col" style={{ borderColor: 'var(--green-d, #0a1e3d)' }}>
-          <div className="flex items-center justify-between border-b-2 pb-3" style={{ borderColor: 'var(--green-d, #0a1e3d)' }}>
+      <div className="relative h-full border-4 p-1.5" style={{ borderColor: 'var(--green-d, #1b2a4a)' }}>
+        <div className="h-full border-2 px-7 py-6 flex flex-col" style={{ borderColor: 'var(--green-d, #1b2a4a)' }}>
+          <div className="flex items-center justify-between border-b-2 pb-3" style={{ borderColor: 'var(--green-d, #1b2a4a)' }}>
             <SenegalFlag className="w-12 h-auto" />
             <div className="text-center">
               <div className="text-[10px]" style={{ color: '#4b6a5c' }}>République du Sénégal · Un Peuple, Un But, Une Foi</div>
               <div className="text-[10px]" style={{ color: '#4b6a5c' }}>Adresse : {localite} — {num}</div>
-              <div className="text-base font-extrabold leading-tight" style={{ color: 'var(--green-d, #0a1e3d)' }}>{school}</div>
+              <div className="text-base font-extrabold leading-tight" style={{ color: 'var(--green-d, #1b2a4a)' }}>{school}</div>
             </div>
-            {schoolLogoData(state) ? <SchoolLogoMark state={state} width={44} /> : <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffd100" strokeWidth="1.5"><circle cx="12" cy="12" r="9" /><path d="M8 7h8M8 12h8M8 17h5" /></svg>}
+            {schoolLogoData(state) ? <SchoolLogoMark state={state} width={44} /> : <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#c89b3c" strokeWidth="1.5"><circle cx="12" cy="12" r="9" /><path d="M8 7h8M8 12h8M8 17h5" /></svg>}
           </div>
           <div className="mt-3 text-center">
-            <div className="inline-block px-5 py-1 font-extrabold text-base tracking-wide" style={{ border: '2px solid var(--green-d, #0a1e3d)', color: 'var(--green-d, #0a1e3d)' }}>ATTESTATION DE SERVICE</div>
+            <div className="inline-block px-5 py-1 font-extrabold text-base tracking-wide" style={{ border: '2px solid var(--green-d, #1b2a4a)', color: 'var(--green-d, #1b2a4a)' }}>ATTESTATION DE SERVICE</div>
           </div>
           <p className="mt-3 text-[13px] leading-relaxed">Je soussigné(e), <b>{directeur || 'le Directeur(trice)'}</b>, Directeur(trice) de l’établissement <b>{school}</b>, situé(e) {localite}, atteste que <b>M./Mme {nomComplet}</b>, exerçant la fonction de <b>{fonction}</b> et {person.statut ? `${person.statut.toLowerCase()} dans nos effectifs` : 'appartenant à nos effectifs'}, est bien membre du personnel dudit établissement.</p>
           <div className="mt-3 text-center">
@@ -7230,7 +7230,7 @@ function StudentFicheModal({ student, clsName, onCard, onCert, onEdit, onClose }
           {row('Contact tuteur', student.tuteurTel)}
         </div>
         <div className="grid gap-3 mt-6" style={{ gridTemplateColumns: onEdit ? '1fr 1fr' : '1fr 1fr 1fr' }}>
-          <button type="button" onClick={onCard} className="px-3 py-2.5 rounded-lg text-sm font-semibold text-white flex items-center justify-center gap-1.5" style={{ background: 'var(--gold, #ffd100)' }}><CreditCard size={16} /> Carte d’identité</button>
+          <button type="button" onClick={onCard} className="px-3 py-2.5 rounded-lg text-sm font-semibold text-white flex items-center justify-center gap-1.5" style={{ background: 'var(--gold, #c89b3c)' }}><CreditCard size={16} /> Carte d’identité</button>
           <button type="button" onClick={onCert} className="px-3 py-2.5 rounded-lg text-sm font-semibold text-white flex items-center justify-center gap-1.5" style={{ background: 'var(--green-d)' }}><FileText size={16} /> Certificat de scolarité</button>
           <button type="button" onClick={onClose} className="px-3 py-2.5 rounded-lg text-sm font-semibold" style={{ background: 'var(--bg)', color: 'var(--muted)' }}>Fermer</button>
           {onEdit && <button type="button" onClick={onEdit} className="px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5" style={{ background: 'var(--panel)', color: 'var(--ink)' }}><Pencil size={16} /> Modifier</button>}
@@ -7482,11 +7482,11 @@ function StaffIdentityCard({ state, person }) {
   const code = staffCardCode(person);
   const school = state.header?.ecole || 'Établissement scolaire';
   const qrValue = `SYGENOP|STAFF|${code}|${person.id}`;
-  return <div className="student-id-card-sheet"><div className="student-id-card-front sygenop-card p-5" style={{ border: '2px solid var(--gold, #ffd100)' }}>
+  return <div className="student-id-card-sheet"><div className="student-id-card-front sygenop-card p-5" style={{ border: '2px solid var(--gold, #c89b3c)' }}>
     <div className="flex items-start justify-between gap-4"><div className="flex items-center gap-2 flex-shrink-0"><SenegalFlag className="w-16 h-auto flex-shrink-0" /></div><div><div className="text-lg font-bold" style={{ color: 'var(--green-d)' }}>{school}</div><div className="text-xs text-muted">CARTE PROFESSIONNELLE · RECTO · Année {state.header?.annee || 'en cours'}</div></div><SchoolLogoMark state={state} width={72} /></div>
     <div className="grid grid-cols-[1fr_150px] gap-4 mt-3 pt-3" style={{ borderTop: '1px solid var(--line)' }}><div className="space-y-1 text-sm"><div><b>Agent :</b> {person.prenom || '—'} {person.nom || ''}</div><div><b>Matricule :</b> {code}</div><div><b>Fonction :</b> {person.role || '—'}</div>{person.specialites?.length > 0 && <div><b>Spécialités :</b> {person.specialites.join(', ')}</div>}<div><b>Téléphone :</b> {person.telephone || '—'}</div><div><b>Statut :</b> {person.statut || 'Actif'}</div></div><div className="border rounded-lg flex items-center justify-center overflow-hidden" style={{ borderColor: 'var(--line)', height: 150, background: 'var(--bg)' }}>{person.photoData ? <img src={person.photoData} alt={`Photo de ${person.prenom || 'l’agent'}`} className="w-full h-full object-cover" /> : <span className="text-xs text-center px-2 text-muted">Photo de l’agent</span>}</div></div>
     <div className="flex items-end justify-between gap-4 mt-2 pt-2" style={{ borderTop: '1px solid var(--line)' }}><div className="text-[10px] flex-1 text-muted">Scannez ce QR code : badge d'accès au portail.</div><QRBadge value={qrValue} size={64} label="" /></div>
-  </div><div className="student-id-card-back sygenop-card p-6 text-center" style={{ border: '2px solid var(--gold, #ffd100)' }}><div className="font-bold text-lg" style={{ color: 'var(--green-d)' }}>{school}</div><div className="text-xs mb-5 text-muted">CARTE PROFESSIONNELLE · VERSO</div><QRBadge value={qrValue} size={230} label="Identifiant permanent de l’agent" /><div className="mt-5 text-xs text-muted">Ce QR ne change jamais. Il sert de badge d’accès et d’identification du personnel dans le système.</div></div></div>;
+  </div><div className="student-id-card-back sygenop-card p-6 text-center" style={{ border: '2px solid var(--gold, #c89b3c)' }}><div className="font-bold text-lg" style={{ color: 'var(--green-d)' }}>{school}</div><div className="text-xs mb-5 text-muted">CARTE PROFESSIONNELLE · VERSO</div><QRBadge value={qrValue} size={230} label="Identifiant permanent de l’agent" /><div className="mt-5 text-xs text-muted">Ce QR ne change jamais. Il sert de badge d’accès et d’identification du personnel dans le système.</div></div></div>;
 }
 
 function StudentSchoolCertificate({ state, cls, student }) {
@@ -7505,20 +7505,20 @@ function StudentSchoolCertificate({ state, cls, student }) {
   const num = `N° ${String((state.certCounter || 0) + (student.cardCode ? 1 : 0)).padStart(4, '0')}/${annee}`;
   return (
     <div className="mx-auto bg-white" style={{ color: '#11231b', width: '210mm', minHeight: '148mm' }}>
-      <div className="relative h-full border-4 p-1.5" style={{ borderColor: 'var(--green-d, #0a1e3d)' }}>
-        <div className="h-full border-2 px-7 py-6 flex flex-col" style={{ borderColor: 'var(--green-d, #0a1e3d)' }}>
+      <div className="relative h-full border-4 p-1.5" style={{ borderColor: 'var(--green-d, #1b2a4a)' }}>
+        <div className="h-full border-2 px-7 py-6 flex flex-col" style={{ borderColor: 'var(--green-d, #1b2a4a)' }}>
           {/* En-tête */}
-          <div className="flex items-center justify-between border-b-2 pb-3" style={{ borderColor: 'var(--green-d, #0a1e3d)' }}>
+          <div className="flex items-center justify-between border-b-2 pb-3" style={{ borderColor: 'var(--green-d, #1b2a4a)' }}>
             <SenegalFlag className="w-12 h-auto" />
             <div className="text-center">
               <div className="text-[10px]" style={{ color: '#4b6a5c' }}>République du Sénégal · Un Peuple, Un But, Une Foi</div>
               <div className="text-[10px]" style={{ color: '#4b6a5c' }}>Adresse : {localite} — {num}</div>
-              <div className="text-base font-extrabold leading-tight" style={{ color: 'var(--green-d, #0a1e3d)' }}>{school}</div>
+              <div className="text-base font-extrabold leading-tight" style={{ color: 'var(--green-d, #1b2a4a)' }}>{school}</div>
             </div>
-            {schoolLogoData(state) ? <SchoolLogoMark state={state} width={44} /> : <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffd100" strokeWidth="1.5"><circle cx="12" cy="12" r="9" /><path d="M8 7h8M8 12h8M8 17h5" /></svg>}
+            {schoolLogoData(state) ? <SchoolLogoMark state={state} width={44} /> : <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#c89b3c" strokeWidth="1.5"><circle cx="12" cy="12" r="9" /><path d="M8 7h8M8 12h8M8 17h5" /></svg>}
           </div>
           <div className="mt-3 text-center">
-            <div className="inline-block px-5 py-1 font-extrabold text-base tracking-wide" style={{ border: '2px solid var(--green-d, #0a1e3d)', color: 'var(--green-d, #0a1e3d)' }}>CERTIFICAT DE SCOLARITÉ</div>
+            <div className="inline-block px-5 py-1 font-extrabold text-base tracking-wide" style={{ border: '2px solid var(--green-d, #1b2a4a)', color: 'var(--green-d, #1b2a4a)' }}>CERTIFICAT DE SCOLARITÉ</div>
           </div>
           <p className="mt-3 text-[13px] leading-relaxed">Je soussigné(e), <b>{directeur || 'le Directeur(trice)'}</b>, Directeur(trice) de l’établissement <b>{school}</b>, situé(e) {localite}, atteste que l’élève&nbsp;:</p>
           <div className="mt-3 text-center">
@@ -8073,8 +8073,8 @@ function addStudent(student) {
   }
 
   const DOMAIN_COLORS = [
-    { bg: '#dde6f2', fg: '#0a1e3d', bar: '#0a1e3d' },
-    { bg: '#fff8cf', fg: '#92710c', bar: '#ffd100' },
+    { bg: '#dde6f2', fg: '#1b2a4a', bar: '#1b2a4a' },
+    { bg: '#fff8cf', fg: '#92710c', bar: '#c89b3c' },
     { bg: '#ede9fe', fg: '#5b21b6', bar: '#8b5cf6' },
     { bg: '#fdeef2', fg: '#9d174d', bar: '#ec4899' },
     { bg: '#e4edf9', fg: '#2a5a94', bar: '#2a5a94' },
@@ -8767,7 +8767,7 @@ function BulletinSheet({ state, cls, level, cfg, student, studentIndex, period }
 
   return (
     <div className="bull-sheet sygenop-card" style={{ marginBottom: 24 }}>
-      <div className="flex items-start gap-3 pb-2" style={{ borderBottom: '2px solid #0a1e3d' }}>
+      <div className="flex items-start gap-3 pb-2" style={{ borderBottom: '2px solid #1b2a4a' }}>
         <SenegalFlag className="w-20 h-auto flex-shrink-0" />
         <div className="flex-1 text-center" style={{ fontSize: 11, lineHeight: 1.35 }}>
           <div>République du Sénégal</div>
@@ -8795,7 +8795,7 @@ function BulletinSheet({ state, cls, level, cfg, student, studentIndex, period }
           <QRBadge value={`SYGENOP|CARTE|${student.cardCode || `ELV-${String(student.id || '').slice(-8).toUpperCase()}`}|${student.id}`} size={70} label="" />
         </div>
       </div>
-      <div className="text-center font-bold py-1.5" style={{ background: '#0a1e3d', color: '#fff', borderRadius: 4, fontSize: 12 }}>
+      <div className="text-center font-bold py-1.5" style={{ background: '#1b2a4a', color: '#fff', borderRadius: 4, fontSize: 12 }}>
         BULLETIN — {periodLabel(state, period)}
       </div>
       <table style={{ marginTop: 10 }}>
@@ -8892,7 +8892,7 @@ function BulletinSheet({ state, cls, level, cfg, student, studentIndex, period }
             <span style={{ fontSize: 11 }}>Rang</span><b>{rang}/{students.length}</b>
           </div>
           <div className="flex items-center justify-between px-3 py-2" style={{ background: cs.pass ? '#dde6f2' : '#fef2f2', borderRadius: 6 }}>
-            <span style={{ fontSize: 11 }}>Moyenne {cfg.weightedAssessments ? '/20' : '/10'}</span><b style={{ color: cs.pass ? '#0a1e3d' : '#dc2626' }}>{fmtNote(cs.moy)}</b>
+            <span style={{ fontSize: 11 }}>Moyenne {cfg.weightedAssessments ? '/20' : '/10'}</span><b style={{ color: cs.pass ? '#1b2a4a' : '#dc2626' }}>{fmtNote(cs.moy)}</b>
           </div>
           <div className="flex items-center justify-between px-3 py-2" style={{ background: '#fff8cf', borderRadius: 6 }}>
             <span style={{ fontSize: 11 }}>Mention</span><b>{m}</b>
@@ -9106,7 +9106,7 @@ function FeesModal({ level, fees, onSave, onClose }) {
           <div className="flex items-end gap-4">
             <label className="text-xs font-semibold block">Nombre de mensualités<input type="number" min="1" max="12" value={mensualites} onChange={(e) => setMensualites(e.target.value)} className="mt-1 w-24 px-3 py-2 rounded-lg border text-sm" style={{ borderColor: 'var(--line)' }} /></label>
             <div className="text-xs leading-relaxed text-muted">
-              Total annuel : <b className="text-ink">{fmtFCFA(total)}</b> · Dont à l'entrée : <b style={{ color: 'var(--gold, #ffd100)' }}>{fmtFCFA(totalEntree)}</b><br />
+              Total annuel : <b className="text-ink">{fmtFCFA(total)}</b> · Dont à l'entrée : <b style={{ color: 'var(--gold, #c89b3c)' }}>{fmtFCFA(totalEntree)}</b><br />
               Mensualité ({nbMois} mois, hors entrée) : <b style={{ color: 'var(--green-d)' }}>{fmtFCFA(Math.round(totalAnnuel / nbMois))}</b>
             </div>
           </div>
@@ -9178,7 +9178,7 @@ function StudentFeesModal({ level, fees, months, student, onSave, onClose }) {
           <div className="flex flex-wrap items-end gap-4">
             <label className="text-xs font-semibold block">Réduction « cas social » (%)<input type="number" min="0" max="100" value={casSocial} onChange={(e) => setCasSocial(e.target.value)} className="mt-1 w-28 px-3 py-2 rounded-lg border text-sm" style={{ borderColor: 'var(--line)' }} placeholder="0" /></label>
             <div className="text-xs leading-relaxed text-muted">
-              Inscription : <b style={{ color: 'var(--gold, #ffd100)' }}>{fmtFCFA(inscriptionDue)}</b> · Mensualités (année) : <b className="text-ink">{fmtFCFA(anneeDue)}</b><br />
+              Inscription : <b style={{ color: 'var(--gold, #c89b3c)' }}>{fmtFCFA(inscriptionDue)}</b> · Mensualités (année) : <b className="text-ink">{fmtFCFA(anneeDue)}</b><br />
               Total à payer par l'élève : <b style={{ color: 'var(--green-d)' }}>{fmtFCFA(inscriptionDue + anneeDue)}</b>{casSocial > 0 ? ` (réduction de ${casSocial}%)` : ''}
             </div>
           </div>
@@ -9390,7 +9390,7 @@ function ReceiptSheet({ state, cls, student, payment }) {
 
   return (
     <div className="recu-sheet sygenop-card">
-          <div className="flex items-center gap-3 pb-2" style={{ borderBottom: '2px solid #0a1e3d' }}>
+          <div className="flex items-center gap-3 pb-2" style={{ borderBottom: '2px solid #1b2a4a' }}>
         <SchoolLogoMark state={state} width={50} />
         <div className="flex-1 text-center" style={{ fontSize: 10.5, lineHeight: 1.3 }}>
           <div>République du Sénégal</div>
@@ -9398,10 +9398,10 @@ function ReceiptSheet({ state, cls, student, payment }) {
           <div style={{ fontSize: 9.5 }}>IEF {h.ief || ''} · Année scolaire {h.annee || ''}</div>
         </div>
       </div>
-      <div className="text-center font-bold py-1.5" style={{ background: '#0a1e3d', color: '#fff', borderRadius: 4, fontSize: 12, marginTop: 8 }}>
+      <div className="text-center font-bold py-1.5" style={{ background: '#1b2a4a', color: '#fff', borderRadius: 4, fontSize: 12, marginTop: 8 }}>
         REÇU DE PAIEMENT N° {payment.recu}
-        {isTypeInscription && <div style={{ fontSize: 9, fontWeight: 600, marginTop: 2, background: '#ffd100', display: 'inline-block', padding: '1px 8px', borderRadius: 3 }}>INSCRIPTION / RÉINSCRIPTION</div>}
-        {!isTypeInscription && <div style={{ fontSize: 9, fontWeight: 600, marginTop: 2, background: '#0a1e3d', border: '1px solid #fff', display: 'inline-block', padding: '1px 8px', borderRadius: 3 }}>MENSUALITÉ / SCOLARITÉ</div>}
+        {isTypeInscription && <div style={{ fontSize: 9, fontWeight: 600, marginTop: 2, background: '#c89b3c', display: 'inline-block', padding: '1px 8px', borderRadius: 3 }}>INSCRIPTION / RÉINSCRIPTION</div>}
+        {!isTypeInscription && <div style={{ fontSize: 9, fontWeight: 600, marginTop: 2, background: '#1b2a4a', border: '1px solid #fff', display: 'inline-block', padding: '1px 8px', borderRadius: 3 }}>MENSUALITÉ / SCOLARITÉ</div>}
       </div>
       <div className="flex justify-end mt-2"><QRBadge value={`SYGENOP|CARTE|${student.cardCode || `ELV-${String(student.id || '').slice(-8).toUpperCase()}`}|${student.id}`} /></div>
       <div className="grid grid-cols-2 gap-2" style={{ fontSize: 11, margin: '10px 0' }}>
@@ -9415,8 +9415,8 @@ function ReceiptSheet({ state, cls, student, payment }) {
         <tbody>
           {(payment.lignes?.length ? payment.lignes : [{ label: periodeLabel, montant: payment.montant }]).map((line, index) => <tr key={index}><td>{line.label}{moisPaiement ? ` — ${moisPaiement}` : ''}{payment.note && index === 0 ? ` — ${payment.note}` : ''}</td><td className="text-center">{fmtFCFA(line.montant)}</td></tr>)}
           <tr className="recu-total"><td>Montant reçu</td><td className="text-center">{fmtFCFA(payment.montant)}</td></tr>
-          {isTypeInscription ? <tr><td>Reliquat inscription</td><td className="text-center" style={{ color: reliquat.inscription > 0 ? '#dc2626' : '#0a1e3d', fontWeight: 700 }}>{fmtFCFA(reliquat.inscription)}</td></tr> : <>
-            <tr><td>Reliquat scolarité</td><td className="text-center" style={{ color: reliquat.mensualite > 0 ? '#dc2626' : '#0a1e3d', fontWeight: 700 }}>{fmtFCFA(reliquat.mensualite)}</td></tr>
+          {isTypeInscription ? <tr><td>Reliquat inscription</td><td className="text-center" style={{ color: reliquat.inscription > 0 ? '#dc2626' : '#1b2a4a', fontWeight: 700 }}>{fmtFCFA(reliquat.inscription)}</td></tr> : <>
+            <tr><td>Reliquat scolarité</td><td className="text-center" style={{ color: reliquat.mensualite > 0 ? '#dc2626' : '#1b2a4a', fontWeight: 700 }}>{fmtFCFA(reliquat.mensualite)}</td></tr>
             <tr><td>Reliquat mensuel</td><td className="text-center">{fmtFCFA(reliquatMensuel)}</td></tr>
           </>}
         </tbody>
@@ -9428,15 +9428,15 @@ function ReceiptSheet({ state, cls, student, payment }) {
         <div><b>{isTypeInscription ? 'Total dû (inscription) :' : 'Total dû (scolarité) :'}</b> {fmtFCFA(typeDue)}</div>
         <div><b>Total versé à ce jour :</b> {fmtFCFA(paidTotalType)}</div>
         <div style={{ gridColumn: '1 / -1' }}>
-          <b>Solde restant :</b> <span style={{ color: soldeType > 0 ? '#dc2626' : '#0a1e3d', fontWeight: 700 }}>{fmtFCFA(soldeType)}</span>
+          <b>Solde restant :</b> <span style={{ color: soldeType > 0 ? '#dc2626' : '#1b2a4a', fontWeight: 700 }}>{fmtFCFA(soldeType)}</span>
         </div>
         <div style={{ gridColumn: '1 / -1', borderTop: '1px solid #cbd5e1', paddingTop: 6, marginTop: 4 }}>
           {isTypeInscription ? (
-            <b style={{ color: '#ffd100' }}>Reliquat inscription :</b>
+            <b style={{ color: '#c89b3c' }}>Reliquat inscription :</b>
           ) : (
-            <b style={{ color: '#0a1e3d' }}>Reliquat scolarité :</b>
+            <b style={{ color: '#16233d' }}>Reliquat scolarité :</b>
           )}{' '}
-          <span style={{ color: (isTypeInscription ? reliquat.inscription : reliquat.mensualite) > 0 ? '#dc2626' : '#0a1e3d', fontWeight: 700 }}>
+          <span style={{ color: (isTypeInscription ? reliquat.inscription : reliquat.mensualite) > 0 ? '#dc2626' : '#1b2a4a', fontWeight: 700 }}>
             {fmtFCFA(isTypeInscription ? reliquat.inscription : reliquat.mensualite)}
           </span>
         </div>
@@ -10266,7 +10266,7 @@ function MaterielJournal({ items, affectations, classes, onEdit, onDelete, readO
 function MaterielAffectationReceipt({ state, affectation, item, cls }) {
   const code = affectation.code || affectation.id;
   const qr = `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(`EduLink Pro|${code}`)}`;
-  return <div className="recu-sheet sygenop-card p-6"><div className="flex justify-between items-start"><div className="flex items-center gap-2"><SchoolLogoMark state={state} width={48} /><div><h2 className="font-bold">{state?.header?.ecole || 'EduLink Pro'}</h2><p className="text-xs">La plateforme intelligente de gestion scolaire</p></div></div><img src={qr} alt="QR code du reçu" width="80" height="80" /></div><h3 className="text-center font-bold py-2 mt-3" style={{ background: '#0a1e3d', color: '#fff' }}>REÇU D’AFFECTATION DE MATÉRIEL</h3><div className="space-y-2 mt-4 text-sm"><div><b>Code :</b> {code}</div><div><b>Date :</b> {fmtDateFr(affectation.date)}</div><div><b>Classe :</b> {cls?.name} — {cls?.level}</div><div><b>Matériel :</b> {item?.nom}</div><div><b>Catégorie :</b> {item?.categorie || '—'}</div><div><b>Quantité affectée :</b> {affectation.quantite}</div></div><p className="text-xs mt-6 text-muted">Document vérifiable avec le QR code.</p></div>;
+  return <div className="recu-sheet sygenop-card p-6"><div className="flex justify-between items-start"><div className="flex items-center gap-2"><SchoolLogoMark state={state} width={48} /><div><h2 className="font-bold">{state?.header?.ecole || 'EduLink Pro'}</h2><p className="text-xs">La plateforme intelligente de gestion scolaire</p></div></div><img src={qr} alt="QR code du reçu" width="80" height="80" /></div><h3 className="text-center font-bold py-2 mt-3" style={{ background: '#1b2a4a', color: '#fff' }}>REÇU D’AFFECTATION DE MATÉRIEL</h3><div className="space-y-2 mt-4 text-sm"><div><b>Code :</b> {code}</div><div><b>Date :</b> {fmtDateFr(affectation.date)}</div><div><b>Classe :</b> {cls?.name} — {cls?.level}</div><div><b>Matériel :</b> {item?.nom}</div><div><b>Catégorie :</b> {item?.categorie || '—'}</div><div><b>Quantité affectée :</b> {affectation.quantite}</div></div><p className="text-xs mt-6 text-muted">Document vérifiable avec le QR code.</p></div>;
 }
 
 /* ---------------------------------------------------------------
@@ -13190,13 +13190,13 @@ function IEFSchoolsView({ onOpenSchool, session }) {
     { name: 'Garçons', value: totals.garcons },
     { name: 'Filles', value: totals.filles },
   ];
-  const GENDER_COLORS = ['#0a1e3d', '#ffd100'];
+  const GENDER_COLORS = ['#1b2a4a', '#c89b3c'];
   const personnelGenderData = [
     { name: 'Hommes', value: totals.personnelMale || 0 },
     { name: 'Femmes', value: totals.personnelFemale || 0 },
     ...(totals.personnelUnknown ? [{ name: 'Non renseigné', value: totals.personnelUnknown }] : []),
   ];
-  const PERSONNEL_GENDER_COLORS = ['#0a1e3d', '#ffd100', '#94a3b8'];
+  const PERSONNEL_GENDER_COLORS = ['#1b2a4a', '#c89b3c', '#94a3b8'];
 const barData = cycleSchoolStats
     .filter((s) => s.effectif > 0)
     .sort((a, b) => b.effectif - a.effectif)
@@ -13377,7 +13377,7 @@ const barData = cycleSchoolStats
                     <XAxis dataKey="ecole" tick={{ fontSize: 10, fill: 'var(--muted)' }} interval={0} angle={-25} textAnchor="end" />
                     <YAxis domain={[0, 10]} tick={{ fontSize: 11, fill: 'var(--muted)' }} />
                     <Tooltip formatter={(v) => [`${v}/10`, 'Moyenne']} contentStyle={{ borderRadius: 10, border: '1px solid var(--line)', fontSize: 12 }} />
-                    <Line type="monotone" dataKey="moyenne" stroke="#ffd100" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                    <Line type="monotone" dataKey="moyenne" stroke="#c89b3c" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
                   </LineChart>
                 </ResponsiveContainer>
               )}
@@ -13405,7 +13405,7 @@ const barData = cycleSchoolStats
                 <XAxis dataKey="ecole" tick={{ fontSize: 11, fill: 'var(--muted)' }} interval={0} angle={-25} textAnchor="end" height={60} />
                 <YAxis tick={{ fontSize: 12, fill: 'var(--muted)' }} />
                 <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid var(--line)', fontSize: 12 }} />
-                <Bar dataKey="effectif" fill="#0a1e3d" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="effectif" fill="#1b2a4a" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
             </div>
