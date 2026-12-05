@@ -78,6 +78,10 @@ const css = `
 
 /* ===== HERO ===== */
 .edl-hero{padding:124px 0 56px;background:linear-gradient(180deg,#f6f7fb 0%,#eef2f8 100%);position:relative;overflow:hidden}
+.edl-watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0}
+.edl-watermark img{width:min(760px,88vw);height:auto;opacity:.055;filter:grayscale(1) contrast(1.05)}
+.edl-watermark.sm img{width:min(520px,78vw);opacity:.045}
+.edl-hero > .wrap,.edl-band > *,.edl-cta-box > *,.edl-footer > .wrap{position:relative;z-index:1}
 .edl-hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
 .edl-hero-copy{max-width:620px;animation:edlFadeUp .8s ease both}
 .edl-pill{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--navy);box-shadow:0 4px 14px -10px rgba(26,33,56,.2);margin-bottom:22px}
@@ -412,6 +416,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== HERO ===== */}
         <section className="edl-hero" id="accueil">
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
           <div className="wrap edl-hero-grid">
             <div className="edl-hero-copy">
               <div className="edl-pill"><span className="dot" />La plateforme de gestion scolaire</div>
@@ -567,6 +572,7 @@ export default function HomePage({ onEnter }) {
         <section className="edl-section alt">
           <div className="wrap">
             <div className="edl-band" data-reveal>
+              <div className="edl-watermark sm" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" style={{filter:'brightness(0) invert(1)', opacity:.07}} /></div>
               <div>
                 <span className="edl-tag">Conçu pour les écoles</span>
                 <h2>Une gestion fiable, pensée pour le terrain.</h2>
@@ -676,6 +682,7 @@ export default function HomePage({ onEnter }) {
         <section className="edl-cta">
           <div className="wrap">
             <div className="edl-cta-box" data-reveal>
+              <div className="edl-watermark sm" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" style={{filter:'brightness(0) invert(1)', opacity:.07}} /></div>
               <span className="edl-tag" style={{ justifyContent: 'center' }}>Prêt à démarrer</span>
               <h2>Simplifiez la gestion de votre école.</h2>
               <p>Connectez-vous avec votre code d'accès et découvrez une gestion scolaire claire, moderne et sécurisée.</p>
@@ -687,7 +694,8 @@ export default function HomePage({ onEnter }) {
         </section>
 
         {/* ===== FOOTER ===== */}
-        <footer className="edl-footer">
+        <footer className="edl-footer" style={{position:'relative',overflow:'hidden'}}>
+          <div className="edl-watermark sm" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
           <div className="wrap edl-footer-in">
             <div className="edl-footer-brand">
               <img src={import.meta.env.BASE_URL + "edulink-favicon.svg"} alt="EduLink Pro" />
