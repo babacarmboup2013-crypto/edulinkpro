@@ -4642,8 +4642,8 @@ function PersonnelListTab({ personnel, onAdd, onEdit, onDelete, onCard, onAttest
         <div className="sygenop-card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left" style={{ borderBottom: '1px solid var(--line)' }}>
-                {['Nom', 'Fonction', 'Téléphone', 'Statut', ''].map((h) => (
+              <tr className="text-left" style={{ background: '#f6f7fb', borderBottom: '1px solid var(--line)' }}>
+                {['Nom', 'Matricule', 'Fonction', 'Téléphone', 'Statut', ''].map((h) => (
                   <th key={h} className="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted">{h}</th>
                 ))}
               </tr>
@@ -4670,6 +4670,9 @@ function PersonnelListTab({ personnel, onAdd, onEdit, onDelete, onCard, onAttest
                         )}
                       </div>
                     </button>
+                  </td>
+                  <td className="px-4 py-3 text-muted">
+                    {staffCardCode(p)}
                   </td>
                   <td className="px-4 py-3 text-muted">
                     {displayStaffRole(p.role, cycle)}
@@ -6510,13 +6513,13 @@ function PersonnelView({ state, loading, updateState, notify, session, readOnly 
 
   return (
     <div className="space-y-4 sygenop-fade">
-      <div className="flex flex-wrap gap-1.5 p-1 rounded-xl w-fit" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
+      <div className="flex flex-wrap gap-1.5 p-1 rounded-xl w-fit" style={{ background: '#ffffff', border: '1px solid #e6e8f0', boxShadow: '0 1px 2px rgba(26,33,56,.04)' }}>
         {tabs.map((item) => (
           <button
             key={item.id}
             onClick={() => setTab(item.id)}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors"
-            style={tab === item.id ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}
+            style={tab === item.id ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { background: '#f6f7fb', color: '#7a8499' }}
           >
                         <item.icon size={15} /> {item.label}
             {item.id === 'demandes' && pendingTransferCount > 0 && <span className="ml-1 min-w-5 h-5 px-1.5 rounded-full text-[10px] flex items-center justify-center text-white" style={{ background: 'var(--red)' }}>{pendingTransferCount}</span>}
@@ -7532,7 +7535,7 @@ function StaffIdentityCard({ state, person }) {
   const qrValue = `SYGENOP|STAFF|${code}|${person.id}`;
   return <div className="student-id-card-sheet"><div className="student-id-card-front sygenop-card p-5" style={{ border: '2px solid var(--gold, #c89b3c)' }}>
     <div className="flex items-start justify-between gap-4"><div className="flex items-center gap-2 flex-shrink-0"><SenegalFlag className="w-16 h-auto flex-shrink-0" /></div><div><div className="text-lg font-bold" style={{ color: 'var(--green-d)' }}>{school}</div><div className="text-xs text-muted">CARTE PROFESSIONNELLE · RECTO · Année {state.header?.annee || 'en cours'}</div></div><SchoolLogoMark state={state} width={72} /></div>
-    <div className="grid grid-cols-[1fr_150px] gap-4 mt-3 pt-3" style={{ borderTop: '1px solid var(--line)' }}><div className="space-y-1 text-sm"><div><b>Agent :</b> {person.prenom || '—'} {person.nom || ''}</div><div><b>Matricule :</b> {code}</div><div><b>Fonction :</b> {person.role || '—'}</div>{person.specialites?.length > 0 && <div><b>Spécialités :</b> {person.specialites.join(', ')}</div>}<div><b>Téléphone :</b> {person.telephone || '—'}</div><div><b>Statut :</b> {person.statut || 'Actif'}</div></div><div className="border rounded-lg flex items-center justify-center overflow-hidden" style={{ borderColor: 'var(--line)', height: 150, background: 'var(--bg)' }}>{person.photoData ? <img src={person.photoData} alt={`Photo de ${person.prenom || 'l’agent'}`} className="w-full h-full object-cover" /> : <span className="text-xs text-center px-2 text-muted">Photo de l’agent</span>}</div></div>
+    <div className="grid grid-cols-[150px_1fr] gap-4 mt-3 pt-3" style={{ borderTop: '1px solid var(--line)' }}><div className="border rounded-lg flex items-center justify-center overflow-hidden" style={{ borderColor: 'var(--line)', height: 150, background: 'var(--bg)' }}>{person.photoData ? <img src={person.photoData} alt={`Photo de ${person.prenom || 'l’agent'}`} className="w-full h-full object-cover" /> : <span className="text-xs text-center px-2 text-muted">Photo de l’agent</span>}</div><div className="space-y-1 text-sm"><div><b>Nom / Prénom :</b> {person.prenom || '—'} {person.nom || ''}</div><div><b>Matricule :</b> {code}</div><div><b>Fonction :</b> {person.role || '—'}</div>{person.specialites?.length > 0 && <div><b>Spécialités :</b> {person.specialites.join(', ')}</div>}<div><b>Téléphone :</b> {person.telephone || '—'}</div><div><b>Statut :</b> {person.statut || 'Actif'}</div></div></div>
     <div className="flex items-end justify-between gap-4 mt-2 pt-2" style={{ borderTop: '1px solid var(--line)' }}><div className="text-[10px] flex-1 text-muted">Scannez ce QR code : badge d'accès au portail.</div><QRBadge value={qrValue} size={64} label="" /></div>
   </div><div className="student-id-card-back sygenop-card p-6 text-center" style={{ border: '2px solid var(--gold, #c89b3c)' }}><div className="font-bold text-lg" style={{ color: 'var(--green-d)' }}>{school}</div><div className="text-xs mb-5 text-muted">CARTE PROFESSIONNELLE · VERSO</div><QRBadge value={qrValue} size={230} label="Identifiant permanent de l’agent" /><div className="mt-5 text-xs text-muted">Ce QR ne change jamais. Il sert de badge d’accès et d’identification du personnel dans le système.</div></div></div>;
 }
