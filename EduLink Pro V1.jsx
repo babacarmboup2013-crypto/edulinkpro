@@ -3282,75 +3282,84 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
     <>
       {mobileOpen && <div className="fixed inset-0 bg-black/40 z-30 md:hidden" onClick={() => setMobileOpen(false)} />}
       <aside
-        className={`no-print fixed md:sticky top-0 z-40 h-screen w-60 flex-shrink-0 flex flex-col text-white transition-transform duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
-        style={{ background: 'linear-gradient(150deg,#1b2a4a 0%,#101c33 72%)' }}
+        className={`no-print fixed md:sticky top-0 z-40 h-screen w-[272px] flex-shrink-0 flex flex-col transition-transform duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+        style={{ background: '#ffffff', borderRight: '1px solid #e6e8f0', color: '#16233d' }}
       >
-        <div className="px-4 pt-5 pb-4 border-b border-white/10">
+        <div className="px-5 pt-5 pb-4" style={{ borderBottom: '1px solid #e6e8f0' }}>
           <button
             onClick={() => { setActive(homePageFor(session.role)); setMobileOpen(false); }}
             title="Retour à l'accueil"
-            className="flex items-center gap-2 w-full text-left rounded-lg hover:bg-white/10 transition-colors px-1 py-1 -mx-1"
+            className="flex items-center gap-3 w-full text-left rounded-xl hover:bg-[#f6f7fb] transition-colors px-1 py-1 -mx-1"
           >
-            <img
-              src={`${import.meta.env.BASE_URL}edulink-favicon.svg`}
-              alt="EduLink Pro"
-              className="h-8 w-8"
-            />
-            <div className="flex items-center gap-1.5">
-              <h1 className="text-lg font-bold">EduLink Pro</h1>
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: '#c89b3c', color: '#101c33' }}>V1</span>
+            <img src={`${import.meta.env.BASE_URL}edulink-favicon.svg`} alt="EduLink Pro" className="h-9 w-9" />
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-[17px] font-bold" style={{ color: '#1b2a4a' }}>EduLink Pro</h1>
+                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: '#f8f3e6', color: '#a8771f', border: '1px solid #ecdca8' }}>V1</span>
+              </div>
+              <p className="text-[10px] mt-0.5 font-medium leading-tight" style={{ color: '#7a8499' }}>Gestion scolaire intelligente</p>
             </div>
           </button>
-          <p className="text-[11px] mt-1 text-[#94a3b8] font-medium leading-tight">
-            La plateforme intelligente de gestion scolaire
-          </p>
         </div>
-        <nav className="flex-1 overflow-auto p-2.5">
-          {items.map((item) => {
+
+        <nav className="flex-1 overflow-auto px-3 py-3">
+          <div className="px-2 pb-2 text-[10px] font-extrabold uppercase tracking-[.14em]" style={{ color: '#9aa3b2' }}>Menu</div>
+          {items.map((item, idx) => {
             const disabled = item.needsSchool && !hasActiveSchool;
+            const num = String(idx + 1).padStart(2, '0');
             if (item.expandable) {
               const isActiveGroup = item.children.some((c) => c.id === active);
               return (
-                <div key={item.id}>
+                <div key={item.id} className="mb-1">
                   <button
                     disabled={disabled}
                     onClick={() => setEvalOpen((o) => !o)}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg text-[13.5px] font-medium flex items-center gap-2.5 mb-0.5 transition-colors ${disabled ? 'opacity-35 cursor-not-allowed' : 'hover:bg-white/10 hover:text-white'}`}
-                    style={isActiveGroup ? { background: 'rgba(255,255,255,.1)', boxShadow: 'inset 3px 0 0 #c89b3c', color: '#fff', fontWeight: 700 } : { color: '#c5d0e2' }}
+                    className={`w-full text-left px-3 py-2.5 rounded-xl text-[13px] flex items-center gap-3 transition-all ${disabled ? 'opacity-35 cursor-not-allowed' : 'hover:bg-[#f6f7fb]'}`}
+                    style={isActiveGroup ? { background: '#f8f6f1', boxShadow: 'inset 3px 0 0 #c89b3c', color: '#1b2a4a' } : { color: '#5f6b80' }}
                   >
-                    <item.icon size={16} className="w-[18px]" />
-                    {item.label}
-                    <ChevronRight size={11} className={`ml-auto transition-transform ${evalOpen ? 'rotate-90' : ''}`} />
+                    <span className="text-[10px] font-extrabold tracking-[.06em] w-5 flex-shrink-0" style={{ color: isActiveGroup ? '#c89b3c' : '#a3adc0' }}>{num}</span>
+                    <span className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: isActiveGroup ? '#f3ead3' : '#eef2f8', color: isActiveGroup ? '#a8771f' : '#5f6f8f' }}>
+                      <item.icon size={16} />
+                    </span>
+                    <span className="font-semibold flex-1">{item.label}</span>
+                    <ChevronRight size={14} className={`transition-transform ${evalOpen ? 'rotate-90' : ''}`} style={{ color: '#9aa3b2' }} />
                   </button>
                   {evalOpen && !disabled && (
-                    <div className="border-l-2 border-white/10 ml-[19px] pl-2">
-                      {item.children.map((c) => (
-                        <button
-                          key={c.id}
-                          onClick={() => { setActive(c.id); setMobileOpen(false); }}
-                          className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium mb-0.5 transition-colors"
-                          style={active === c.id ? { background: 'rgba(255,255,255,.1)', boxShadow: 'inset 3px 0 0 #c89b3c', color: '#fff', fontWeight: 700 } : { color: '#c5d0e2' }}
-                        >
-                          {c.label}
-                        </button>
-                      ))}
+                    <div className="ml-[52px] mt-1 pl-3 border-l" style={{ borderColor: '#e6e8f0' }}>
+                      {item.children.map((c) => {
+                        const cActive = active === c.id;
+                        return (
+                          <button
+                            key={c.id}
+                            onClick={() => { setActive(c.id); setMobileOpen(false); }}
+                            className="w-full text-left px-3 py-2 rounded-lg text-[12.5px] font-medium mb-0.5 transition-colors hover:bg-[#f6f7fb]"
+                            style={cActive ? { color: '#1b2a4a', background: '#f8f6f1', fontWeight: 700 } : { color: '#6b7285' }}
+                          >
+                            <span style={{ color: cActive ? '#c89b3c' : '#b6bfce', marginRight: 8 }}>•</span>{c.label}
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
               );
             }
+            const isActive = active === item.id;
             return (
               <button
                 key={item.id}
                 disabled={disabled}
                 onClick={() => { setActive(item.id); setMobileOpen(false); }}
-                className={`w-full text-left px-3 py-2.5 rounded-lg text-[13.5px] font-medium flex items-center gap-2.5 mb-0.5 transition-colors ${disabled ? 'opacity-35 cursor-not-allowed' : 'hover:bg-white/10 hover:text-white hover:translate-x-0.5'}`}
-                style={active === item.id ? { background: 'rgba(255,255,255,.1)', boxShadow: 'inset 3px 0 0 #c89b3c', color: '#fff', fontWeight: 700 } : { color: '#c5d0e2' }}
+                className={`w-full text-left px-3 py-2.5 rounded-xl text-[13px] flex items-center gap-3 mb-1 transition-all ${disabled ? 'opacity-35 cursor-not-allowed' : 'hover:bg-[#f6f7fb]'}`}
+                style={isActive ? { background: '#f8f6f1', boxShadow: 'inset 3px 0 0 #c89b3c', color: '#1b2a4a' } : { color: '#5f6b80' }}
               >
-                <item.icon size={16} className="w-[18px]" />
-                {item.label}
+                <span className="text-[10px] font-extrabold tracking-[.06em] w-5 flex-shrink-0" style={{ color: isActive ? '#c89b3c' : '#a3adc0' }}>{num}</span>
+                <span className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: isActive ? '#f3ead3' : '#eef2f8', color: isActive ? '#a8771f' : '#5f6f8f' }}>
+                  <item.icon size={16} />
+                </span>
+                <span className="font-semibold flex-1">{item.label}</span>
                 {item.badge && (
-                  <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: '#c89b3c', color: '#101c33' }}>
+                  <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: '#f8f3e6', color: '#a8771f', border: '1px solid #ecdca8' }}>
                     {item.badge}
                   </span>
                 )}
@@ -3358,9 +3367,10 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
             );
           })}
         </nav>
-        <div className="px-4 py-3.5 text-[11px] text-[#86b79d] border-t border-white/10">
-          <b className="text-[#cbe0d3] font-semibold">EduLink Pro</b> — V1
-          <div className="mt-1.5 pt-1.5 border-t border-white/10 text-[9.5px] text-[#8fa3c2]">
+
+        <div className="px-4 py-3.5 text-[11px]" style={{ borderTop: '1px solid #e6e8f0', color: '#7a8499' }}>
+          <b style={{ color: '#1b2a4a' }}>EduLink Pro</b> - V1
+          <div className="mt-1.5 pt-1.5 text-[9.5px]" style={{ borderTop: '1px solid #eef0f4', color: '#9aa3b2' }}>
             © {new Date().getFullYear()} Groupe InTechSoft Enterprises
           </div>
         </div>
