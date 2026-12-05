@@ -10133,7 +10133,7 @@ function RecapTab({ state, notify, session, updateState }) {
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="sygenop-card p-5 space-y-3">
-          <div className="text-xs font-bold uppercase tracking-wide flex items-center gap-1.5 text-muted">
+          <div className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#8a93a6] flex items-center gap-1.5">
             <ArrowUpCircle size={13} /> {showAllYear ? 'Détail des entrées (année)' : `Entrées — ${monthLabel(activeMonth)}`}
           </div>
           <div className="space-y-2 text-sm">
@@ -10183,7 +10183,7 @@ function RecapTab({ state, notify, session, updateState }) {
           </div>
         </div>
         <div className="sygenop-card p-5 space-y-3">
-          <div className="text-xs font-bold uppercase tracking-wide flex items-center gap-1.5 text-muted">
+          <div className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#8a93a6] flex items-center gap-1.5">
             <ArrowDownCircle size={13} /> {showAllYear ? 'Sorties par catégorie (année)' : `Sorties — ${monthLabel(activeMonth)}`}
           </div>
           {!catRows.length ? (
@@ -10209,7 +10209,7 @@ function RecapTab({ state, notify, session, updateState }) {
         </div>
       </div>
       <div className="sygenop-card overflow-x-auto">
-        <div className="px-4 py-3 text-xs font-bold uppercase tracking-wide text-muted">Tableau mensuel — Entrées / Sorties / Solde</div>
+        <div className="px-4 py-3 text-[11px] font-extrabold uppercase tracking-[.14em] text-[#8a93a6]">Tableau mensuel — Entrées / Sorties / Solde</div>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left" style={{ borderBottom: '1px solid var(--line)' }}>
@@ -10799,14 +10799,14 @@ function PaiementsView({ state, loading, updateState, notify, activeSchoolId, ro
         <button
           onClick={() => setViewMode('suivi')}
           className="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5"
-          style={viewMode !== 'materiel' ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}
+          style={viewMode !== 'materiel' ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { background: '#f6f7fb', color: '#7a8499' }}
         >
           <ArrowUpCircle size={14} /> Finance
         </button>
         <button
           onClick={() => setViewMode('materiel')}
           className="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5"
-          style={viewMode === 'materiel' ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}
+          style={viewMode === 'materiel' ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { background: '#f6f7fb', color: '#7a8499' }}
         >
           <Package size={14} /> Matériel
         </button>
@@ -10814,18 +10814,18 @@ function PaiementsView({ state, loading, updateState, notify, activeSchoolId, ro
 
       {viewMode !== 'materiel' && (
         <div className="no-print flex flex-wrap gap-1.5 p-1 rounded-xl w-fit" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-          <button onClick={() => setViewMode('suivi')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'suivi' ? { background: 'var(--green-l)', color: 'var(--green-d)' } : { color: 'var(--muted)' }}><ArrowUpCircle size={13} /> Paiements</button>
-          <button onClick={() => setViewMode('depenses')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'depenses' ? { background: 'var(--green-l)', color: 'var(--green-d)' } : { color: 'var(--muted)' }}><TrendingDown size={13} /> Dépenses</button>
-          <button onClick={() => setViewMode('verification')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'verification' ? { background: 'var(--green-l)', color: 'var(--green-d)' } : { color: 'var(--muted)' }}><ScanLine size={13} /> Vérifier QR</button>
-          <button onClick={() => setViewMode('recap')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'recap' ? { background: 'var(--green-l)', color: 'var(--green-d)' } : { color: 'var(--muted)' }}><Scale size={13} /> Entrées / sorties</button>
-          <button onClick={() => setViewMode('salaires')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'salaires' ? { background: 'var(--green-l)', color: 'var(--green-d)' } : { color: 'var(--muted)' }}><Users size={13} /> Salaires</button>
-          {canSeeRanking && <button onClick={() => setViewMode('classement')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'classement' ? { background: 'var(--green-l)', color: 'var(--green-d)' } : { color: 'var(--muted)' }}><Trophy size={13} /> Classement</button>}
+          <button onClick={() => setViewMode('suivi')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'suivi' ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}><ArrowUpCircle size={13} /> Paiements</button>
+          <button onClick={() => setViewMode('depenses')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'depenses' ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}><TrendingDown size={13} /> Dépenses</button>
+          <button onClick={() => setViewMode('verification')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'verification' ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}><ScanLine size={13} /> Vérifier QR</button>
+          <button onClick={() => setViewMode('recap')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'recap' ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}><Scale size={13} /> Entrées / sorties</button>
+          <button onClick={() => setViewMode('salaires')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'salaires' ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}><Users size={13} /> Salaires</button>
+          {canSeeRanking && <button onClick={() => setViewMode('classement')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'classement' ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}><Trophy size={13} /> Classement</button>}
         </div>
       )}
 
       {viewMode !== 'materiel' && !canSeeRanking && (
         <div className="sygenop-card p-4">
-          <div className="text-xs font-bold uppercase tracking-wide mb-3 flex items-center gap-1.5 text-muted">
+          <div className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#8a93a6] mb-3 flex items-center gap-1.5">
             <Building2 size={13} /> Récapitulatif de l'école
           </div>
           {(() => {
