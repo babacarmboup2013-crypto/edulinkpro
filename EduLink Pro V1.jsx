@@ -6831,7 +6831,7 @@ const ENSEIGNANT_SECTIONS = [
 
 function StudentSectionNav({ section, onChange, sections = STUDENT_SECTIONS }) {
   return (
-    <div className="no-print flex flex-wrap gap-1.5 p-1 rounded-xl w-fit" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
+    <div className="no-print flex flex-wrap gap-1.5 p-1 rounded-xl w-fit" style={{ background: '#ffffff', border: '1px solid #e6e8f0', boxShadow: '0 1px 2px rgba(26,33,56,.04)' }}>
       {sections.map(([id, label, disabled]) => (
         <button
           key={id}
@@ -6840,11 +6840,11 @@ function StudentSectionNav({ section, onChange, sections = STUDENT_SECTIONS }) {
           aria-disabled={!!disabled}
           title={disabled ? 'Disponible en V2' : undefined}
           onClick={() => { if (!disabled) onChange(id); }}
-          className={`px-3.5 py-2 rounded-lg text-sm font-semibold ${disabled ? 'opacity-45 cursor-not-allowed' : ''}`}
-          style={section === id ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}
+          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${disabled ? 'opacity-45 cursor-not-allowed' : ''}`}
+          style={section === id ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { background: '#f6f7fb', color: '#7a8499' }}
         >
           {label}
-          {disabled && <span className="ml-1.5 rounded px-1 py-0.5 text-[9px] font-bold align-middle" style={{ background: 'var(--gold-l)', color: '#8a6d00' }}>V2</span>}
+          {disabled && <span className="ml-1.5 rounded px-1.5 py-0.5 text-[9px] font-bold align-middle" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}>V2</span>}
         </button>
       ))}
     </div>
@@ -6961,25 +6961,43 @@ function saveClass(form) {
 
   if (loading || !state) {
     return (
-      <div className="flex items-center justify-center py-24 text-muted">
-        <Loader2 className="animate-spin mr-2" size={18} /> Chargement des données…
+      <div className="sygenop-card p-10 max-w-md mx-auto text-center text-sm text-muted">
+        <Loader2 className="animate-spin mr-2" size={18} style={{ color: 'var(--gold)' }} /> Chargement des données…
       </div>
     );
   }
 
   if (isTeacherScoped && !availableLevels.length) {
     return (
-      <div className="sygenop-card p-10 text-center text-sm text-muted">
+      <div className="sygenop-card p-10 max-w-md mx-auto text-center text-sm text-muted">
+        <GraduationCap size={30} style={{ color: 'var(--gold)' }} className="mx-auto mb-3" />
         Aucune classe ne vous est assignée pour le moment. Demandez à la direction de l'école de vous assigner une classe (onglet Personnel).
       </div>
     );
   }
 
-    const commonStudentHeader = (
+  const commonStudentHeader = (
     <>
       {teacherName && <StudentTransferRequestsPanel state={state} updateState={updateState} notify={notify} mode="teacher" teacherName={teacherName} teacherStaffId={teacherStaffId} />}
       {readOnly && <div className="sygenop-card px-4 py-2.5 text-xs font-semibold flex items-center gap-2" style={{ background: 'var(--gold-l)', color: '#92710c' }}><Eye size={14} /> Mode consultation (IEF) — lecture seule, aucune modification possible.</div>}
       {!!(state && state.mohebs) && <div className="sygenop-card px-4 py-2.5 text-xs font-semibold flex items-center gap-2" style={{ background: 'var(--green-l)', color: 'var(--green-d)' }}><BookOpen size={14} /> École MOHEBS — le barème inclut le domaine « Langue Nationale » pour chaque niveau.</div>}
+      <div className="sygenop-card px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: 'var(--green-l)' }}>
+            {isTeacherScoped ? <GraduationCap size={20} style={{ color: 'var(--green-d)' }} /> : <Users size={20} style={{ color: 'var(--green-d)' }} />}
+          </div>
+          <div className="min-w-0">
+            <div className="sygenop-eyebrow">{isTeacherScoped ? 'Espace enseignant' : 'Espace élèves'}</div>
+            <div className="font-extrabold text-ink text-lg leading-tight">{isTeacherScoped ? 'Suivi de classe' : 'Suivi des élèves'}</div>
+            <div className="text-xs text-muted mt-0.5 truncate">
+              {isTeacherScoped ? `Enseignant : ${teacherName || '—'} · Classe : ${currentClass ? currentClass.name : '—'}` : `Niveau : ${level} · ${periodLabel(state, period)}`}
+            </div>
+          </div>
+        </div>
+        {!isTeacherScoped && !readOnly && (
+          <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-1.5 rounded-lg" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}>Barème {baremeAppliedLabel(state, level, evaluationKey(period, evaluationType))}</span>
+        )}
+      </div>
       <StudentSectionNav section={studentSection} onChange={setStudentSection} sections={sections} />
     </>
   );
@@ -13034,22 +13052,25 @@ function EnseignantsSpaceView({ state, loading, updateState, notify, teacherName
         initialSection="appel"
         sections={ENSEIGNANT_SECTIONS}
       />
-      <div className="rounded-2xl border p-5" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
+      <div className="sygenop-card p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="font-bold text-ink">Modules réservés à la V2</h3>
-            <p className="text-xs text-muted mt-0.5">Rappel informatif : ces modules figurent aussi dans la barre d’onglets ci-dessus, mais restent inactifs.</p>
+            <div className="sygenop-eyebrow">Bientôt disponible</div>
+            <h3 className="font-extrabold text-ink mt-1">Modules réservés à la V2</h3>
+            <p className="text-xs text-muted mt-0.5">Ces modules figurent aussi dans la barre d’onglets ci-dessus, mais restent inactifs pour le moment.</p>
           </div>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded" style={{ background: 'var(--gold-l)', color: '#8a6d00' }}>V2</span>
+          <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}>V2</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
           {upcomingModules.map((m) => (
-            <div key={m.title} aria-disabled="true" title="Disponible en V2" className="rounded-lg border p-3 opacity-60 cursor-not-allowed" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}>
+            <div key={m.title} aria-disabled="true" title="Disponible en V2" className="rounded-xl border p-3 opacity-70 cursor-not-allowed" style={{ borderColor: 'var(--line)', background: '#f8f9fc' }}>
               <div className="flex items-start justify-between gap-2">
                 <div className="font-semibold text-sm text-ink mb-0.5">{m.title}</div>
-                <Clock size={14} className="flex-shrink-0 text-muted" />
+                <span className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'var(--green-l)' }}>
+                  <Clock size={14} style={{ color: 'var(--green-d)' }} />
+                </span>
               </div>
-              <div className="text-xs text-muted">{m.desc}</div>
+              <div className="text-xs text-muted pr-8">{m.desc}</div>
             </div>
           ))}
         </div>
