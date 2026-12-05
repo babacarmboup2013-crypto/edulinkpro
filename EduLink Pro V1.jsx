@@ -2875,8 +2875,8 @@ const entered = String(code).trim();
 
       {/* Panneau droit : connexion */}
       <div className="auth-right relative flex min-h-[300px] items-center justify-center bg-[#f6f7fb] px-5 py-12 sm:px-8 lg:min-h-dvh">
-        <div className="w-full max-w-[440px]">
-          <div className="sygenop-card px-8 py-9 sm:px-9 sm:py-10" style={{ position: 'relative', overflow: 'hidden' }}>
+        <div className="w-full max-w-[560px]">
+          <div className="sygenop-card px-8 py-10 sm:px-10 sm:py-11" style={{ position: 'relative', overflow: 'hidden' }}>
             <div className="absolute inset-x-0 top-0 h-[3px]" style={{ background: 'linear-gradient(90deg,#c89b3c,#e0bd6d,#c89b3c)' }} />
 
             <div className="mb-6">
