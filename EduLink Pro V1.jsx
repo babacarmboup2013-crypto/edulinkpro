@@ -2387,7 +2387,7 @@ function AppLoader({ label = 'Chargement des données…', compact = false }) {
     </div>
   );
 }
-`function StatCard({ icon: Icon, label, value, sub, tone = 'green' }) {
+function StatCard({ icon: Icon, label, value, sub, tone = 'green' }) {
   const toneMap = {
     green: { bg: 'var(--green-l)', fg: 'var(--green-d)' },
     gold: { bg: 'var(--gold-l)', fg: 'var(--gold)' },
@@ -2406,7 +2406,7 @@ function AppLoader({ label = 'Chargement des données…', compact = false }) {
       </div>
     </div>
   );
-}`
+}
 
 function Toast({ toast }) {
   if (!toast) return null;
