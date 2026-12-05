@@ -6002,15 +6002,15 @@ function StaffPayslip({ state, person, mois, row, draft }) {
           <div className="text-sm mt-2" style={{ color: '#4b6a5c' }}>Période : <b style={{ textTransform: 'capitalize', color: '#11231b' }}>{periodLabel}</b> &nbsp;|&nbsp; Année scolaire : <b style={{ color: '#11231b' }}>{annee}</b></div>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-6 text-[13px]">
+        <div className="mt-6 grid grid-cols-2 gap-6 text-[14px]">
           <div className="p-4 rounded" style={{ background: '#f7faf8' }}>
-            <div className="text-[10px] font-bold uppercase tracking-wide mb-2" style={{ color: '#4b6a5c' }}>Employeur</div>
+            <div className="text-[11px] font-bold uppercase tracking-wide mb-2" style={{ color: '#4b6a5c' }}>Employeur</div>
             <div className="py-0.5"><b>Établissement :</b> {school}</div>
             <div className="py-0.5"><b>Directeur :</b> {directeur || '—'}</div>
             <div className="py-0.5"><b>Localité :</b> {localite}</div>
           </div>
           <div className="p-4 rounded" style={{ background: '#f7faf8' }}>
-            <div className="text-[10px] font-bold uppercase tracking-wide mb-2" style={{ color: '#4b6a5c' }}>Salarié</div>
+            <div className="text-[11px] font-bold uppercase tracking-wide mb-2" style={{ color: '#4b6a5c' }}>Salarié</div>
             <div className="py-0.5"><b>Nom & prénom :</b> {nomComplet}</div>
             <div className="py-0.5"><b>Matricule :</b> {code}</div>
             <div className="py-0.5"><b>Fonction :</b> {fonction}</div>
@@ -6019,7 +6019,7 @@ function StaffPayslip({ state, person, mois, row, draft }) {
         </div>
 
         <div className="mt-6 overflow-hidden rounded" style={{ border: '1px solid #d8e5dd' }}>
-          <table className="w-full text-[13px]" style={{ borderCollapse: 'collapse' }}>
+          <table className="w-full text-[14px]" style={{ borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: '#1b2a4a', color: '#fff' }}>
                 <th className="px-4 py-3 text-left" style={{ width: '34%' }}>Gains / Rubriques</th>
@@ -6056,7 +6056,7 @@ function StaffPayslip({ state, person, mois, row, draft }) {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-6 text-[12px]" style={{ color: '#4b6a5c' }}>
+        <div className="mt-6 grid grid-cols-2 gap-6 text-[13px]" style={{ color: '#4b6a5c' }}>
           <div className="p-3 rounded" style={{ background: '#f7faf8' }}>
             <div className="font-semibold mb-1" style={{ color: '#11231b' }}>Pointage du mois</div>
             <div>Présents : <b style={{ color: '#11231b' }}>{row?.present || 0}</b> &nbsp;|&nbsp; Absents : <b style={{ color: '#11231b' }}>{row?.absent || 0}</b> &nbsp;|&nbsp; Retards : <b style={{ color: '#11231b' }}>{row?.retard || 0}</b> &nbsp;|&nbsp; Congés : <b style={{ color: '#11231b' }}>{row?.conge || 0}</b></div>
@@ -6069,18 +6069,18 @@ function StaffPayslip({ state, person, mois, row, draft }) {
         </div>
 
         <div className="mt-auto pt-10">
-          <p className="text-[13px] leading-relaxed">Fait à {localite}, le {dateStr}.</p>
+          <p className="text-[14px] leading-relaxed">Fait à {localite}, le {dateStr}.</p>
           <div className="mt-8 flex items-end justify-between gap-6">
             <div className="flex-1">
-              <div className="text-[11px] mb-14" style={{ color: '#4b6a5c' }}>Signature du salarié</div>
-              <div className="text-[13px] font-semibold border-t pt-2" style={{ borderColor: '#d8e5dd', maxWidth: 220 }}>{nomComplet}</div>
+              <div className="text-[12px] mb-14" style={{ color: '#4b6a5c' }}>Signature du salarié</div>
+              <div className="text-[14px] font-semibold border-t pt-2" style={{ borderColor: '#d8e5dd', maxWidth: 220 }}>{nomComplet}</div>
             </div>
             <div className="text-center">
               <QRBadge value={`SYGENOP|PAY|${code}|${draft?.mois || mois}|${totals.net}`} size={72} label="Vérifier le bulletin" />
             </div>
             <div className="flex-1 text-right">
-              <div className="text-[11px] mb-14" style={{ color: '#4b6a5c' }}>Cachet et signature du Directeur</div>
-              <div className="text-[13px] font-semibold border-t pt-2 ml-auto" style={{ borderColor: '#d8e5dd', maxWidth: 240 }}>{directeur || 'Le Directeur(trice)'}</div>
+              <div className="text-[12px] mb-14" style={{ color: '#4b6a5c' }}>Cachet et signature du Directeur</div>
+              <div className="text-[14px] font-semibold border-t pt-2 ml-auto" style={{ borderColor: '#d8e5dd', maxWidth: 240 }}>{directeur || 'Le Directeur(trice)'}</div>
             </div>
           </div>
         </div>
