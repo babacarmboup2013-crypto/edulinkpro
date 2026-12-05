@@ -5142,17 +5142,13 @@ function PaieTab({ personnel, pointage, state, updateState, readOnly }) {
       </p>
 
       {payslipRow && (
-        <div id="staff-payslip-print" className="fixed inset-0 z-50 overflow-auto p-4">
-          <div className="max-w-[220mm] mx-auto mt-4">
-            <div className="no-print flex flex-wrap justify-end gap-2 mb-2">
-              <button onClick={() => window.print()} className="px-3 py-2 rounded-lg text-white flex items-center gap-1" style={{ background: 'var(--green-d)' }}>
-                <Printer size={14} /> Imprimer / PDF
-              </button>
-              <button onClick={() => setPayslipRow(null)} className="px-3 py-2 rounded-lg bg-panel">Fermer</button>
-            </div>
-            <StaffPayslip state={state} person={payslipRow} mois={mois} row={payslipRow} />
-          </div>
-        </div>
+        <StaffPayslipEditorModal
+          state={state}
+          person={payslipRow}
+          mois={mois}
+          row={payslipRow}
+          onClose={() => setPayslipRow(null)}
+        />
       )}
     </div>
   );
@@ -5940,8 +5936,33 @@ function StaffAttestRequestsPanel({ state, updateState, notify, session, readOnl
 /* ============================================================
    BULLETIN DE SALAIRE — document imprimable pour le personnel
    ============================================================ */
-function StaffPayslip({ state, person, mois, row }) {
-  const school = state.header?.ecole || 'Établissement scolaire';
+function payslipDefaultLines(row) {
+  const base = Number(row?.salaireBase) || 0;
+  const retenueAbs = Number(row?.retenue) || 0;
+  const ponctions = Array.isArray(row?.ponctions) ? row.ponctions : [];
+  const lines = [
+    { id: 'base', label: 'Salaire de base', type: 'gain', amount: base },
+    { id: 'indemnite', label: 'Indemnité de transport / logement', type: 'gain', amount: 0 },
+    { id: 'prime', label: 'Prime / gratification', type: 'gain', amount: 0 },
+    { id: 'retenue-abs', label: 'Retenues absences / retards', type: 'retenue', amount: retenueAbs },
+    { id: 'ipres', label: 'IPRES', type: 'retenue', amount: 0 },
+    { id: 'ipm', label: 'IPM', type: 'retenue', amount: 0 },
+    { id: 'trimf', label: 'TRIMF / Impôt sur salaire', type: 'retenue', amount: 0 },
+    { id: 'tabaski', label: 'Avance Tabaski', type: 'retenue', amount: 0 },
+    { id: 'avance', label: 'Avance sur salaire', type: 'retenue', amount: 0 },
+  ];
+  ponctions.forEach((p, i) => lines.push({ id: 'ponction-' + (p.id || i), label: 'Ponction — ' + (p.motif || 'Ponction'), type: 'retenue', amount: Number(p.montant) || 0 }));
+  return lines;
+}
+
+function payslipTotals(lines) {
+  const gains = lines.filter((l) => l.type === 'gain').reduce((s, l) => s + (Number(l.amount) || 0), 0);
+  const retenues = lines.filter((l) => l.type === 'retenue').reduce((s, l) => s + (Number(l.amount) || 0), 0);
+  return { gains, retenues, net: Math.max(0, Math.round(gains - retenues)) };
+}
+
+function StaffPayslip({ state, person, mois, row, draft }) {
+  const school = state.header?.ecole || "Établissement scolaire";
   const directeur = state.header?.directeur || '';
   const localite = state.header?.localite || state.header?.adresse || 'à Dakar';
   const annee = state.header?.annee || 'année scolaire en cours';
@@ -5951,94 +5972,232 @@ function StaffPayslip({ state, person, mois, row }) {
   const nomComplet = personFullName(person) || '—';
   const fonction = person.role ? displayStaffRole(person.role, state.header?.cycle) : '—';
   const periodLabel = (() => {
-    try { return new Date(mois + '-01T00:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); }
-    catch { return mois || '—'; }
+    try { return new Date((draft?.mois || mois) + '-01T00:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); }
+    catch { return draft?.mois || mois || '—'; }
   })();
-  const num = `N° ${String((state.payslipCounter || 0) + 1).padStart(4, '0')}/${mois?.slice(0, 4) || today.getFullYear()}`;
-  const base = Number(row?.salaireBase) || 0;
-  const retenue = Number(row?.retenue) || 0;
-  const totalPonctions = Number(row?.totalPonctions) || 0;
-  const net = Math.max(0, Math.round(base - retenue - totalPonctions));
-  const line = (label, value, tone, bold) => (
-    <tr style={{ borderBottom: '1px solid #d8e5dd' }}>
-      <td className="px-3 py-2" style={{ fontWeight: bold ? 700 : 400 }}>{label}</td>
-      <td className="px-3 py-2 text-right" style={{ color: tone || '#11231b', fontWeight: bold ? 700 : 400 }}>{value}</td>
-    </tr>
-  );
+  const num = `N° ${String((state.payslipCounter || 0) + 1).padStart(4, '0')}/${(draft?.mois || mois || '').slice(0, 4) || today.getFullYear()}`;
+  const lines = Array.isArray(draft?.lines) && draft.lines.length ? draft.lines : payslipDefaultLines(row);
+  const totals = payslipTotals(lines);
+  const gains = lines.filter((l) => l.type === 'gain');
+  const retenues = lines.filter((l) => l.type === 'retenue');
+  const maxRows = Math.max(gains.length, retenues.length, 10);
+  const rows = Array.from({ length: maxRows }, (_, i) => ({ gain: gains[i] || null, retenue: retenues[i] || null }));
+
   return (
-    <div className="mx-auto bg-white" style={{ color: '#11231b', width: '210mm', minHeight: '148mm' }}>
-      <div className="relative h-full border-4 p-1.5" style={{ borderColor: 'var(--green-d, #0a1e3d)' }}>
-        <div className="h-full border-2 px-7 py-6 flex flex-col" style={{ borderColor: 'var(--green-d, #0a1e3d)' }}>
-          <div className="flex items-center justify-between border-b-2 pb-3" style={{ borderColor: 'var(--green-d, #0a1e3d)' }}>
-            <SenegalFlag className="w-12 h-auto" />
-            <div className="text-center">
-              <div className="text-[10px]" style={{ color: '#4b6a5c' }}>République du Sénégal · Un Peuple, Un But, Une Foi</div>
-              <div className="text-[10px]" style={{ color: '#4b6a5c' }}>Adresse : {localite} — {num}</div>
-              <div className="text-base font-extrabold leading-tight" style={{ color: 'var(--green-d, #0a1e3d)' }}>{school}</div>
-            </div>
-            {schoolLogoData(state) ? <SchoolLogoMark state={state} width={44} /> : <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffd100" strokeWidth="1.5"><circle cx="12" cy="12" r="9" /><path d="M8 7h8M8 12h8M8 17h5" /></svg>}
+    <div className="mx-auto bg-white" style={{ color: '#11231b', width: '210mm', minHeight: '297mm', padding: '10mm', boxSizing: 'border-box' }}>
+      <div className="h-full flex flex-col" style={{ minHeight: '277mm' }}>
+        <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: '#cfdad4' }}>
+          <SenegalFlag className="w-14 h-auto" />
+          <div className="text-center flex-1 px-3">
+            <div className="text-[11px]" style={{ color: '#4b6a5c' }}>République du Sénégal · Un Peuple, Un But, Une Foi</div>
+            <div className="text-[18px] font-extrabold leading-tight mt-1" style={{ color: '#0a1e3d' }}>{school}</div>
+            <div className="text-[11px] mt-1" style={{ color: '#4b6a5c' }}>Adresse : {localite} — {num}</div>
           </div>
-          <div className="mt-3 text-center">
-            <div className="inline-block px-5 py-1 font-extrabold text-base tracking-wide" style={{ border: '2px solid var(--green-d, #0a1e3d)', color: 'var(--green-d, #0a1e3d)' }}>BULLETIN DE SALAIRE</div>
-            <div className="text-xs mt-1" style={{ color: '#4b6a5c' }}>Période : <b style={{ textTransform: 'capitalize' }}>{periodLabel}</b> · Année scolaire : {annee}</div>
-          </div>
+          {schoolLogoData(state) ? <SchoolLogoMark state={state} width={52} /> : <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0a1e3d" strokeWidth="1.5"><circle cx="12" cy="12" r="9" /><path d="M8 7h8M8 12h8M8 17h5" /></svg>}
+        </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 text-[13px]">
-            <div className="rounded-lg border p-3" style={{ borderColor: '#d8e5dd', background: '#f8fbf9' }}>
-              <div className="text-[10px] font-bold uppercase tracking-wide mb-1" style={{ color: '#4b6a5c' }}>Employeur</div>
-              <div><b>Établissement :</b> {school}</div>
-              <div><b>Directeur :</b> {directeur || '—'}</div>
-              <div><b>Localité :</b> {localite}</div>
-            </div>
-            <div className="rounded-lg border p-3" style={{ borderColor: '#d8e5dd', background: '#f8fbf9' }}>
-              <div className="text-[10px] font-bold uppercase tracking-wide mb-1" style={{ color: '#4b6a5c' }}>Salarié</div>
-              <div><b>Nom :</b> {nomComplet}</div>
-              <div><b>Matricule :</b> {code}</div>
-              <div><b>Fonction :</b> {fonction}</div>
-            </div>
-          </div>
+        <div className="mt-5 text-center">
+          <div className="inline-block px-8 py-2 font-extrabold text-[20px] tracking-[0.08em]" style={{ color: '#0a1e3d', borderBottom: '2px solid #0a1e3d' }}>BULLETIN DE SALAIRE</div>
+          <div className="text-sm mt-2" style={{ color: '#4b6a5c' }}>Période : <b style={{ textTransform: 'capitalize', color: '#11231b' }}>{periodLabel}</b> &nbsp;|&nbsp; Année scolaire : <b style={{ color: '#11231b' }}>{annee}</b></div>
+        </div>
 
-          <div className="mt-4 rounded-lg border overflow-hidden" style={{ borderColor: '#d8e5dd' }}>
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr style={{ background: '#0a1e3d', color: '#fff' }}>
-                  <th className="px-3 py-2 text-left">Rubrique</th>
-                  <th className="px-3 py-2 text-right">Montant</th>
+        <div className="mt-6 grid grid-cols-2 gap-6 text-[13px]">
+          <div className="p-4 rounded" style={{ background: '#f7faf8' }}>
+            <div className="text-[10px] font-bold uppercase tracking-wide mb-2" style={{ color: '#4b6a5c' }}>Employeur</div>
+            <div className="py-0.5"><b>Établissement :</b> {school}</div>
+            <div className="py-0.5"><b>Directeur :</b> {directeur || '—'}</div>
+            <div className="py-0.5"><b>Localité :</b> {localite}</div>
+          </div>
+          <div className="p-4 rounded" style={{ background: '#f7faf8' }}>
+            <div className="text-[10px] font-bold uppercase tracking-wide mb-2" style={{ color: '#4b6a5c' }}>Salarié</div>
+            <div className="py-0.5"><b>Nom & prénom :</b> {nomComplet}</div>
+            <div className="py-0.5"><b>Matricule :</b> {code}</div>
+            <div className="py-0.5"><b>Fonction :</b> {fonction}</div>
+            <div className="py-0.5"><b>Situation :</b> {person?.statut === 'inactif' ? 'Inactif' : 'Actif'}</div>
+          </div>
+        </div>
+
+        <div className="mt-6 overflow-hidden rounded" style={{ border: '1px solid #d8e5dd' }}>
+          <table className="w-full text-[13px]" style={{ borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ background: '#0a1e3d', color: '#fff' }}>
+                <th className="px-4 py-3 text-left" style={{ width: '34%' }}>Gains / Rubriques</th>
+                <th className="px-4 py-3 text-right" style={{ width: '16%' }}>Montant</th>
+                <th className="px-4 py-3 text-left" style={{ width: '34%', borderLeft: '1px solid rgba(255,255,255,0.25)' }}>Retenues</th>
+                <th className="px-4 py-3 text-right" style={{ width: '16%' }}>Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, idx) => (
+                <tr key={idx} style={{ borderBottom: '1px solid #e6ece9' }}>
+                  <td className="px-4 py-3">{r.gain?.label || '\u00A0'}</td>
+                  <td className="px-4 py-3 text-right" style={{ fontVariantNumeric: 'tabular-nums' }}>{r.gain ? fmtFCFA(r.gain.amount) : ''}</td>
+                  <td className="px-4 py-3" style={{ borderLeft: '1px solid #e6ece9' }}>{r.retenue?.label || '\u00A0'}</td>
+                  <td className="px-4 py-3 text-right" style={{ color: r.retenue ? '#b42318' : undefined, fontVariantNumeric: 'tabular-nums' }}>{r.retenue ? fmtFCFA(r.retenue.amount) : ''}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {line('Salaire de base', fmtFCFA(base))}
-                {line('Jours présents / Absents / Retards / Congés', `${row?.present || 0} / ${row?.absent || 0} / ${row?.retard || 0} / ${row?.conge || 0}`)}
-                {line('Heures servies', `${row?.heures || 0} h`)}
-                {line('Retenues absences / retards', `− ${fmtFCFA(retenue)}`, retenue > 0 ? '#b42318' : '#11231b')}
-                {(row?.ponctions || []).length > 0
-                  ? row.ponctions.map((p) => line(`Ponction — ${p.motif || 'Ponction'}`, `− ${fmtFCFA(p.montant || 0)}`, '#b42318'))
-                  : line('Ponctions', '− 0 FCFA')}
-                {line('Total ponctions', `− ${fmtFCFA(totalPonctions)}`, totalPonctions > 0 ? '#b42318' : '#11231b')}
-                {line('Salaire net à payer', fmtFCFA(net), '#176b49', true)}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr style={{ background: '#f7faf8', borderTop: '1px solid #cfdad4' }}>
+                <td className="px-4 py-3 font-bold">Total brut / gains</td>
+                <td className="px-4 py-3 text-right font-bold" style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtFCFA(totals.gains)}</td>
+                <td className="px-4 py-3 font-bold" style={{ borderLeft: '1px solid #e6ece9' }}>Total retenues</td>
+                <td className="px-4 py-3 text-right font-bold" style={{ color: '#b42318', fontVariantNumeric: 'tabular-nums' }}>{fmtFCFA(totals.retenues)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
 
-          <div className="mt-4 text-[12px] leading-relaxed" style={{ color: '#4b6a5c' }}>
-            Ce bulletin est établi sur la base du pointage et des éléments de paie saisis dans EduLink Pro pour la période indiquée. Il est délivré à l’intéressé(e) pour tous droits et usages utiles.
+        <div className="mt-5 flex justify-end">
+          <div className="px-6 py-4 rounded" style={{ background: '#0a1e3d', color: '#fff', minWidth: 280 }}>
+            <div className="text-[11px] uppercase tracking-wide" style={{ opacity: 0.85 }}>Salaire net à payer</div>
+            <div className="text-2xl font-extrabold mt-1" style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtFCFA(totals.net)}</div>
           </div>
-          <div className="mt-4 flex-1"></div>
-          <p className="text-[13px] leading-relaxed">Fait {localite}, le {dateStr}.</p>
-          <div className="mt-4 flex items-end justify-between">
-            <div>
-              <div className="text-[11px] mb-8" style={{ color: '#4b6a5c' }}>Signature du salarié</div>
-              <div className="text-[13px] font-semibold">{nomComplet}</div>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-6 text-[12px]" style={{ color: '#4b6a5c' }}>
+          <div className="p-3 rounded" style={{ background: '#f7faf8' }}>
+            <div className="font-semibold mb-1" style={{ color: '#11231b' }}>Pointage du mois</div>
+            <div>Présents : <b style={{ color: '#11231b' }}>{row?.present || 0}</b> &nbsp;|&nbsp; Absents : <b style={{ color: '#11231b' }}>{row?.absent || 0}</b> &nbsp;|&nbsp; Retards : <b style={{ color: '#11231b' }}>{row?.retard || 0}</b> &nbsp;|&nbsp; Congés : <b style={{ color: '#11231b' }}>{row?.conge || 0}</b></div>
+            <div className="mt-1">Heures servies : <b style={{ color: '#11231b' }}>{row?.heures || 0} h</b></div>
+          </div>
+          <div className="p-3 rounded" style={{ background: '#f7faf8' }}>
+            <div className="font-semibold mb-1" style={{ color: '#11231b' }}>Observation</div>
+            <div>{draft?.note || 'Bulletin établi sur la base du pointage et des éléments de paie saisis pour la période indiquée.'}</div>
+          </div>
+        </div>
+
+        <div className="mt-auto pt-10">
+          <p className="text-[13px] leading-relaxed">Fait à {localite}, le {dateStr}.</p>
+          <div className="mt-8 flex items-end justify-between gap-6">
+            <div className="flex-1">
+              <div className="text-[11px] mb-14" style={{ color: '#4b6a5c' }}>Signature du salarié</div>
+              <div className="text-[13px] font-semibold border-t pt-2" style={{ borderColor: '#d8e5dd', maxWidth: 220 }}>{nomComplet}</div>
             </div>
             <div className="text-center">
-              <QRBadge value={`SYGENOP|PAY|${code}|${mois}|${net}`} size={72} label="Vérifier le bulletin" />
+              <QRBadge value={`SYGENOP|PAY|${code}|${draft?.mois || mois}|${totals.net}`} size={72} label="Vérifier le bulletin" />
             </div>
-            <div className="text-right">
-              <div className="text-[11px] mb-8" style={{ color: '#4b6a5c' }}>Cachet et signature</div>
-              <div className="text-[13px] font-semibold">{directeur || 'Le Directeur(trice)'}</div>
+            <div className="flex-1 text-right">
+              <div className="text-[11px] mb-14" style={{ color: '#4b6a5c' }}>Cachet et signature du Directeur</div>
+              <div className="text-[13px] font-semibold border-t pt-2 ml-auto" style={{ borderColor: '#d8e5dd', maxWidth: 240 }}>{directeur || 'Le Directeur(trice)'}</div>
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function StaffPayslipEditorModal({ state, person, mois, row, onClose }) {
+  const [draft, setDraft] = useState(() => ({ mois, note: '', lines: payslipDefaultLines(row) }));
+  const [validated, setValidated] = useState(false);
+  const setLine = (id, patch) => setDraft((d) => ({ ...d, lines: d.lines.map((l) => (l.id === id ? { ...l, ...patch } : l)) }));
+  const removeLine = (id) => setDraft((d) => ({ ...d, lines: d.lines.filter((l) => l.id !== id) }));
+  const addLine = (type) => setDraft((d) => ({ ...d, lines: [...d.lines, { id: 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), label: type === 'gain' ? 'Autre gain' : 'Autre retenue', type, amount: 0 }] }));
+  const totals = payslipTotals(draft.lines);
+
+  return (
+    <div id="staff-payslip-print" className="fixed inset-0 z-50 overflow-auto p-4" style={{ background: 'rgba(10,20,35,0.45)' }}>
+      <div className="max-w-[1200px] mx-auto mt-2">
+        <div className="no-print flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <div className="text-lg font-extrabold" style={{ color: '#fff' }}>Bulletin de salaire</div>
+            <div className="text-xs" style={{ color: 'rgba(255,255,255,0.8)' }}>{personFullName(person)} — {monthLabelFr(mois)}</div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {!validated ? (
+              <button onClick={() => setValidated(true)} className="px-4 py-2 rounded-lg text-white flex items-center gap-1.5 font-semibold" style={{ background: '#0a1e3d' }}>
+                <CheckCircle2 size={15} /> Valider et générer
+              </button>
+            ) : (
+              <>
+                <button onClick={() => setValidated(false)} className="px-4 py-2 rounded-lg bg-white flex items-center gap-1.5 font-semibold" style={{ color: '#0a1e3d' }}>
+                  <Pencil size={15} /> Modifier
+                </button>
+                <button onClick={() => window.print()} className="px-4 py-2 rounded-lg text-white flex items-center gap-1.5 font-semibold" style={{ background: '#0a1e3d' }}>
+                  <Printer size={15} /> Imprimer / PDF
+                </button>
+              </>
+            )}
+            <button onClick={onClose} className="px-4 py-2 rounded-lg bg-white font-semibold" style={{ color: '#11231b' }}>Fermer</button>
+          </div>
+        </div>
+
+        {!validated ? (
+          <div className="no-print bg-white rounded-xl p-5 shadow-lg" style={{ color: '#11231b' }}>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <div className="rounded-lg p-4" style={{ background: '#f7faf8' }}>
+                <div className="text-xs font-bold uppercase tracking-wide" style={{ color: '#4b6a5c' }}>Salarié</div>
+                <div className="font-semibold mt-1">{personFullName(person)}</div>
+                <div className="text-sm" style={{ color: '#4b6a5c' }}>{displayStaffRole(person?.role, state.header?.cycle)} · {staffCardCode(person)}</div>
+              </div>
+              <div className="rounded-lg p-4" style={{ background: '#f7faf8' }}>
+                <div className="text-xs font-bold uppercase tracking-wide" style={{ color: '#4b6a5c' }}>Période</div>
+                <div className="font-semibold mt-1 capitalize">{monthLabelFr(draft.mois)}</div>
+                <div className="text-sm" style={{ color: '#4b6a5c' }}>Pointage: {row?.present || 0}P / {row?.absent || 0}A / {row?.retard || 0}R / {row?.conge || 0}C</div>
+              </div>
+              <div className="rounded-lg p-4" style={{ background: '#0a1e3d', color: '#fff' }}>
+                <div className="text-xs font-bold uppercase tracking-wide" style={{ opacity: 0.85 }}>Net à payer (calculé)</div>
+                <div className="text-2xl font-extrabold mt-1">{fmtFCFA(totals.net)}</div>
+                <div className="text-xs mt-1" style={{ opacity: 0.85 }}>Gains {fmtFCFA(totals.gains)} — Retenues {fmtFCFA(totals.retenues)}</div>
+              </div>
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-xs font-bold uppercase tracking-wide mb-1" style={{ color: '#4b6a5c' }}>Observation / note (optionnel)</label>
+              <input value={draft.note} onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))} className="w-full px-3 py-2 rounded-lg border text-sm" style={{ borderColor: '#d8e5dd' }} placeholder="Ex: Salaire du mois, avance régularisée, etc." />
+            </div>
+
+            <div className="overflow-x-auto rounded-lg" style={{ border: '1px solid #d8e5dd' }}>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr style={{ background: '#f7faf8', borderBottom: '1px solid #d8e5dd' }}>
+                    <th className="px-3 py-2 text-left">Rubrique</th>
+                    <th className="px-3 py-2 text-left">Type</th>
+                    <th className="px-3 py-2 text-right">Montant (FCFA)</th>
+                    <th className="px-3 py-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {draft.lines.map((l) => (
+                    <tr key={l.id} style={{ borderBottom: '1px solid #eef3f0' }}>
+                      <td className="px-3 py-2">
+                        <input value={l.label} onChange={(e) => setLine(l.id, { label: e.target.value })} className="w-full px-2 py-1.5 rounded border text-sm" style={{ borderColor: '#d8e5dd' }} />
+                      </td>
+                      <td className="px-3 py-2">
+                        <select value={l.type} onChange={(e) => setLine(l.id, { type: e.target.value })} className="px-2 py-1.5 rounded border text-sm" style={{ borderColor: '#d8e5dd' }}>
+                          <option value="gain">Gain (+)</option>
+                          <option value="retenue">Retenue (-)</option>
+                        </select>
+                      </td>
+                      <td className="px-3 py-2 text-right">
+                        <input type="number" min="0" step="500" value={l.amount} onChange={(e) => setLine(l.id, { amount: e.target.value })} className="w-36 px-2 py-1.5 rounded border text-sm text-right" style={{ borderColor: '#d8e5dd' }} />
+                      </td>
+                      <td className="px-3 py-2 text-right">
+                        <button type="button" onClick={() => removeLine(l.id)} className="p-2 rounded-lg" style={{ color: '#b42318' }} title="Supprimer la rubrique"><Trash2 size={15} /></button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex flex-wrap gap-2 mt-4">
+              <button type="button" onClick={() => addLine('gain')} className="px-3 py-2 rounded-lg text-sm font-semibold" style={{ background: '#e9f5ee', color: '#176b49' }}>+ Ajouter un gain</button>
+              <button type="button" onClick={() => addLine('retenue')} className="px-3 py-2 rounded-lg text-sm font-semibold" style={{ background: '#fdebec', color: '#b42318' }}>+ Ajouter une retenue</button>
+              <div className="ml-auto text-sm flex items-center gap-4">
+                <span>Gains: <b>{fmtFCFA(totals.gains)}</b></span>
+                <span style={{ color: '#b42318' }}>Retenues: <b>{fmtFCFA(totals.retenues)}</b></span>
+                <span style={{ color: '#0a1e3d' }}>Net: <b>{fmtFCFA(totals.net)}</b></span>
+              </div>
+            </div>
+            <p className="text-xs mt-3" style={{ color: '#6b7f76' }}>Modifiez les rubriques (IPM, IPRES, avance Tabaski, primes, etc.), puis cliquez sur « Valider et générer » pour obtenir le bulletin prêt à imprimer.</p>
+          </div>
+        ) : (
+          <div className="bg-white rounded-xl shadow-lg overflow-auto">
+            <StaffPayslip state={state} person={person} mois={mois} row={row} draft={draft} />
+          </div>
+        )}
       </div>
     </div>
   );
