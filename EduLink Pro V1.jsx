@@ -3283,9 +3283,9 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
       {mobileOpen && <div className="fixed inset-0 bg-black/40 z-30 md:hidden" onClick={() => setMobileOpen(false)} />}
       <aside
         className={`no-print fixed md:sticky top-0 z-40 h-screen w-[272px] flex-shrink-0 flex flex-col transition-transform duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
-        style={{ background: '#ffffff', borderRight: '1px solid #e6e8f0', color: '#16233d' }}
+        style={{ background: '#f6f7fb', borderRight: '1px solid #e6e8f0', color: '#16233d' }}
       >
-        <div className="px-5 pt-5 pb-4" style={{ borderBottom: '1px solid #e6e8f0' }}>
+        <div className="mx-3 mt-3 mb-2 px-4 pt-4 pb-4 rounded-2xl" style={{ background: '#ffffff', border: '1px solid #e6e8f0', boxShadow: '0 1px 2px rgba(26,33,56,.04)' }}>
           <button
             onClick={() => { setActive(homePageFor(session.role)); setMobileOpen(false); }}
             title="Retour à l'accueil"
@@ -3302,11 +3302,13 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
           </button>
         </div>
 
-        <nav className="flex-1 overflow-auto px-3 py-3">
-          <div className="px-2 pb-2 text-[10px] font-extrabold uppercase tracking-[.14em]" style={{ color: '#9aa3b2' }}>Menu</div>
+        <nav className="flex-1 overflow-auto mx-3 mb-3 px-3 py-3 rounded-2xl" style={{ background: '#ffffff', border: '1px solid #e6e8f0', boxShadow: '0 1px 2px rgba(26,33,56,.04)' }}>
+          <div className="px-2 pb-3 text-[10px] font-extrabold uppercase tracking-[.14em]" style={{ color: '#9aa3b2' }}>Menu</div>
           {items.map((item, idx) => {
             const disabled = item.needsSchool && !hasActiveSchool;
             const num = String(idx + 1).padStart(2, '0');
+            const base = "w-full text-left px-3 py-2.5 rounded-xl text-[13px] flex items-center gap-3 transition-all group";
+            const stateCls = disabled ? "opacity-35 cursor-not-allowed" : "hover:bg-[#1b2a4a]";
             if (item.expandable) {
               const isActiveGroup = item.children.some((c) => c.id === active);
               return (
@@ -3314,15 +3316,15 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
                   <button
                     disabled={disabled}
                     onClick={() => setEvalOpen((o) => !o)}
-                    className={`w-full text-left px-3 py-2.5 rounded-xl text-[13px] flex items-center gap-3 transition-all ${disabled ? 'opacity-35 cursor-not-allowed' : 'hover:bg-[#f6f7fb]'}`}
-                    style={isActiveGroup ? { background: '#f8f6f1', boxShadow: 'inset 3px 0 0 #c89b3c', color: '#1b2a4a' } : { color: '#5f6b80' }}
+                    className={`${base} ${stateCls}`}
+                    style={isActiveGroup ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { color: '#5f6b80' }}
                   >
-                    <span className="text-[10px] font-extrabold tracking-[.06em] w-5 flex-shrink-0" style={{ color: isActiveGroup ? '#c89b3c' : '#a3adc0' }}>{num}</span>
-                    <span className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: isActiveGroup ? '#f3ead3' : '#eef2f8', color: isActiveGroup ? '#a8771f' : '#5f6f8f' }}>
+                    <span className="text-[10px] font-extrabold tracking-[.06em] w-5 flex-shrink-0" style={{ color: isActiveGroup ? '#e0bd6d' : '#a3adc0' }}>{num}</span>
+                    <span className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: isActiveGroup ? 'rgba(255,255,255,.12)' : '#eef2f8', color: isActiveGroup ? '#e0bd6d' : '#5f6f8f' }}>
                       <item.icon size={16} />
                     </span>
-                    <span className="font-semibold flex-1">{item.label}</span>
-                    <ChevronRight size={14} className={`transition-transform ${evalOpen ? 'rotate-90' : ''}`} style={{ color: '#9aa3b2' }} />
+                    <span className={`font-semibold flex-1 ${!isActiveGroup && !disabled ? 'group-hover:text-white' : ''}`}>{item.label}</span>
+                    <ChevronRight size={14} className={`transition-transform ${evalOpen ? 'rotate-90' : ''} ${!isActiveGroup && !disabled ? 'group-hover:text-white/80' : ''}`} style={{ color: isActiveGroup ? '#d7e1f2' : '#9aa3b2' }} />
                   </button>
                   {evalOpen && !disabled && (
                     <div className="ml-[52px] mt-1 pl-3 border-l" style={{ borderColor: '#e6e8f0' }}>
@@ -3332,8 +3334,8 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
                           <button
                             key={c.id}
                             onClick={() => { setActive(c.id); setMobileOpen(false); }}
-                            className="w-full text-left px-3 py-2 rounded-lg text-[12.5px] font-medium mb-0.5 transition-colors hover:bg-[#f6f7fb]"
-                            style={cActive ? { color: '#1b2a4a', background: '#f8f6f1', fontWeight: 700 } : { color: '#6b7285' }}
+                            className={`w-full text-left px-3 py-2 rounded-lg text-[12.5px] font-medium mb-0.5 transition-colors ${cActive ? '' : 'hover:bg-[#1b2a4a] hover:text-white'}`}
+                            style={cActive ? { color: '#1b2a4a', background: '#eef2f8', fontWeight: 700, boxShadow: 'inset 3px 0 0 #c89b3c' } : { color: '#6b7285' }}
                           >
                             <span style={{ color: cActive ? '#c89b3c' : '#b6bfce', marginRight: 8 }}>•</span>{c.label}
                           </button>
@@ -3350,16 +3352,16 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
                 key={item.id}
                 disabled={disabled}
                 onClick={() => { setActive(item.id); setMobileOpen(false); }}
-                className={`w-full text-left px-3 py-2.5 rounded-xl text-[13px] flex items-center gap-3 mb-1 transition-all ${disabled ? 'opacity-35 cursor-not-allowed' : 'hover:bg-[#f6f7fb]'}`}
-                style={isActive ? { background: '#f8f6f1', boxShadow: 'inset 3px 0 0 #c89b3c', color: '#1b2a4a' } : { color: '#5f6b80' }}
+                className={`${base} mb-1 ${stateCls}`}
+                style={isActive ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { color: '#5f6b80' }}
               >
-                <span className="text-[10px] font-extrabold tracking-[.06em] w-5 flex-shrink-0" style={{ color: isActive ? '#c89b3c' : '#a3adc0' }}>{num}</span>
-                <span className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: isActive ? '#f3ead3' : '#eef2f8', color: isActive ? '#a8771f' : '#5f6f8f' }}>
+                <span className="text-[10px] font-extrabold tracking-[.06em] w-5 flex-shrink-0" style={{ color: isActive ? '#e0bd6d' : '#a3adc0' }}>{num}</span>
+                <span className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: isActive ? 'rgba(255,255,255,.12)' : '#eef2f8', color: isActive ? '#e0bd6d' : '#5f6f8f' }}>
                   <item.icon size={16} />
                 </span>
-                <span className="font-semibold flex-1">{item.label}</span>
+                <span className={`font-semibold flex-1 ${!isActive && !disabled ? 'group-hover:text-white' : ''}`}>{item.label}</span>
                 {item.badge && (
-                  <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: '#f8f3e6', color: '#a8771f', border: '1px solid #ecdca8' }}>
+                  <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded" style={isActive ? { background: 'rgba(255,255,255,.14)', color: '#e0bd6d', border: '1px solid rgba(224,189,109,.35)' } : { background: '#f8f3e6', color: '#a8771f', border: '1px solid #ecdca8' }}>
                     {item.badge}
                   </span>
                 )}
@@ -3368,7 +3370,7 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
           })}
         </nav>
 
-        <div className="px-4 py-3.5 text-[11px]" style={{ borderTop: '1px solid #e6e8f0', color: '#7a8499' }}>
+        <div className="px-4 py-3.5 text-[11px] mx-3 mb-3 rounded-2xl" style={{ background: '#ffffff', border: '1px solid #e6e8f0', color: '#7a8499' }}>
           <b style={{ color: '#1b2a4a' }}>EduLink Pro</b> - V1
           <div className="mt-1.5 pt-1.5 text-[9.5px]" style={{ borderTop: '1px solid #eef0f4', color: '#9aa3b2' }}>
             © {new Date().getFullYear()} Groupe InTechSoft Enterprises
