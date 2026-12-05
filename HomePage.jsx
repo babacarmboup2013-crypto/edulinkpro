@@ -417,7 +417,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== HERO ===== */}
         <section className="edl-hero" id="accueil">
-          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap edl-hero-grid">
             <div className="edl-hero-copy">
               <div className="edl-pill"><span className="dot" />La plateforme de gestion scolaire</div>
@@ -457,7 +457,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== FEATURES ===== */}
         <section className="edl-section alt" id="fonctionnalites">
-          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head center" data-reveal>
               <span className="edl-tag">Fonctionnalités</span>
@@ -478,7 +478,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== HOW IT WORKS ===== */}
         <section className="edl-section" id="fonctionnement">
-          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
               <span className="edl-tag">Comment ça marche</span>
@@ -500,7 +500,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== PERSONNEL ===== */}
         <section className="edl-section alt" id="personnel">
-          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
               <span className="edl-tag">Personnel</span>
@@ -526,7 +526,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== SÉCURITÉ ===== */}
         <section className="edl-section" id="securite">
-          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
               <span className="edl-tag">Sécurité</span>
@@ -551,7 +551,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== DONNÉES ===== */}
         <section className="edl-section alt" id="donnees">
-          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
               <span className="edl-tag">Données</span>
@@ -578,7 +578,7 @@ export default function HomePage({ onEnter }) {
         <section className="edl-section alt">
           <div className="wrap">
             <div className="edl-band" data-reveal>
-              <div className="edl-watermark sm" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" style={{filter:'brightness(0) invert(1)', opacity:.07}} /></div>
+              <div className="edl-watermark sm" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" style={{filter:'brightness(0) invert(1)', opacity:.07}} /></div>
               <div>
                 <span className="edl-tag">Conçu pour les écoles</span>
                 <h2>Une gestion fiable, pensée pour le terrain.</h2>
@@ -608,7 +608,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== CONTACT ===== */}
         <section className="edl-section" id="contact">
-          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
               <span className="edl-tag">Contact</span>
@@ -689,7 +689,7 @@ export default function HomePage({ onEnter }) {
         <section className="edl-cta">
           <div className="wrap">
             <div className="edl-cta-box" data-reveal>
-              <div className="edl-watermark sm" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" style={{filter:'brightness(0) invert(1)', opacity:.07}} /></div>
+              <div className="edl-watermark sm" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" style={{filter:'brightness(0) invert(1)', opacity:.07}} /></div>
               <span className="edl-tag" style={{ justifyContent: 'center' }}>Prêt à démarrer</span>
               <h2>Simplifiez la gestion de votre école.</h2>
               <p>Connectez-vous avec votre code d'accès et découvrez une gestion scolaire claire, moderne et sécurisée.</p>
@@ -702,7 +702,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== FOOTER ===== */}
         <footer className="edl-footer" style={{position:'relative',overflow:'hidden'}}>
-          <div className="edl-watermark sm" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
+          <div className="edl-watermark sm" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap edl-footer-in">
             <div className="edl-footer-brand">
               <img src={import.meta.env.BASE_URL + "edulink-favicon.svg"} alt="EduLink Pro" />
