@@ -7818,12 +7818,34 @@ function AppelView({ state: incomingState, updateState, notify, teacherName, tea
   const counts = rows.reduce((acc, r) => { const k = r.record?.statut; if (k) acc[k] = (acc[k] || 0) + 1; else acc.none++; return acc; }, { P: 0, R: 0, A: 0, none: 0 });
 
   if (!fixedClassId && !classEntries.length) {
-    return <div className="sygenop-card p-5 text-sm text-muted">Aucune classe {isTeacherScoped ? 'ne vous est assignée' : "n'est enregistrée"}.</div>;
+    return (
+      <div className="sygenop-card p-10 text-center text-sm text-muted max-w-md mx-auto">
+        <CalendarDays size={30} style={{ color: 'var(--gold)' }} className="mx-auto mb-3" />
+        Aucune classe {isTeacherScoped ? "ne vous est assignée" : "n'est enregistrée"}.
+      </div>
+    );
   }
 
   return (
     <div className="space-y-4">
-      <div className="sygenop-card p-5 space-y-3">
+      <div className="sygenop-card p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: 'var(--green-l)' }}>
+              <CalendarDays size={20} style={{ color: 'var(--green-d)' }} />
+            </div>
+            <div className="min-w-0">
+              <div className="sygenop-eyebrow">Présence élèves</div>
+              <div className="font-extrabold text-ink text-lg leading-tight">Faire l'appel</div>
+              <div className="text-xs text-muted mt-0.5 truncate">{cls ? `${cls.name} · ${students.length} élève(s)` : 'Aucune classe sélectionnée'} · {new Date(date + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+            <Pill tone="green">{counts.P} présent(s)</Pill>
+            <Pill tone="gold">{counts.R} retard(s)</Pill>
+            <Pill tone="red">{counts.A} absent(s)</Pill>
+          </div>
+        </div>
         <div className="flex flex-wrap gap-3 items-end">
           {!fixedClassId && (
             <div>
@@ -7852,9 +7874,17 @@ function AppelView({ state: incomingState, updateState, notify, teacherName, tea
 
       {canEdit && (
         <div className="sygenop-card p-5">
-          <div className="font-bold flex items-center gap-2 mb-2"><ScanLine size={18} /> Scanner les cartes des élèves</div>
-          <div className="flex gap-2"><button onClick={startCamera} className="px-3 py-2 rounded-lg text-white text-sm" style={{ background: 'var(--green-d)' }}>Scanner avec la caméra</button><button onClick={stopCamera} className="px-3 py-2 rounded-lg text-sm bg-bg">Arrêter</button></div>
-          <video ref={videoRef} muted playsInline className="mt-3 w-full max-w-sm rounded-lg" />
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'var(--gold-l)' }}>
+              <ScanLine size={18} style={{ color: 'var(--gold)' }} />
+            </div>
+            <div>
+              <div className="font-bold text-ink text-sm">Scanner les cartes des élèves</div>
+              <div className="text-xs text-muted">Caméra ou douchette QR pour pointer rapidement.</div>
+            </div>
+          </div>
+          <div className="flex gap-2 flex-wrap"><button onClick={startCamera} className="px-3.5 py-2 rounded-lg text-white text-sm font-semibold" style={{ background: 'var(--green-d)' }}>Scanner avec la caméra</button><button onClick={stopCamera} className="px-3.5 py-2 rounded-lg text-sm font-semibold" style={{ background: '#f6f7fb', color: '#7a8499', border: '1px solid #e6e8f0' }}>Arrêter</button></div>
+          <video ref={videoRef} muted playsInline className="mt-3 w-full max-w-sm rounded-xl border" style={{ borderColor: 'var(--line)' }} />
           <input value={rawCode} onChange={(e) => setRawCode(e.target.value)} placeholder="Ou saisir/coller le code QR ici" className="mt-3 w-full px-3 py-2.5 rounded-lg border text-sm sygenop-input" />
           {cameraError && <div className="text-xs mt-2" style={{ color: 'var(--red)' }}>{cameraError}</div>}
         </div>
@@ -7862,11 +7892,9 @@ function AppelView({ state: incomingState, updateState, notify, teacherName, tea
 
       <div className="sygenop-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex flex-wrap gap-2 text-xs font-semibold">
-            <Pill tone="green">{counts.P} présent(s)</Pill>
-            <Pill tone="gold">{counts.R} retard(s)</Pill>
-            <Pill tone="red">{counts.A} absent(s)</Pill>
-            <Pill tone="gold">{counts.none} non pointé(s)</Pill>
+          <div className="flex items-center gap-2">
+            <div className="font-bold text-sm text-ink">Liste d’appel</div>
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ background: '#f6f7fb', color: '#7a8499', border: '1px solid #e6e8f0' }}>{counts.none} non pointé(s)</span>
           </div>
           {canEdit && counts.none > 0 && (
             <button onClick={markAllUnrecordedAbsent} className="text-xs font-semibold px-3 py-1.5 rounded-lg" style={{ background: 'var(--red-l)', color: 'var(--red)' }}>
@@ -7876,7 +7904,7 @@ function AppelView({ state: incomingState, updateState, notify, teacherName, tea
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr style={{ borderBottom: '1px solid var(--line)' }}><th className="text-left p-2">Élève</th><th className="text-left p-2">Statut</th><th className="text-left p-2">Heure</th>{canEdit && <th className="text-right p-2">Action</th>}</tr></thead>
+            <thead><tr style={{ borderBottom: '1px solid #e6e8f0', background: '#f6f7fb' }}><th className="text-left p-3 text-[11px] font-bold uppercase tracking-wide text-muted">Élève</th><th className="text-left p-3 text-[11px] font-bold uppercase tracking-wide text-muted">Statut</th><th className="text-left p-3 text-[11px] font-bold uppercase tracking-wide text-muted">Heure</th>{canEdit && <th className="text-right p-3 text-[11px] font-bold uppercase tracking-wide text-muted">Action</th>}</tr></thead>
             <tbody>
               {rows.map(({ student, record }) => (
                 <tr key={student.id} style={{ borderTop: '1px solid var(--line)' }}>
@@ -7970,12 +7998,29 @@ function PresenceRapportView({ state, session, fixedClassId }) {
   const topAbsents = Object.values(stats.perStudentTotals).filter((s) => s.absent > 0).sort((a, b) => b.absent - a.absent).slice(0, 15);
 
   if (!fixedClassId && !classEntries.length) {
-    return <div className="sygenop-card p-5 text-sm text-muted">Aucune classe {isTeacherScoped ? 'ne vous est assignée' : "n'est enregistrée"}.</div>;
+    return (
+      <div className="sygenop-card p-10 text-center text-sm text-muted max-w-md mx-auto">
+        <TrendingUp size={30} style={{ color: 'var(--gold)' }} className="mx-auto mb-3" />
+        Aucune classe {isTeacherScoped ? "ne vous est assignée" : "n'est enregistrée"}.
+      </div>
+    );
   }
 
   return (
     <div className="space-y-4">
       <div className="sygenop-card p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: 'var(--green-l)' }}>
+              <TrendingUp size={20} style={{ color: 'var(--green-d)' }} />
+            </div>
+            <div className="min-w-0">
+              <div className="sygenop-eyebrow">Présence élèves</div>
+              <div className="font-extrabold text-ink text-lg leading-tight">Statistiques de présence</div>
+              <div className="text-xs text-muted mt-0.5">Période du {startISO} au {endISO} · {stats.joursComptabilises} jour(s) ouvré(s)</div>
+            </div>
+          </div>
+        </div>
         <div className="flex flex-wrap gap-3 items-end">
           {!fixedClassId && (
             <div>
@@ -7999,7 +8044,6 @@ function PresenceRapportView({ state, session, fixedClassId }) {
             </>
           )}
         </div>
-        <div className="text-xs mt-2 text-muted">{stats.joursComptabilises} jour(s) ouvré(s) comptabilisé(s) entre le {startISO} et le {endISO}.</div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -8048,15 +8092,15 @@ function PresenceRapportView({ state, session, fixedClassId }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr style={{ borderBottom: '1px solid var(--line)' }}><th className="text-left p-2">Élève</th>{!classId && <th className="text-left p-2">Classe</th>}<th className="text-right p-2">Absences</th><th className="text-right p-2">Retards</th><th className="text-right p-2">Jours suivis</th></tr></thead>
+              <thead><tr style={{ borderBottom: '1px solid #e6e8f0', background: '#f6f7fb' }}><th className="text-left p-3 text-[11px] font-bold uppercase tracking-wide text-muted">Élève</th>{!classId && <th className="text-left p-3 text-[11px] font-bold uppercase tracking-wide text-muted">Classe</th>}<th className="text-right p-3 text-[11px] font-bold uppercase tracking-wide text-muted">Absences</th><th className="text-right p-3 text-[11px] font-bold uppercase tracking-wide text-muted">Retards</th><th className="text-right p-3 text-[11px] font-bold uppercase tracking-wide text-muted">Jours suivis</th></tr></thead>
               <tbody>
                 {topAbsents.map((s, i) => (
-                  <tr key={i} style={{ borderTop: '1px solid var(--line)' }}>
-                    <td className="p-2">{s.nom}</td>
-                    {!classId && <td className="p-2 text-muted">{s.className}</td>}
-                    <td className="p-2 text-right"><Pill tone="red">{s.absent}</Pill></td>
-                    <td className="p-2 text-right"><Pill tone="gold">{s.retard}</Pill></td>
-                    <td className="p-2 text-right text-muted">{s.jours}</td>
+                  <tr key={i} style={{ borderTop: '1px solid #eef0f4' }}>
+                    <td className="p-3 font-medium text-ink">{s.nom}</td>
+                    {!classId && <td className="p-3 text-muted">{s.className}</td>}
+                    <td className="p-3 text-right"><Pill tone="red">{s.absent}</Pill></td>
+                    <td className="p-3 text-right"><Pill tone="gold">{s.retard}</Pill></td>
+                    <td className="p-3 text-right text-muted">{s.jours}</td>
                   </tr>
                 ))}
               </tbody>
@@ -8721,15 +8765,16 @@ function SynthView({ state, loading, teacherName }) {
 
   if (loading || !state) {
     return (
-      <div className="flex items-center justify-center py-24 text-muted">
-        <Loader2 className="animate-spin mr-2" size={18} /> Chargement des données…
+      <div className="sygenop-card p-10 max-w-md mx-auto text-center text-sm text-muted">
+        <Loader2 className="animate-spin mr-2" size={18} style={{ color: 'var(--gold)' }} /> Chargement des données…
       </div>
     );
   }
 
   if (isTeacherScoped && !availableLevels.length) {
     return (
-      <div className="sygenop-card p-10 text-center text-sm text-muted">
+      <div className="sygenop-card p-10 text-center text-sm text-muted max-w-md mx-auto">
+        <TrendingUp size={30} style={{ color: 'var(--gold)' }} className="mx-auto mb-3" />
         Aucune classe ne vous est assignée pour le moment.
       </div>
     );
@@ -8737,51 +8782,61 @@ function SynthView({ state, loading, teacherName }) {
 
   return (
     <div className="space-y-4 sygenop-fade">
-      <div className="no-print flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1.5 p-1 rounded-xl" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-          {!isTeacherScoped && (
-            <button
-              onClick={() => setLevel('__ALL__')}
-              className="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors"
-              style={level === '__ALL__' ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}
-            >
-              École entière
-            </button>
-          )}
-          {(isTeacherScoped ? availableLevels : levelsForSchool(state)).map((l) => (
-            <button
-              key={l}
-              onClick={() => setLevel(l)}
-              className="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors"
-              style={level === l ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}
-            >
-              {l}
-            </button>
-          ))}
+      <div className="sygenop-card p-5 space-y-4 no-print">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: 'var(--green-l)' }}>
+              <TrendingUp size={20} style={{ color: 'var(--green-d)' }} />
+            </div>
+            <div className="min-w-0">
+              <div className="sygenop-eyebrow">Résultats</div>
+              <div className="font-extrabold text-ink text-lg leading-tight">Synthèse des résultats</div>
+              <div className="text-xs text-muted mt-0.5">Vue consolidée par niveau / école · {periodLabel(state, period)} · {evaluationTypeLabel(evaluationType)}</div>
+            </div>
+          </div>
+          <button onClick={() => window.print()} className="px-3.5 py-2 rounded-lg text-sm font-semibold text-white flex items-center gap-1.5" style={{ background: 'var(--gold)' }}>
+            <Printer size={15} /> Imprimer / PDF
+          </button>
         </div>
-        <div className="ml-auto flex gap-1.5 p-1 rounded-xl" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-          {schoolPeriods.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setPeriod(t.key)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
-              style={period === t.key ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-1.5 p-1 rounded-xl" style={{ background: '#ffffff', border: '1px solid #e6e8f0', boxShadow: '0 1px 2px rgba(26,33,56,.04)' }}>
+            {!isTeacherScoped && (
+              <button
+                onClick={() => setLevel('__ALL__')}
+                className="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors"
+                style={level === '__ALL__' ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { background: '#f6f7fb', color: '#7a8499' }}
+              >
+                École entière
+              </button>
+            )}
+            {(isTeacherScoped ? availableLevels : levelsForSchool(state)).map((l) => (
+              <button
+                key={l}
+                onClick={() => setLevel(l)}
+                className="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors"
+                style={level === l ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { background: '#f6f7fb', color: '#7a8499' }}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+          <div className="ml-auto flex gap-1.5 p-1 rounded-xl" style={{ background: '#ffffff', border: '1px solid #e6e8f0' }}>
+            {schoolPeriods.map((t) => (
+              <button
+                key={t.key}
+                onClick={() => setPeriod(t.key)}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+                style={period === t.key ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <select value={evaluationType} onChange={(e) => setEvaluationType(e.target.value)} className="px-3 py-1.5 rounded-lg text-xs font-semibold border sygenop-input">
+            {EVALUATION_TYPES.map((type) => <option key={type.key} value={type.key}>{type.label}</option>)}
+          </select>
+          {level !== '__ALL__' ? <span className="text-xs font-semibold px-2.5 py-1.5 rounded-lg" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }} title="Barème appliqué à cette synthèse">{baremeAppliedLabel(state, level, evaluationKey(period, evaluationType))}</span> : <span className="text-xs font-semibold px-2.5 py-1.5 rounded-lg" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}>Barème {evaluationTypeLabel(evaluationType)} de chaque niveau</span>}
         </div>
-        <select value={evaluationType} onChange={(e) => setEvaluationType(e.target.value)} className="px-3 py-1.5 rounded-lg text-xs font-semibold border sygenop-input">
-          {EVALUATION_TYPES.map((type) => <option key={type.key} value={type.key}>{type.label}</option>)}
-        </select>
-        {level !== '__ALL__' ? <span className="text-xs font-semibold px-2.5 py-1.5 rounded-lg" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }} title="Barème appliqué à cette synthèse">{baremeAppliedLabel(state, level, evaluationKey(period, evaluationType))}</span> : <span className="text-xs font-semibold px-2.5 py-1.5 rounded-lg" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}>Barème {evaluationTypeLabel(evaluationType)} de chaque niveau</span>}
-        <button
-          onClick={() => window.print()}
-          className="px-3.5 py-2 rounded-lg text-sm font-semibold text-white flex items-center gap-1.5"
-          style={{ background: 'var(--gold)' }}
-        >
-          🖶 Imprimer / PDF
-        </button>
       </div>
       <div className="text-sm font-bold text-ink">
         Synthèse {level === '__ALL__' ? '— École entière' : `— ${level}`} — {periodLabel(state, evaluationKey(period, evaluationType))}
@@ -9016,15 +9071,16 @@ function BulletinView({ state, loading, teacherName }) {
 
   if (loading || !state) {
     return (
-      <div className="flex items-center justify-center py-24 text-muted">
-        <Loader2 className="animate-spin mr-2" size={18} /> Chargement des données…
+      <div className="sygenop-card p-10 max-w-md mx-auto text-center text-sm text-muted">
+        <Loader2 className="animate-spin mr-2" size={18} style={{ color: 'var(--gold)' }} /> Chargement des données…
       </div>
     );
   }
 
   if (!sheets.length) {
     return (
-      <div className="sygenop-card p-10 text-center text-sm text-muted">
+      <div className="sygenop-card p-10 text-center text-sm text-muted max-w-md mx-auto">
+        <FileText size={30} style={{ color: 'var(--gold)' }} className="mx-auto mb-3" />
         <div className="font-bold mb-1 text-ink">Aucun élève</div>
         Ajoutez des élèves dans une classe du cycle {cycleLabel(state.header?.cycle).toLowerCase()} pour générer des bulletins.
       </div>
@@ -9054,7 +9110,18 @@ function BulletinView({ state, loading, teacherName }) {
 
   return (
     <div className="space-y-4 sygenop-fade">
-      <div className="no-print flex flex-wrap items-end gap-3">
+      <div className="sygenop-card p-5 space-y-4 no-print">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: 'var(--green-l)' }}>
+            <FileText size={20} style={{ color: 'var(--green-d)' }} />
+          </div>
+          <div className="min-w-0">
+            <div className="sygenop-eyebrow">Résultats</div>
+            <div className="font-extrabold text-ink text-lg leading-tight">Bulletins</div>
+            <div className="text-xs text-muted mt-0.5">Générez et imprimez les bulletins par élève ou par classe.</div>
+          </div>
+        </div>
+      <div className="flex flex-wrap items-end gap-3">
         <div>
           <label className="block text-xs font-semibold mb-1 text-muted">Classe</label>
           <select
@@ -9077,13 +9144,13 @@ function BulletinView({ state, loading, teacherName }) {
             </select>
           </div>
         )}
-        <div className="flex gap-1.5 p-1 rounded-xl" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
+        <div className="flex gap-1.5 p-1 rounded-xl" style={{ background: '#ffffff', border: '1px solid #e6e8f0' }}>
           {schoolPeriods.map((t) => (
             <button
               key={t.key}
               onClick={() => setPeriod(t.key)}
               className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
-              style={period === t.key ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}
+              style={period === t.key ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}
             >
               {t.label}
             </button>
@@ -9106,15 +9173,16 @@ function BulletinView({ state, loading, teacherName }) {
           className="px-3.5 py-2 rounded-lg text-sm font-semibold text-white flex items-center gap-1.5"
           style={{ background: 'var(--gold)' }}
         >
-          🖶 Imprimer
+          <Printer size={15} /> Imprimer
         </button>
         <button
           onClick={() => setMode(mode === 'batch' ? 'single' : 'batch')}
           className="px-3.5 py-2 rounded-lg text-sm font-semibold"
           style={{ background: 'var(--bg)', color: 'var(--muted)', border: '1px solid var(--line)' }}
         >
-          {mode === 'batch' ? '↩ Revenir à un seul élève' : '🖶 Toute la classe (PDF multipages)'}
+          {mode === 'batch' ? '↩ Revenir à un seul élève' : 'Toute la classe (PDF multipages)'}
         </button>
+      </div>
       </div>
 
       {mode === 'batch' ? (
