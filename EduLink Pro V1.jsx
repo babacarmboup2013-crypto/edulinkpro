@@ -2364,8 +2364,9 @@ function GlobalStyles({ dark }) {
         #staff-cert-print{ position:absolute !important; left:0 !important; top:0 !important; width:100% !important; height:auto !important; padding:0 !important; margin:0 !important; overflow:visible !important; background:#fff !important; }
         #staff-cert-print > div{ margin:0 auto !important; max-width:none !important; }
         #staff-payslip-print, #staff-payslip-print *{ visibility:visible; }
-        #staff-payslip-print{ position:absolute !important; left:0 !important; top:0 !important; width:100% !important; height:auto !important; padding:0 !important; margin:0 !important; overflow:visible !important; background:#fff !important; }
-        #staff-payslip-print > div{ margin:0 auto !important; max-width:none !important; }
+        #staff-payslip-print{ position:absolute !important; left:0 !important; top:0 !important; width:100% !important; min-height:100% !important; height:auto !important; padding:0 !important; margin:0 !important; overflow:visible !important; background:#fff !important; }
+        #staff-payslip-print > div{ margin:0 auto !important; max-width:none !important; width:100% !important; }
+        #staff-payslip-print .payslip-a4{ width:100% !important; min-height:297mm !important; margin:0 auto !important; padding:8mm 10mm !important; box-sizing:border-box !important; box-shadow:none !important; }
         @page{ margin:0; size:A4 portrait; }
       }
     `}</style>
@@ -5984,8 +5985,8 @@ function StaffPayslip({ state, person, mois, row, draft }) {
   const rows = Array.from({ length: maxRows }, (_, i) => ({ gain: gains[i] || null, retenue: retenues[i] || null }));
 
   return (
-    <div className="mx-auto bg-white" style={{ color: '#11231b', width: '210mm', minHeight: '297mm', padding: '10mm', boxSizing: 'border-box' }}>
-      <div className="h-full flex flex-col" style={{ minHeight: '277mm' }}>
+    <div className="mx-auto bg-white payslip-a4" style={{ color: '#11231b', width: '210mm', minHeight: '297mm', padding: '8mm 10mm 8mm 10mm', boxSizing: 'border-box' }}>
+      <div className="h-full flex flex-col" style={{ minHeight: '281mm' }}>
         <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: '#cfdad4' }}>
           <SenegalFlag className="w-14 h-auto" />
           <div className="text-center flex-1 px-3">
