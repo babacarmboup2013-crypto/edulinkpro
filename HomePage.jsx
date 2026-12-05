@@ -393,7 +393,9 @@ export default function HomePage({ onEnter }) {
             <nav className={"edl-links" + (menuOpen ? " open" : "")}>
               <a href="#accueil" onClick={(e) => go(e, 'accueil')}>Accueil</a>
               <a href="#fonctionnalites" onClick={(e) => go(e, 'fonctionnalites')}>Fonctionnalités</a>
-              <a href="#fonctionnement" onClick={(e) => go(e, 'fonctionnement')}>Fonctionnement</a>
+              <a href="#personnel" onClick={(e) => go(e, 'personnel')}>Personnel</a>
+              <a href="#securite" onClick={(e) => go(e, 'securite')}>Sécurité</a>
+              <a href="#donnees" onClick={(e) => go(e, 'donnees')}>Données</a>
               <a href="#contact" onClick={(e) => go(e, 'contact')}>Contact</a>
             </nav>
 
@@ -487,6 +489,80 @@ export default function HomePage({ onEnter }) {
           </div>
         </section>
 
+
+        {/* ===== PERSONNEL ===== */}
+        <section className="edl-section alt" id="personnel">
+          <div className="wrap">
+            <div className="edl-sec-head" data-reveal>
+              <span className="edl-tag">Personnel</span>
+              <h2>Le personnel, bien organisé.</h2>
+              <p>Gérez les enseignants et l'équipe administrative avec des rôles clairs et un suivi quotidien simple.</p>
+            </div>
+            <div className="edl-features">
+              {[
+                { icon: 'users', title: "Fiches & rôles", desc: "Dossiers du personnel, contacts et rôles de connexion distincts pour chaque membre." },
+                { icon: 'clock', title: "Présences & suivi", desc: "Pointage, absences et retards suivis facilement pour garder une vision fiable." },
+                { icon: 'book', title: "Matières & classes", desc: "Affectations des enseignants par matière et par classe, lisibles en un coup d'œil." },
+                { icon: 'wallet', title: "Paie maîtrisée", desc: "Bulletins de salaire et paiements du personnel centralisés et prêts à imprimer." },
+              ].map((f, i) => (
+                <article className="edl-card" key={f.title} data-reveal style={{ "--d": (i * 90) + "ms" }}>
+                  <div className="edl-card-ico"><Icon name={f.icon} size={22} /></div>
+                  <h3>{f.title}</h3>
+                  <p>{f.desc}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ===== SÉCURITÉ ===== */}
+        <section className="edl-section" id="securite">
+          <div className="wrap">
+            <div className="edl-sec-head" data-reveal>
+              <span className="edl-tag">Sécurité</span>
+              <h2>Vos données, protégées.</h2>
+              <p>Chaque espace est sécurisé et chaque profil n'accède qu'aux informations qui le concernent.</p>
+            </div>
+            <div className="edl-steps">
+              {[
+                { n: '01', title: "Accès par code", desc: "Connexion par code pour l'école, le personnel, le groupe scolaire et l'administration." },
+                { n: '02', title: "Rôles séparés", desc: "Des droits adaptés à chaque profil pour éviter les erreurs et les accès non autorisés." },
+                { n: '03', title: "Données fiables", desc: "Informations centralisées et sauvegardées pour travailler en confiance, sans perte." },
+              ].map((s2, i) => (
+                <article className="edl-step" key={s2.n} data-reveal style={{ "--d": (i * 100) + "ms" }}>
+                  <div className="edl-step-n">{s2.n}</div>
+                  <h3>{s2.title}</h3>
+                  <p>{s2.desc}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ===== DONNÉES ===== */}
+        <section className="edl-section alt" id="donnees">
+          <div className="wrap">
+            <div className="edl-sec-head" data-reveal>
+              <span className="edl-tag">Données</span>
+              <h2>Vos données, claires et disponibles.</h2>
+              <p>Retrouvez, exportez et exploitez vos informations scolaires sans manipulation compliquée.</p>
+            </div>
+            <div className="edl-features">
+              {[
+                { icon: 'chart', title: "Vue d'ensemble", desc: "Tableaux de bord pour suivre effectifs, résultats et paiements en un regard." },
+                { icon: 'book', title: "Import facile", desc: "Reprenez vos listes existantes pour démarrer rapidement, sans ressaisie inutile." },
+                { icon: 'arrow', title: "Export & impression", desc: "Listes, bulletins et rapports prêts à exporter ou imprimer proprement." },
+                { icon: 'shield', title: "Sauvegarde", desc: "Vos données restent disponibles et protégées pour la continuité de l'école." },
+              ].map((f, i) => (
+                <article className="edl-card" key={f.title} data-reveal style={{ "--d": (i * 90) + "ms" }}>
+                  <div className="edl-card-ico"><Icon name={f.icon} size={22} /></div>
+                  <h3>{f.title}</h3>
+                  <p>{f.desc}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
         {/* ===== BANDE CONFIANCE ===== */}
         <section className="edl-section alt">
           <div className="wrap">
