@@ -81,7 +81,7 @@ const css = `
 .edl-watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0}
 .edl-watermark img{width:min(760px,88vw);height:auto;opacity:.055;filter:grayscale(1) contrast(1.05)}
 .edl-watermark.sm img{width:min(520px,78vw);opacity:.045}
-.edl-hero > .wrap,.edl-band > *,.edl-cta-box > *,.edl-footer > .wrap{position:relative;z-index:1}
+.edl-hero > .wrap,.edl-band > *,.edl-cta-box > *,.edl-footer > .wrap,.edl-section > .wrap{position:relative;z-index:1}
 .edl-hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
 .edl-hero-copy{max-width:620px;animation:edlFadeUp .8s ease both}
 .edl-pill{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--navy);box-shadow:0 4px 14px -10px rgba(26,33,56,.2);margin-bottom:22px}
@@ -128,7 +128,8 @@ const css = `
 
 /* ===== SECTIONS ===== */
 .edl-section{padding:72px 0}
-.edl-section.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.edl-section.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.edl-section{position:relative;overflow:hidden}
 .edl-sec-head{max-width:640px;margin-bottom:34px}
 .edl-sec-head.center{text-align:center;margin-left:auto;margin-right:auto}
 .edl-sec-head.center .edl-tag{justify-content:center}
@@ -456,6 +457,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== FEATURES ===== */}
         <section className="edl-section alt" id="fonctionnalites">
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head center" data-reveal>
               <span className="edl-tag">Fonctionnalités</span>
@@ -476,6 +478,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== HOW IT WORKS ===== */}
         <section className="edl-section" id="fonctionnement">
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
               <span className="edl-tag">Comment ça marche</span>
@@ -497,6 +500,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== PERSONNEL ===== */}
         <section className="edl-section alt" id="personnel">
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
               <span className="edl-tag">Personnel</span>
@@ -522,6 +526,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== SÉCURITÉ ===== */}
         <section className="edl-section" id="securite">
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
               <span className="edl-tag">Sécurité</span>
@@ -546,6 +551,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== DONNÉES ===== */}
         <section className="edl-section alt" id="donnees">
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
               <span className="edl-tag">Données</span>
@@ -602,6 +608,7 @@ export default function HomePage({ onEnter }) {
 
         {/* ===== CONTACT ===== */}
         <section className="edl-section" id="contact">
+          <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-light.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
               <span className="edl-tag">Contact</span>
