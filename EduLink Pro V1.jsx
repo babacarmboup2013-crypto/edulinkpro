@@ -3753,65 +3753,82 @@ class ErrorBoundary extends React.Component {
 function EffectifsParNiveauCard({ stats, note }) {
   const showUnknown = (stats.inconnu || 0) > 0 || stats.byLevel.some((r) => r.inconnu > 0);
   const swatch = (color, label) => (
-    <span className="flex items-center gap-1.5">
-      <i className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: color }} /> {label}
+    <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#f6f7fb] border border-[#e6e8f0]">
+      <i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: color }} /> {label}
     </span>
   );
   return (
-    <div className="sygenop-card p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <div className="sygenop-card p-6 md:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="font-bold text-sm text-ink">Effectifs par niveau — garçons et filles</div>
-          {note ? <div className="text-xs text-muted mt-0.5">{note}</div> : null}
+          <div className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#8a93a6]">Répartition</div>
+          <div className="font-bold text-[18px] text-ink mt-1">Effectifs par niveau</div>
+          {note ? <div className="text-[12px] text-muted mt-1">{note}</div> : null}
         </div>
-        <div className="flex flex-wrap gap-3 text-[11px] text-muted">
-          {swatch('#1b2a4a', 'Garçons')}
-          {swatch('#c89b3c', 'Filles')}
-          {showUnknown ? swatch('#94a3b8', 'Non renseigné') : null}
+        <div className="flex flex-wrap gap-2 text-[11px] text-[#4f5b70] font-semibold">
+          {swatch('#2f5ea8', 'Garçons')}
+          {swatch('#d7a74a', 'Filles')}
+          {showUnknown ? swatch('#8a93a6', 'Non renseigné') : null}
         </div>
       </div>
-      <ResponsiveContainer width="100%" height={260}>
-        <BarChart data={stats.byLevel} margin={{ top: 8, right: 8, left: -20, bottom: 4 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
-          <XAxis dataKey="niveau" tick={{ fontSize: 11, fill: 'var(--muted)' }} interval={0} />
-          <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--muted)' }} />
-          <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid var(--line)', fontSize: 12 }} />
-          <Bar dataKey="garcons" name="Garçons" stackId="effectif" fill="#1b2a4a" maxBarSize={52} />
-          <Bar dataKey="filles" name="Filles" stackId="effectif" fill="#c89b3c" radius={showUnknown ? undefined : [6, 6, 0, 0]} maxBarSize={52} />
-          {showUnknown ? (
-            <Bar dataKey="inconnu" name="Non renseigné" stackId="effectif" fill="#94a3b8" radius={[6, 6, 0, 0]} maxBarSize={52} />
-          ) : null}
-        </BarChart>
-      </ResponsiveContainer>
-      <div className="overflow-x-auto mt-4">
-        <table className="w-full text-xs border-collapse">
+
+      <div className="mt-5 rounded-2xl border border-[#e6e8f0] bg-gradient-to-b from-[#fbfcfe] to-[#f4f7fb] p-3 md:p-4">
+        <ResponsiveContainer width="100%" height={300}>
+          <BarChart data={stats.byLevel} margin={{ top: 14, right: 10, left: -10, bottom: 4 }} barCategoryGap="18%">
+            <defs>
+              <linearGradient id="gGarcons" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#4f83d1" />
+                <stop offset="100%" stopColor="#1b3f73" />
+              </linearGradient>
+              <linearGradient id="gFilles" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#f0c86a" />
+                <stop offset="100%" stopColor="#c8912f" />
+              </linearGradient>
+              <linearGradient id="gInconnu" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#b3bccb" />
+                <stop offset="100%" stopColor="#7e889a" />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="4 4" stroke="#dfe5ef" vertical={false} />
+            <XAxis dataKey="niveau" tick={{ fontSize: 12, fill: '#5f6b80', fontWeight: 600 }} axisLine={false} tickLine={false} interval={0} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#7a8499' }} axisLine={false} tickLine={false} />
+            <Tooltip cursor={{ fill: 'rgba(27,42,74,.04)' }} contentStyle={{ borderRadius: 14, border: '1px solid #dfe5ef', boxShadow: '0 10px 24px -14px rgba(22,35,61,.25)', fontSize: 12 }} />
+            <Bar dataKey="garcons" name="Garçons" fill="url(#gGarcons)" radius={[8, 8, 0, 0]} maxBarSize={46} />
+            <Bar dataKey="filles" name="Filles" fill="url(#gFilles)" radius={[8, 8, 0, 0]} maxBarSize={46} />
+            {showUnknown ? <Bar dataKey="inconnu" name="Non renseigné" fill="url(#gInconnu)" radius={[8, 8, 0, 0]} maxBarSize={46} /> : null}
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="overflow-x-auto mt-5">
+        <table className="w-full text-[13px] border-separate border-spacing-0">
           <thead>
-            <tr className="text-left" style={{ color: 'var(--muted)' }}>
-              <th className="py-2 font-semibold">Niveau</th>
-              <th className="py-2 text-right font-semibold">Garçons</th>
-              <th className="py-2 text-right font-semibold">Filles</th>
-              {showUnknown ? <th className="py-2 text-right font-semibold">Non renseigné</th> : null}
-              <th className="py-2 text-right font-semibold">Total</th>
+            <tr className="text-left">
+              <th className="py-3 px-3 font-bold text-[#4f5b70] bg-[#f6f7fb] rounded-l-xl">Niveau</th>
+              <th className="py-3 px-3 text-right font-bold text-[#4f5b70] bg-[#f6f7fb]">Garçons</th>
+              <th className="py-3 px-3 text-right font-bold text-[#4f5b70] bg-[#f6f7fb]">Filles</th>
+              {showUnknown ? <th className="py-3 px-3 text-right font-bold text-[#4f5b70] bg-[#f6f7fb]">Non renseigné</th> : null}
+              <th className="py-3 px-3 text-right font-bold text-[#4f5b70] bg-[#f6f7fb] rounded-r-xl">Total</th>
             </tr>
           </thead>
           <tbody>
-            {stats.byLevel.map((row) => (
-              <tr key={row.niveau} style={{ borderTop: '1px solid var(--line)' }}>
-                <td className="py-1.5">{row.niveau}</td>
-                <td className="py-1.5 text-right">{row.garcons}</td>
-                <td className="py-1.5 text-right">{row.filles}</td>
-                {showUnknown ? <td className="py-1.5 text-right">{row.inconnu}</td> : null}
-                <td className="py-1.5 text-right font-semibold">{row.effectif}</td>
+            {stats.byLevel.map((row, i) => (
+              <tr key={row.niveau} style={{ background: i % 2 ? '#fbfcfe' : '#ffffff' }}>
+                <td className="py-2.5 px-3 font-semibold text-[#16233d] border-b border-[#eef1f5]">{row.niveau}</td>
+                <td className="py-2.5 px-3 text-right text-[#2f5ea8] font-semibold border-b border-[#eef1f5]">{row.garcons}</td>
+                <td className="py-2.5 px-3 text-right text-[#b8831f] font-semibold border-b border-[#eef1f5]">{row.filles}</td>
+                {showUnknown ? <td className="py-2.5 px-3 text-right text-[#6b7285] font-semibold border-b border-[#eef1f5]">{row.inconnu}</td> : null}
+                <td className="py-2.5 px-3 text-right font-extrabold text-[#16233d] border-b border-[#eef1f5]">{row.effectif}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
-            <tr className="font-bold" style={{ borderTop: '2px solid var(--line)' }}>
-              <td className="py-2">Total</td>
-              <td className="py-2 text-right">{stats.garcons}</td>
-              <td className="py-2 text-right">{stats.filles}</td>
-              {showUnknown ? <td className="py-2 text-right">{stats.inconnu}</td> : null}
-              <td className="py-2 text-right">{stats.total}</td>
+            <tr>
+              <td className="py-3 px-3 font-extrabold text-[#1b2a4a]">Total</td>
+              <td className="py-3 px-3 text-right font-extrabold text-[#2f5ea8]">{stats.garcons}</td>
+              <td className="py-3 px-3 text-right font-extrabold text-[#b8831f]">{stats.filles}</td>
+              {showUnknown ? <td className="py-3 px-3 text-right font-extrabold text-[#6b7285]">{stats.inconnu}</td> : null}
+              <td className="py-3 px-3 text-right font-extrabold text-[#1b2a4a]">{stats.total}</td>
             </tr>
           </tfoot>
         </table>
@@ -3866,13 +3883,13 @@ function DashboardView({ state, loading, teacherName, teacherStaffId, role, upda
     { name: 'Garçons', value: stats.garcons },
     { name: 'Filles', value: stats.filles },
   ];
-  const GENDER_COLORS = ['#1b2a4a', '#c89b3c'];
+  const GENDER_COLORS = ['#2f5ea8', '#d7a74a'];
   const personnelGenderData = [
     { name: 'Hommes', value: stats.personnelMale || 0 },
     { name: 'Femmes', value: stats.personnelFemale || 0 },
     ...(stats.personnelUnknown ? [{ name: 'Non renseigné', value: stats.personnelUnknown }] : []),
   ];
-  const PERSONNEL_GENDER_COLORS = ['#1b2a4a', '#c89b3c', '#94a3b8'];
+  const PERSONNEL_GENDER_COLORS = ['#2f5ea8', '#d7a74a', '#8a93a6'];
   const visibleClassIds = Object.entries(state.classes || {}).filter(([, cls]) => !isTeacherScoped || classHasTeacher(cls, teacherName)).map(([id]) => id);
   const visibleAssignments = (state.affectationsMateriel || []).filter((a) => visibleClassIds.includes(a.classId));
 
@@ -3914,21 +3931,27 @@ function DashboardView({ state, loading, teacherName, teacherStaffId, role, upda
           <div className="lg:col-span-2">
             <EffectifsParNiveauCard stats={stats} note="Effectifs limités aux classes qui vous sont confiées." />
           </div>
-          <div className="sygenop-card p-5">
-            <div className="font-bold text-sm mb-4 text-ink">Répartition par genre</div>
-            <ResponsiveContainer width="100%" height={220}>
-              <PieChart>
-                <Pie data={genderData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={2}>
-                  {genderData.map((_, i) => <Cell key={i} fill={GENDER_COLORS[i]} />)}
-                </Pie>
-                <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid var(--line)', fontSize: 12 }} />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="flex justify-center gap-4 text-xs mt-2">
-              <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: GENDER_COLORS[0] }} /> Garçons</span>
-              <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: GENDER_COLORS[1] }} /> Filles</span>
+                    <div className="sygenop-card p-6 md:p-7">
+            <div className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#8a93a6]">Élèves</div>
+            <div className="font-bold text-[18px] text-ink mt-1 mb-3">Répartition par genre</div>
+            <div className="rounded-2xl border border-[#e6e8f0] bg-gradient-to-b from-[#fbfcfe] to-[#f4f7fb] p-2">
+              <ResponsiveContainer width="100%" height={240}>
+                <PieChart>
+                  <defs>
+                    <linearGradient id="pieG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#5a8fe0"/><stop offset="100%" stopColor="#1f4f96"/></linearGradient>
+                    <linearGradient id="pieF1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#f0c86a"/><stop offset="100%" stopColor="#c8912f"/></linearGradient>
+                  </defs>
+                  <Pie data={genderData} dataKey="value" nameKey="name" innerRadius={62} outerRadius={92} paddingAngle={4} cornerRadius={8} stroke="#fff" strokeWidth={3}>
+                    {genderData.map((_, i) => <Cell key={i} fill={i===0 ? `url(#pieG1)` : `url(#pieF1)`} />)}
+                  </Pie>
+                  <Tooltip contentStyle={{ borderRadius: 14, border: '1px solid #dfe5ef', boxShadow: '0 10px 24px -14px rgba(22,35,61,.25)', fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
             </div>
-            
+            <div className="flex justify-center gap-3 text-[12px] font-semibold mt-3">
+              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#f6f7fb] border border-[#e6e8f0] text-[#4f5b70]"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#2f5ea8' }} /> Garçons <b className="text-[#16233d]">{stats.garcons}</b></span>
+              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#f6f7fb] border border-[#e6e8f0] text-[#4f5b70]"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#d7a74a' }} /> Filles <b className="text-[#16233d]">{stats.filles}</b></span>
+            </div>
           </div>
         </div>
         <ActualitesPanel
@@ -3957,40 +3980,53 @@ function DashboardView({ state, loading, teacherName, teacherStaffId, role, upda
         <div className="lg:col-span-2">
           <EffectifsParNiveauCard stats={stats} note="Garçons et filles pour chaque niveau du cycle." />
         </div>
-        <div className="sygenop-card p-5">
-          <div className="font-bold text-sm mb-4 text-ink">Répartition par genre</div>
-          <ResponsiveContainer width="100%" height={220}>
-            <PieChart>
-              <Pie data={genderData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={2}>
-                {genderData.map((_, i) => <Cell key={i} fill={GENDER_COLORS[i]} />)}
-              </Pie>
-              <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid var(--line)', fontSize: 12 }} />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="flex justify-center gap-4 text-xs mt-2">
-            <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: GENDER_COLORS[0] }} /> Garçons</span>
-            <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: GENDER_COLORS[1] }} /> Filles</span>
+                  <div className="sygenop-card p-6 md:p-7">
+            <div className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#8a93a6]">Élèves</div>
+            <div className="font-bold text-[18px] text-ink mt-1 mb-3">Répartition par genre</div>
+            <div className="rounded-2xl border border-[#e6e8f0] bg-gradient-to-b from-[#fbfcfe] to-[#f4f7fb] p-2">
+              <ResponsiveContainer width="100%" height={240}>
+                <PieChart>
+                  <defs>
+                    <linearGradient id="pieG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#5a8fe0"/><stop offset="100%" stopColor="#1f4f96"/></linearGradient>
+                    <linearGradient id="pieF2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#f0c86a"/><stop offset="100%" stopColor="#c8912f"/></linearGradient>
+                  </defs>
+                  <Pie data={genderData} dataKey="value" nameKey="name" innerRadius={62} outerRadius={92} paddingAngle={4} cornerRadius={8} stroke="#fff" strokeWidth={3}>
+                    {genderData.map((_, i) => <Cell key={i} fill={i===0 ? `url(#pieG2)` : `url(#pieF2)`} />)}
+                  </Pie>
+                  <Tooltip contentStyle={{ borderRadius: 14, border: '1px solid #dfe5ef', boxShadow: '0 10px 24px -14px rgba(22,35,61,.25)', fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="flex justify-center gap-3 text-[12px] font-semibold mt-3">
+              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#f6f7fb] border border-[#e6e8f0] text-[#4f5b70]"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#2f5ea8' }} /> Garçons <b className="text-[#16233d]">{stats.garcons}</b></span>
+              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#f6f7fb] border border-[#e6e8f0] text-[#4f5b70]"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#d7a74a' }} /> Filles <b className="text-[#16233d]">{stats.filles}</b></span>
+            </div>
           </div>
-        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="sygenop-card p-5">
-          <div className="font-bold text-sm mb-4 text-ink">Personnel — Répartition Homme / Femme</div>
-          <ResponsiveContainer width="100%" height={220}>
-            <PieChart>
-              <Pie data={personnelGenderData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={2}>
-                {personnelGenderData.map((_, i) => <Cell key={i} fill={PERSONNEL_GENDER_COLORS[i]} />)}
-              </Pie>
-              <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid var(--line)', fontSize: 12 }} />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="flex justify-center gap-4 text-xs mt-2">
-            <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: PERSONNEL_GENDER_COLORS[0] }} /> Hommes</span>
-            <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: PERSONNEL_GENDER_COLORS[1] }} /> Femmes</span>
-            {stats.personnelUnknown > 0 && <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: PERSONNEL_GENDER_COLORS[2] }} /> Non renseigné</span>}
+                <div className="sygenop-card p-6 md:p-7">
+          <div className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#8a93a6]">Personnel</div>
+          <div className="font-bold text-[18px] text-ink mt-1 mb-3">Répartition hommes / femmes</div>
+          <div className="rounded-2xl border border-[#e6e8f0] bg-gradient-to-b from-[#fbfcfe] to-[#f4f7fb] p-2">
+            <ResponsiveContainer width="100%" height={240}>
+              <PieChart>
+                <defs>
+                  <linearGradient id="pieH1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#5a8fe0"/><stop offset="100%" stopColor="#1f4f96"/></linearGradient>
+                  <linearGradient id="pieFe1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#f0c86a"/><stop offset="100%" stopColor="#c8912f"/></linearGradient>
+                </defs>
+                <Pie data={personnelGenderData} dataKey="value" nameKey="name" innerRadius={62} outerRadius={92} paddingAngle={4} cornerRadius={8} stroke="#fff" strokeWidth={3}>
+                  {personnelGenderData.map((_, i) => <Cell key={i} fill={i===0 ? `url(#pieH1)` : i===1 ? `url(#pieFe1)` : '#9aa3b2'} />)}
+                </Pie>
+                <Tooltip contentStyle={{ borderRadius: 14, border: '1px solid #dfe5ef', boxShadow: '0 10px 24px -14px rgba(22,35,61,.25)', fontSize: 12 }} />
+              </PieChart>
+            </ResponsiveContainer>
           </div>
-          <div className="text-xs text-center mt-2 text-muted">Hommes : {stats.personnelMale} · Femmes : {stats.personnelFemale}{stats.personnelUnknown ? ` · Non renseigné : ${stats.personnelUnknown}` : ''}</div>
+          <div className="flex flex-wrap justify-center gap-3 text-[12px] font-semibold mt-3">
+            <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#f6f7fb] border border-[#e6e8f0] text-[#4f5b70]"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#2f5ea8' }} /> Hommes <b className="text-[#16233d]">{stats.personnelMale}</b></span>
+            <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#f6f7fb] border border-[#e6e8f0] text-[#4f5b70]"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#d7a74a' }} /> Femmes <b className="text-[#16233d]">{stats.personnelFemale}</b></span>
+            {stats.personnelUnknown > 0 && <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#f6f7fb] border border-[#e6e8f0] text-[#4f5b70]"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#9aa3b2' }} /> Non renseigné <b className="text-[#16233d]">{stats.personnelUnknown}</b></span>}
+          </div>
         </div>
       </div>
 
@@ -13202,13 +13238,13 @@ function IEFSchoolsView({ onOpenSchool, session }) {
     { name: 'Garçons', value: totals.garcons },
     { name: 'Filles', value: totals.filles },
   ];
-  const GENDER_COLORS = ['#1b2a4a', '#c89b3c'];
+  const GENDER_COLORS = ['#2f5ea8', '#d7a74a'];
   const personnelGenderData = [
     { name: 'Hommes', value: totals.personnelMale || 0 },
     { name: 'Femmes', value: totals.personnelFemale || 0 },
     ...(totals.personnelUnknown ? [{ name: 'Non renseigné', value: totals.personnelUnknown }] : []),
   ];
-  const PERSONNEL_GENDER_COLORS = ['#1b2a4a', '#c89b3c', '#94a3b8'];
+  const PERSONNEL_GENDER_COLORS = ['#2f5ea8', '#d7a74a', '#8a93a6'];
 const barData = cycleSchoolStats
     .filter((s) => s.effectif > 0)
     .sort((a, b) => b.effectif - a.effectif)
@@ -13421,21 +13457,28 @@ const barData = cycleSchoolStats
               </BarChart>
             </ResponsiveContainer>
             </div>
-            <div className="sygenop-card p-5">
-            <div className="font-bold text-sm mb-4 text-ink">Répartition par genre</div>
-            <ResponsiveContainer width="100%" height={220}>
-              <PieChart>
-                <Pie data={genderData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={2}>
-                  {genderData.map((_, i) => <Cell key={i} fill={GENDER_COLORS[i]} />)}
-                </Pie>
-                <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid var(--line)', fontSize: 12 }} />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="flex justify-center gap-4 text-xs mt-2">
-              <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: GENDER_COLORS[0] }} /> Garçons</span>
-              <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: GENDER_COLORS[1] }} /> Filles</span>
+                      <div className="sygenop-card p-6 md:p-7">
+            <div className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#8a93a6]">Élèves</div>
+            <div className="font-bold text-[18px] text-ink mt-1 mb-3">Répartition par genre</div>
+            <div className="rounded-2xl border border-[#e6e8f0] bg-gradient-to-b from-[#fbfcfe] to-[#f4f7fb] p-2">
+              <ResponsiveContainer width="100%" height={240}>
+                <PieChart>
+                  <defs>
+                    <linearGradient id="pieG3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#5a8fe0"/><stop offset="100%" stopColor="#1f4f96"/></linearGradient>
+                    <linearGradient id="pieF3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#f0c86a"/><stop offset="100%" stopColor="#c8912f"/></linearGradient>
+                  </defs>
+                  <Pie data={genderData} dataKey="value" nameKey="name" innerRadius={62} outerRadius={92} paddingAngle={4} cornerRadius={8} stroke="#fff" strokeWidth={3}>
+                    {genderData.map((_, i) => <Cell key={i} fill={i===0 ? `url(#pieG3)` : `url(#pieF3)`} />)}
+                  </Pie>
+                  <Tooltip contentStyle={{ borderRadius: 14, border: '1px solid #dfe5ef', boxShadow: '0 10px 24px -14px rgba(22,35,61,.25)', fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
             </div>
+            <div className="flex justify-center gap-3 text-[12px] font-semibold mt-3">
+              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#f6f7fb] border border-[#e6e8f0] text-[#4f5b70]"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#2f5ea8' }} /> Garçons <b className="text-[#16233d]">{stats.garcons}</b></span>
+              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#f6f7fb] border border-[#e6e8f0] text-[#4f5b70]"><i className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#d7a74a' }} /> Filles <b className="text-[#16233d]">{stats.filles}</b></span>
             </div>
+          </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
             <div className="sygenop-card p-5">
