@@ -79,8 +79,8 @@ const css = `
 /* ===== HERO ===== */
 .edl-hero{padding:124px 0 56px;background:linear-gradient(180deg,#f6f7fb 0%,#eef2f8 100%);position:relative;overflow:hidden}
 .edl-watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0}
-.edl-watermark img{width:min(760px,88vw);height:auto;opacity:.055;filter:grayscale(1) contrast(1.05)}
-.edl-watermark.sm img{width:min(520px,78vw);opacity:.045}
+.edl-watermark img{width:min(520px,70vw);height:auto;opacity:.04}
+.edl-watermark.sm img{width:min(420px,65vw);opacity:.04}
 .edl-hero > .wrap,.edl-band > *,.edl-cta-box > *,.edl-footer > .wrap,.edl-section > .wrap{position:relative;z-index:1}
 .edl-hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
 .edl-hero-copy{max-width:620px;animation:edlFadeUp .8s ease both}
