@@ -2387,7 +2387,7 @@ function AppLoader({ label = 'Chargement des données…', compact = false }) {
     </div>
   );
 }
-function StatCard({ icon: Icon, label, value, sub, tone = 'green' }) {
+`function StatCard({ icon: Icon, label, value, sub, tone = 'green' }) {
   const toneMap = {
     green: { bg: 'var(--green-l)', fg: 'var(--green-d)' },
     gold: { bg: 'var(--gold-l)', fg: 'var(--gold)' },
@@ -2395,18 +2395,18 @@ function StatCard({ icon: Icon, label, value, sub, tone = 'green' }) {
   };
   const t = toneMap[tone] || toneMap.green;
   return (
-    <div className="sygenop-card p-5 flex items-start justify-between">
-      <div>
-        <div className="text-xs font-semibold text-muted">{label}</div>
-        <div className="text-2xl font-extrabold mt-1 text-ink">{value}</div>
-        {sub && <div className="text-xs mt-1 text-muted">{sub}</div>}
+    <div className="sygenop-card p-6 md:p-7 flex items-start justify-between gap-4 min-h-[148px]">
+      <div className="min-w-0">
+        <div className="text-[13px] font-semibold text-muted">{label}</div>
+        <div className="text-4xl md:text-[42px] leading-none font-extrabold mt-2 text-ink tracking-tight">{value}</div>
+        {sub && <div className="text-[11px] mt-2 text-muted leading-snug">{sub}</div>}
       </div>
-      <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: t.bg, color: t.fg }}>
-        <Icon size={20} />
+      <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: t.bg, color: t.fg }}>
+        <Icon size={22} />
       </div>
     </div>
   );
-}
+}`
 
 function Toast({ toast }) {
   if (!toast) return null;
