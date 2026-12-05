@@ -12020,13 +12020,13 @@ function AdminView({ state, loading, updateState, notify, readOnly, session }) {
   ];
   return (
     <div className="space-y-4 sygenop-fade">
-      <div className="flex flex-wrap gap-1.5 p-1 rounded-xl w-fit" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
+      <div className="flex flex-wrap gap-1.5 p-1 rounded-xl w-fit" style={{ background: '#ffffff', border: '1px solid #e6e8f0', boxShadow: '0 1px 2px rgba(26,33,56,.04)' }}>
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors"
-            style={tab === t.id ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}
+            style={tab === t.id ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { background: '#f6f7fb', color: '#7a8499' }}
           >
             <t.icon size={15} /> {t.label}
           </button>
