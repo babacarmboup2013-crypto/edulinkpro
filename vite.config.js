@@ -16,6 +16,7 @@ export default defineConfig({
         main: 'index.html',
         home: 'home.html',
         connect: 'connect.html',
+        espaces: 'espaces.html',
         admin: 'admin.html',
       },
       output: {
