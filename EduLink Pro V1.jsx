@@ -8221,6 +8221,7 @@ function GradeGrid({ state, classId, cls, cfg, periodKey, periods, updateState, 
   const [certStudent, setCertStudent] = useState(null);
   const [ficheStudent, setFicheStudent] = useState(null);
   const [searchText, setSearchText] = useState('');
+  const [noteFilter, setNoteFilter] = useState('tous'); // tous | notes | attente
   const [gradingIdx, setGradingIdx] = useState(null); // index de l'élève en cours de notation (null = modal fermé)
   const [draft, setDraft] = useState({}); // notes en cours de saisie dans le modal
   const timerRef = useRef(null);
@@ -8362,52 +8363,91 @@ function addStudent(student) {
     setDraft({});
   }
 
+  const notedCount = students.filter((st) => st.validated && st.validated[periodKey]).length;
+  const notedPct = students.length ? Math.round((notedCount / students.length) * 100) : 0;
+  const filles = students.filter((st) => isFemale(st.genre)).length;
+  const limitReached = !!(maxStudentsPerClass && students.length >= maxStudentsPerClass);
+  const query = searchText.trim().toLowerCase();
+  const visibleStudents = students.filter((st) => {
+    const noted = !!(st.validated && st.validated[periodKey]);
+    if (noteFilter === 'notes' && !noted) return false;
+    if (noteFilter === 'attente' && noted) return false;
+    return !query || `${st.prenom || ''} ${st.nom || ''} ${st.tuteurNom || ''}`.toLowerCase().includes(query);
+  });
+
   return (
     <div className="space-y-3">
-<div className="sygenop-card p-4 flex flex-wrap items-center gap-3">
-        <div>
-          <div className="font-bold text-sm text-ink">{cls.name}</div>
-          {supportsMultiTeachers(cls.level) && classTeacherNames(cls).length > 0 && (
-            <div className="text-[11px] text-muted">{classTeacherSummary(cls)}</div>
-          )}
-          <div className="text-xs text-muted">
-            {students.length} élève{students.length > 1 ? 's' : ''} · {cfg.weightedAssessments ? `coefficients ${coefficientTotal}` : `barème général /${gbar}`} · {periods.find((t) => t.key === periodKey)?.label || periodKey}
-            {maxStudentsPerClass && <span style={{ color: 'var(--gold)' }}> · Limite privée : {students.length}/{maxStudentsPerClass} élèves</span>}
+      <div className="compta-filters">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 font-extrabold text-sm" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}>{cls.level || '—'}</div>
+            <div className="min-w-0">
+              <div className="font-extrabold text-ink text-lg leading-tight">{cls.name}</div>
+              {supportsMultiTeachers(cls.level) && classTeacherNames(cls).length > 0 && (
+                <div className="text-[11px] text-muted truncate">{classTeacherSummary(cls)}</div>
+              )}
+              <div className="text-xs text-muted">
+                {cfg.weightedAssessments ? `Coefficients ${coefficientTotal}` : `Barème général /${gbar}`} · {periods.find((t) => t.key === periodKey)?.label || periodKey}
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={() => setAddModalOpen(true)}
+                disabled={limitReached}
+                title={limitReached ? `Limite atteinte : cette classe privée ne peut compter que ${maxStudentsPerClass} élèves.` : 'Ajouter un élève'}
+                className="sygenop-btn"
+              >
+                <Plus size={16} /> Ajouter un élève
+              </button>
+            )}
+            <button type="button" onClick={printStudentList} disabled={!students.length} className="sygenop-btn sygenop-btn--ghost" title="Télécharger / imprimer la liste des élèves au format PDF">
+              <Printer size={16} /> Imprimer / PDF
+            </button>
           </div>
         </div>
-        <div className="flex items-center gap-2 ml-auto">
-          <div className="relative">
+
+        <div className="compta-mini">
+          <div style={{ '--c': 'var(--green-d)' }}>
+            <div className="k">Effectif</div>
+            <div className="v">{students.length}{maxStudentsPerClass ? <span className="text-sm font-semibold text-muted"> / {maxStudentsPerClass}</span> : null}</div>
+            <div className="s">{maxStudentsPerClass ? 'limite de la classe privée' : 'élève(s) inscrit(s)'}</div>
+          </div>
+          <div style={{ '--c': 'var(--gold)' }}><div className="k">Filles / garçons</div><div className="v">{filles} / {students.length - filles}</div></div>
+          <div style={{ '--c': notedPct === 100 ? 'var(--success)' : 'var(--gold)' }}>
+            <div className="k">Notes saisies</div>
+            <div className="v">{notedCount} / {students.length}</div>
+            <div className="compta-bar" style={{ width: '100%' }}><span style={{ width: `${notedPct}%`, background: notedPct === 100 ? 'var(--success)' : 'var(--gold)' }} /></div>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-3" style={{ borderTop: '1px solid var(--line)' }}>
+          <div className="relative flex-1">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Rechercher un élève…"
-              className="pl-9 pr-3 py-2 rounded-lg border text-sm w-56 sygenop-input"
+              placeholder="Rechercher un élève ou un tuteur…"
+              className="sygenop-input"
+              style={{ paddingLeft: '2.2rem', paddingRight: '2rem' }}
             />
             {searchText && (
-              <button onClick={() => setSearchText('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted"><X size={14} /></button>
+              <button type="button" onClick={() => setSearchText('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" aria-label="Effacer la recherche"><X size={14} /></button>
             )}
           </div>
-          {!readOnly && (
-            <button
-              onClick={() => setAddModalOpen(true)}
-              disabled={maxStudentsPerClass && students.length >= maxStudentsPerClass}
-              title={maxStudentsPerClass && students.length >= maxStudentsPerClass ? `Limite atteinte : cette classe privée ne peut compter que ${maxStudentsPerClass} élèves.` : 'Ajouter un élève'}
-              className="px-3.5 py-2 rounded-lg text-sm font-semibold text-white flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
-              style={{ background: 'var(--green-d)' }}
-            >
-              <Plus size={16} /> Ajouter un élève
-            </button>
-          )}
-          <button
-            onClick={printStudentList}
-            disabled={!students.length}
-            className="px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 disabled:opacity-40 whitespace-nowrap"
-            style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}
-            title="Télécharger / imprimer la liste des élèves au format PDF"
-          >
-            <Printer size={16} /> Imprimer / PDF
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: 'tous', label: 'Tous', n: students.length },
+              { id: 'notes', label: 'Notés', n: notedCount },
+              { id: 'attente', label: 'En attente', n: students.length - notedCount },
+            ].map((f) => (
+              <button key={f.id} type="button" onClick={() => setNoteFilter(f.id)} className={'compta-chip' + (noteFilter === f.id ? ' on' : '')}>
+                {f.label} <span style={{ opacity: 0.7 }}>{f.n}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -8420,47 +8460,53 @@ function addStudent(student) {
           Aucun élève dans {cls.name}. Ajoutez le premier élève pour commencer la saisie.
         </div>
       ) : (
-        <div className="sygenop-card overflow-x-auto">
+        <div className="sygenop-card overflow-x-auto compta-table">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left" style={{ borderBottom: '1px solid var(--line)' }}>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted w-12">N°</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted">Élève</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted">Âge</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted">Genre</th>
-                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted">Statut</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted">Notes</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-right text-muted">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {students
-                .filter((st) => !searchText.trim() || `${st.prenom || ''} ${st.nom || ''} ${st.tuteurNom || ''}`.toLowerCase().includes(searchText.trim().toLowerCase()))
-                .map((st, i) => {
+              {visibleStudents.length === 0 && (
+                <tr><td colSpan={6} className="px-4 py-10 text-center text-sm text-muted">Aucun élève ne correspond à ces critères.</td></tr>
+              )}
+              {visibleStudents.map((st) => {
                 const isValidated = !!(st.validated && st.validated[periodKey]);
+                const nomComplet = `${st.prenom || ''} ${st.nom || ''}`.trim();
+                const rang = students.findIndex((x) => x.id === st.id);
+                const avatar = isFemale(st.genre) ? <AvatarGirl size={36} /> : <AvatarBoy size={36} />;
                 return (
                   <tr key={st.id} style={{ borderBottom: '1px solid var(--line)' }}>
+                    <td className="px-4 py-3 text-xs font-semibold text-muted">{rang + 1}</td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        {!readOnly ? (
-                          <button
-                            onClick={() => setFicheStudent(st)}
-                            title={isFemale(st.genre) ? `Voir la fiche de ${st.prenom || ''} ${st.nom || ''}` : `Voir la fiche de ${st.prenom || ''} ${st.nom || ''}`}
-                            className="flex-shrink-0 p-1 rounded-full hover:bg-black/5 transition-colors"
-                            style={{ cursor: 'pointer', lineHeight: 0 }}
-                          >
-                            {isFemale(st.genre) ? <AvatarGirl size={40} /> : <AvatarBoy size={40} />}
-                          </button>
-                        ) : (
-                          <span style={{ display: 'inline-flex', lineHeight: 0 }}>
-                            {isFemale(st.genre) ? <AvatarGirl size={40} /> : <AvatarBoy size={40} />}
-                          </span>
-                        )}
-                        <div className="font-semibold text-ink">
-                          {(st.prenom || '') + ' ' + (st.nom || '') || <span className="italic text-muted">Élève sans nom</span>}
-                        </div>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={readOnly ? undefined : () => setFicheStudent(st)}
+                        disabled={readOnly}
+                        title={readOnly ? undefined : `Voir la fiche de ${nomComplet || 'cet élève'}`}
+                        className={'flex items-center gap-3 text-left' + (readOnly ? ' cursor-default' : ' group')}
+                      >
+                        <span className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0" style={{ background: 'var(--bg)', border: '1px solid var(--line)', lineHeight: 0 }}>
+                          {st.photoData ? <img src={st.photoData} alt="" className="w-full h-full object-cover" /> : avatar}
+                        </span>
+                        <span>
+                          <span className="block font-semibold text-ink group-hover:underline">{nomComplet || <span className="italic text-muted">Élève sans nom</span>}</span>
+                          {st.tuteurNom && <span className="block text-[11px] text-muted">Tuteur : {st.tuteurNom}</span>}
+                        </span>
+                      </button>
                     </td>
-                    <td className="px-4 py-3 text-muted">{st.age || '—'}</td>
-                    <td className="px-4 py-3 text-muted">{st.genre || '—'}</td>
+                    <td className="px-4 py-3 text-muted whitespace-nowrap">{st.age ? `${st.age} ans` : '—'}</td>
+                    <td className="px-4 py-3">
+                      {st.genre
+                        ? <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={isFemale(st.genre) ? { background: '#fdeef2', color: '#9d174d' } : { background: 'var(--info-l)', color: 'var(--info)' }}>{isFemale(st.genre) ? 'Fille' : 'Garçon'}</span>
+                        : <span className="text-muted">—</span>}
+                    </td>
                     <td className="px-4 py-3">
                       {isValidated ? <Pill tone="green">Noté</Pill> : <Pill tone="muted">En attente</Pill>}
                     </td>
@@ -8468,18 +8514,23 @@ function addStudent(student) {
                       <div className="flex items-center justify-end gap-1.5">
                         {!readOnly && (
                           <button
-                            onClick={() => openGrading(students.findIndex((x) => x.id === st.id))}
-                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap"
+                            type="button"
+                            onClick={() => openGrading(rang)}
+                            className="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-1.5"
                             style={isValidated
                               ? { background: 'var(--green-l)', color: 'var(--green-d)' }
-                              : { background: 'var(--green-d)', color: '#fff' }}
+                              : { background: 'var(--green-d)', color: 'var(--panel)' }}
                           >
-                            <span className="text-[10px] leading-none">{isValidated ? 'Modifier' : 'Noter'}</span>
-                            <BookOpen size={15} />
+                            <BookOpen size={14} /> {isValidated ? 'Modifier les notes' : 'Noter'}
                           </button>
                         )}
                         {!readOnly && (
-                          <button onClick={() => setToDelete(st)} className="p-1.5 rounded-lg hover:bg-black/5" style={{ color: 'var(--red)' }} title="Supprimer">
+                          <button type="button" onClick={() => setFicheStudent(st)} className="p-1.5 rounded-lg hover:bg-black/5" style={{ color: 'var(--green-d)' }} title="Fiche de l'élève">
+                            <UserRound size={15} />
+                          </button>
+                        )}
+                        {!readOnly && (
+                          <button type="button" onClick={() => setToDelete(st)} className="p-1.5 rounded-lg hover:bg-black/5" style={{ color: 'var(--red)' }} title="Supprimer">
                             <Trash2 size={15} />
                           </button>
                         )}
