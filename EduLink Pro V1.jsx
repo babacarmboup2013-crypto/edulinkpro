@@ -2267,6 +2267,40 @@ function GlobalStyles({ dark }) {
       @keyframes sygenopFade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
       .sygenop-fade{ animation: sygenopFade .25s ease-out; }
 
+      /* ---------- Comptabilité ---------- */
+      .compta-head{ background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px 18px 0; box-shadow:0 1px 2px rgba(24,32,51,.04); }
+      .compta-tabs{ display:flex; gap:4px; overflow-x:auto; margin-top:16px; scrollbar-width:none; }
+      .compta-tabs::-webkit-scrollbar{ display:none; }
+      .compta-tab{ display:inline-flex; align-items:center; gap:7px; padding:10px 14px; font-size:13.5px; font-weight:600; color:var(--muted); border-bottom:2px solid transparent; white-space:nowrap; transition:color .15s, border-color .15s; }
+      .compta-tab:hover{ color:var(--ink); }
+      .compta-tab.on{ color:var(--ink); border-bottom-color:var(--gold); }
+      .compta-tab.on svg{ color:var(--gold); }
+      .compta-hero{ display:grid; grid-template-columns:1.1fr 1fr; gap:18px; padding:24px; border-radius:20px; color:#fff; background:linear-gradient(140deg,#1b2a4a 0%,#101c33 75%); box-shadow:0 20px 44px -26px rgba(16,28,51,.7); position:relative; overflow:hidden; }
+      .compta-hero::after{ content:""; position:absolute; width:260px; height:260px; border-radius:50%; background:rgba(200,155,60,.10); top:-120px; right:-80px; pointer-events:none; }
+      .compta-hero > *{ position:relative; z-index:1; }
+      .compta-hero-amount{ font-size:clamp(28px,4vw,40px); font-weight:800; letter-spacing:-.02em; line-height:1.1; margin:6px 0 4px; }
+      .compta-progress{ height:10px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden; margin:16px 0 8px; }
+      .compta-progress > span{ display:block; height:100%; border-radius:999px; transition:width .8s cubic-bezier(.2,.8,.2,1); }
+      .compta-kpis{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .compta-kpi{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10); border-radius:14px; padding:14px; }
+      .compta-kpi .k{ display:flex; align-items:center; gap:6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#b9c8de; }
+      .compta-kpi .v{ font-size:19px; font-weight:800; margin-top:6px; }
+      @media (max-width:900px){ .compta-hero{ grid-template-columns:1fr; } }
+      .compta-filters{ background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:14px; display:flex; flex-direction:column; gap:12px; }
+      .compta-chip{ display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:999px; font-size:12.5px; font-weight:600; border:1px solid var(--line); background:var(--bg); color:var(--muted); transition:all .15s; }
+      .compta-chip:hover{ color:var(--ink); }
+      .compta-chip.on{ background:var(--green-d); border-color:var(--green-d); color:var(--panel); }
+      .compta-chip.gold.on{ background:var(--gold); border-color:var(--gold); color:#16233d; }
+      .compta-mini{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+      .compta-mini > div{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px; border-left:4px solid var(--c); }
+      .compta-mini .k{ font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+      .compta-mini .v{ font-size:18px; font-weight:800; color:var(--ink); margin-top:4px; }
+      .compta-mini .s{ font-size:11px; color:var(--muted); margin-top:2px; }
+      .compta-table thead th{ background:var(--bg)!important; color:var(--muted)!important; }
+      .compta-av{ width:34px; height:34px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex-shrink:0; background:var(--green-l); color:var(--green-d); }
+      .compta-bar{ height:6px; border-radius:999px; background:var(--line); overflow:hidden; width:110px; margin-top:6px; }
+      .compta-bar > span{ display:block; height:100%; border-radius:999px; }
+
       /* ---------- Bandeau Actualités défilant ---------- */
       @keyframes sygenopTickerSweep{ from{ left:100%; } to{ left:-100%; } }
       .sygenop-ticker-sweep{ position:absolute; animation-name:sygenopTickerSweep; animation-timing-function:linear; }
@@ -10491,6 +10525,43 @@ function ComptaLockGate({ schoolId, session, schoolName, notify, children }) {
   );
 }
 
+function initialsOf(prenom, nom) {
+  const a = String(prenom || '').trim().charAt(0);
+  const b = String(nom || '').trim().charAt(0);
+  return (a + b).toUpperCase() || '?';
+}
+
+// Bandeau récapitulatif de la comptabilité (école) : montant encaissé,
+// progression du recouvrement et indicateurs clés.
+function ComptaSummary({ periode, encaisse, attendu, effectif, aJour }) {
+  const taux = attendu > 0 ? Math.min(1, encaisse / attendu) : 0;
+  const reliquat = Math.max(0, attendu - encaisse);
+  const pct = Math.round(taux * 100);
+  const barColor = taux >= 0.8 ? '#34d399' : taux >= 0.5 ? '#e0bd6d' : '#f87171';
+  return (
+    <div className="compta-hero">
+      <div>
+        <div className="text-[11px] font-bold uppercase tracking-[.14em]" style={{ color: '#e0bd6d' }}>Encaissé · {periode}</div>
+        <div className="compta-hero-amount">{fmtFCFA(encaisse)}</div>
+        <div className="text-sm" style={{ color: '#c9d5e8' }}>sur {fmtFCFA(attendu)} attendus</div>
+        <div className="compta-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Taux de recouvrement">
+          <span style={{ width: `${pct}%`, background: barColor }} />
+        </div>
+        <div className="flex items-center justify-between text-xs" style={{ color: '#c9d5e8' }}>
+          <span>Taux de recouvrement <b style={{ color: '#fff' }}>{pct}%</b></span>
+          <span>{aJour}/{effectif} élève(s) à jour</span>
+        </div>
+      </div>
+      <div className="compta-kpis">
+        <div className="compta-kpi"><div className="k"><Users size={13} /> Élèves</div><div className="v">{effectif}</div></div>
+        <div className="compta-kpi"><div className="k"><Wallet size={13} /> Attendu</div><div className="v">{fmtFCFA(attendu)}</div></div>
+        <div className="compta-kpi"><div className="k"><CheckCircle2 size={13} /> Encaissé</div><div className="v" style={{ color: '#34d399' }}>{fmtFCFA(encaisse)}</div></div>
+        <div className="compta-kpi"><div className="k"><AlertTriangle size={13} /> Reliquat</div><div className="v" style={{ color: reliquat > 0 ? '#fca5a5' : '#fff' }}>{fmtFCFA(reliquat)}</div></div>
+      </div>
+    </div>
+  );
+}
+
 function PaiementsView({ state, loading, updateState, notify, activeSchoolId, role, readOnly, session }) {
   const [level, setLevel] = useState('CI');
   const [classId, setClassId] = useState(null);
@@ -10886,75 +10957,55 @@ function PaiementsView({ state, loading, updateState, notify, activeSchoolId, ro
 
   return (
     <div className="space-y-4 sygenop-fade">
-      <div className="no-print flex flex-wrap gap-1.5 p-1 rounded-xl w-fit" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-        <button
-          onClick={() => setViewMode('suivi')}
-          className="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5"
-          style={viewMode !== 'materiel' ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { background: '#f6f7fb', color: '#7a8499' }}
-        >
-          <ArrowUpCircle size={14} /> Finance
-        </button>
-        <button
-          onClick={() => setViewMode('materiel')}
-          className="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5"
-          style={viewMode === 'materiel' ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { background: '#f6f7fb', color: '#7a8499' }}
-        >
-          <Package size={14} /> Matériel
-        </button>
+      <div className="no-print compta-head">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}>
+              <Wallet size={21} />
+            </div>
+            <div className="min-w-0">
+              <div className="sygenop-eyebrow">Comptabilité</div>
+              <div className="font-extrabold text-ink text-lg leading-tight truncate">{state?.header?.ecole || 'Mon école'}</div>
+              <div className="text-xs text-muted">Année scolaire {state?.header?.annee || 'en cours'}</div>
+            </div>
+          </div>
+          {readOnly && <span className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}><Eye size={13} /> Lecture seule</span>}
+        </div>
+        <nav className="compta-tabs" aria-label="Rubriques de la comptabilité">
+          {[
+            { id: 'suivi', label: 'Paiements', icon: ArrowUpCircle },
+            { id: 'depenses', label: 'Dépenses', icon: TrendingDown },
+            { id: 'recap', label: 'Entrées / sorties', icon: Scale },
+            { id: 'salaires', label: 'Salaires', icon: Users },
+            { id: 'verification', label: 'Vérifier QR', icon: ScanLine },
+            { id: 'materiel', label: 'Matériel', icon: Package },
+            ...(canSeeRanking ? [{ id: 'classement', label: 'Classement', icon: Trophy }] : []),
+          ].map((t) => (
+            <button key={t.id} type="button" onClick={() => setViewMode(t.id)} aria-current={viewMode === t.id ? 'page' : undefined}
+              className={'compta-tab' + (viewMode === t.id ? ' on' : '')}>
+              <t.icon size={15} /> {t.label}
+            </button>
+          ))}
+        </nav>
       </div>
 
-      {viewMode !== 'materiel' && (
-        <div className="no-print flex flex-wrap gap-1.5 p-1 rounded-xl w-fit" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-          <button onClick={() => setViewMode('suivi')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'suivi' ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}><ArrowUpCircle size={13} /> Paiements</button>
-          <button onClick={() => setViewMode('depenses')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'depenses' ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}><TrendingDown size={13} /> Dépenses</button>
-          <button onClick={() => setViewMode('verification')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'verification' ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}><ScanLine size={13} /> Vérifier QR</button>
-          <button onClick={() => setViewMode('recap')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'recap' ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}><Scale size={13} /> Entrées / sorties</button>
-          <button onClick={() => setViewMode('salaires')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'salaires' ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}><Users size={13} /> Salaires</button>
-          {canSeeRanking && <button onClick={() => setViewMode('classement')} className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" style={viewMode === 'classement' ? { background: '#1b2a4a', color: '#ffffff' } : { background: '#f6f7fb', color: '#7a8499' }}><Trophy size={13} /> Classement</button>}
-        </div>
-      )}
-
-      {viewMode !== 'materiel' && !canSeeRanking && (
-        <div className="sygenop-card p-4">
-          <div className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#8a93a6] mb-3 flex items-center gap-1.5">
-            <Building2 size={13} /> Récapitulatif de l'école
-          </div>
-          {(() => {
-            const sum = schoolPaymentsSummary(state);
-            if (viewMode === 'suivi' && payView === 'mois' && effectiveMonth) {
-              let attenduEcole = 0, encaisseEcole = 0, aJourMois = 0;
-              Object.values(classes).forEach((c) => {
-                (c.students || []).forEach((st) => {
-                  const mdue = studentMonthlyDue(state, c.level, st, effectiveMonth);
-                  attenduEcole += mdue;
-                  const paidM = studentPaidInMonthByType(st, effectiveMonth, 'mensualite');
-                  encaisseEcole += paidM;
-                  if (mdue > 0 && paidM >= mdue) aJourMois += 1;
-                });
-              });
-              return (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <StatCard icon={Users} label="Élèves" value={sum.effectif} tone="green" />
-                  <StatCard icon={Wallet} label={`Mensualités attendues — ${monthLabel(effectiveMonth)}`} value={fmtFCFA(attenduEcole)} tone="gold" />
-                  <StatCard icon={CheckCircle2} label={`Encaissé — ${monthLabel(effectiveMonth)}`} value={fmtFCFA(encaisseEcole)} tone="green" />
-                  <StatCard icon={AlertTriangle} label="Reliquat du mois (école)" value={fmtFCFA(Math.max(0, attenduEcole - encaisseEcole))} sub={`${aJourMois}/${sum.effectif} élève(s) à jour`} tone="red" />
-                </div>
-              );
-            }
-            return (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <StatCard icon={Users} label="Élèves" value={sum.effectif} tone="green" />
-                <StatCard icon={Wallet} label="À payer (école, année)" value={fmtFCFA(sum.totalDue)} tone="gold" />
-                <StatCard icon={CheckCircle2} label="Total encaissé (année)" value={fmtFCFA(sum.totalPaid)} tone="green" />
-                <StatCard
-                  icon={TrendingUp} label="Taux de recouvrement" tone={sum.taux >= 0.8 ? 'green' : sum.taux >= 0.5 ? 'gold' : 'red'}
-                  value={`${Math.round(sum.taux * 100)}%`} sub={`${sum.aJour}/${sum.effectif} élève(s) à jour`}
-                />
-              </div>
-            );
-          })()}
-        </div>
-      )}
+      {viewMode !== 'materiel' && !canSeeRanking && (() => {
+        const sum = schoolPaymentsSummary(state);
+        if (viewMode === 'suivi' && payView === 'mois' && effectiveMonth) {
+          let attenduEcole = 0, encaisseEcole = 0, aJourMois = 0;
+          Object.values(classes).forEach((c) => {
+            (c.students || []).forEach((st) => {
+              const mdue = studentMonthlyDue(state, c.level, st, effectiveMonth);
+              attenduEcole += mdue;
+              const paidM = studentPaidInMonthByType(st, effectiveMonth, 'mensualite');
+              encaisseEcole += paidM;
+              if (mdue > 0 && paidM >= mdue) aJourMois += 1;
+            });
+          });
+          return <ComptaSummary periode={`École · ${monthLabel(effectiveMonth)}`} encaisse={encaisseEcole} attendu={attenduEcole} effectif={sum.effectif} aJour={aJourMois} />;
+        }
+        return <ComptaSummary periode="École · année" encaisse={sum.totalPaid} attendu={sum.totalDue} effectif={sum.effectif} aJour={sum.aJour} />;
+      })()}
 
 {viewMode === 'materiel' ? (
         <div className="space-y-4"><MaterielTab
@@ -10989,88 +11040,62 @@ function PaiementsView({ state, loading, updateState, notify, activeSchoolId, ro
         <InterSchoolRanking activeSchoolId={activeSchoolId} />
       ) : (
         <>
-          <div className="no-print flex flex-wrap gap-1.5 p-1 rounded-xl w-fit" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-            {levelsForSchool(state).map((l) => (
-              <button
-                key={l} onClick={() => setLevel(l)}
-                className="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors"
-                style={level === l ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}
-              >
-                {l}
-              </button>
-))}
-          </div>
-
-      <div className="no-print flex flex-wrap items-center gap-2">
-            {classEntries.map(([id, c]) => (
-              <button
-                key={id} onClick={() => setClassId(id)}
-                className="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5"
-                style={classId === id ? { background: 'var(--gold)', color: '#fff' } : { background: 'var(--bg)', color: 'var(--muted)' }}
-              >
-                {c.name} <span style={{ opacity: 0.7 }}>· {(c.students || []).length}</span>
-              </button>
-            ))}
-            {!readOnly && (
-            <button
-              onClick={() => setFeesModalOpen(true)}
-              className="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5"
-              style={{ background: 'var(--green-l)', color: 'var(--green-d)' }}
-            >
-              <Wallet size={13} /> {payView === 'mois' ? `Mensualité ${level} : ${fmtFCFA(monthlyDue)}` : `Frais ${level} : ${fmtFCFA(due)}`}
-            </button>
-            )}
-            <input
-              value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un élève…"
-              className="px-3 py-1.5 rounded-full text-xs border"
-              style={{ borderColor: 'var(--line)', background: 'var(--bg)', color: 'var(--ink)' }}
-            />
-            <div className="ml-auto flex flex-wrap gap-2">
-              <button
-                onClick={exportCSVClasse} disabled={!currentClass}
-                className="px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 disabled:opacity-40 sygenop-btn sygenop-btn--ghost"
-              >
-                <Download size={15} /> CSV (classe)
-              </button>
-              <button
-                onClick={exportCSVTransactions}
-                className="px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 sygenop-btn sygenop-btn--ghost"
-              >
-                <FileSpreadsheet size={15} /> CSV (historique complet)
-              </button>
-              <button
-                onClick={() => window.print()}
-                className="px-3.5 py-2 rounded-lg text-sm font-semibold text-white flex items-center gap-1.5"
-                style={{ background: 'var(--gold)' }}
-              >
-                <Printer size={15} /> Imprimer / PDF
-              </button>
+          <div className="no-print compta-filters">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-muted w-14">Niveau</span>
+              {levelsForSchool(state).map((l) => (
+                <button key={l} type="button" onClick={() => setLevel(l)} className={'compta-chip' + (level === l ? ' on' : '')}>{l}</button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-muted w-14">Classe</span>
+              {classEntries.length === 0 && <span className="text-xs text-muted">Aucune classe en {level}</span>}
+              {classEntries.map(([id, c]) => (
+                <button key={id} type="button" onClick={() => setClassId(id)} className={'compta-chip gold' + (classId === id ? ' on' : '')}>
+                  {c.name} <span style={{ opacity: 0.7 }}>· {(c.students || []).length}</span>
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-3" style={{ borderTop: '1px solid var(--line)' }}>
+              <div className="relative flex-1 min-w-[200px]">
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un élève…" className="sygenop-input" style={{ paddingLeft: '2.2rem' }} />
+              </div>
+              {!readOnly && (
+                <button type="button" onClick={() => setFeesModalOpen(true)} className="sygenop-btn sygenop-btn--ghost" title={`Modifier les frais du niveau ${level}`}>
+                  <Settings size={15} /> {payView === 'mois' ? `Mensualité ${level} : ${fmtFCFA(monthlyDue)}` : `Frais ${level} : ${fmtFCFA(due)}`}
+                </button>
+              )}
+              <button type="button" onClick={exportCSVClasse} disabled={!currentClass} className="sygenop-btn sygenop-btn--ghost"><Download size={15} /> CSV classe</button>
+              <button type="button" onClick={exportCSVTransactions} className="sygenop-btn sygenop-btn--ghost"><FileSpreadsheet size={15} /> CSV historique</button>
+              <button type="button" onClick={() => window.print()} className="sygenop-btn sygenop-btn--gold"><Printer size={15} /> Imprimer / PDF</button>
             </div>
           </div>
 
-          {currentClass && payView !== 'mois' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-              <StatCard icon={Wallet} label="À payer (classe, année)" value={fmtFCFA(students.reduce((s, st) => s + studentTotalDue(state, level, st), 0))} tone="gold" />
-              <StatCard icon={CheckCircle2} label="Versé (année)" value={fmtFCFA(students.reduce((s, st) => s + studentTotalPaid(st), 0))} tone="green" />
-              {(() => {
-                const totalRelInscription = students.reduce((s, st) => s + studentReliquatByType(state, level, st).inscription, 0);
-                const totalRelMensualite = students.reduce((s, st) => s + studentReliquatByType(state, level, st).mensualite, 0);
-                const totalRel = totalRelInscription + totalRelMensualite;
-                return (
-                  <>
-                    <StatCard icon={ClipboardCheck} label="Rel. Inscription (classe)" value={fmtFCFA(totalRelInscription)} tone="gold" />
-                    <StatCard icon={AlertTriangle} label="Rel. Scolarité (classe)" value={fmtFCFA(totalRelMensualite)} tone="red" />
-                    <StatCard icon={TrendingUp} label="Reliquat total (classe)" value={fmtFCFA(totalRel)} tone={totalRel > 0 ? 'red' : 'green'} />
-                  </>
-                );
-              })()}
+          <div className="no-print flex flex-wrap items-center justify-between gap-3">
+            <div className="font-bold text-ink">{currentClass ? `Classe ${currentClass.name}` : `Niveau ${level}`}{currentClass && <span className="text-xs font-semibold text-muted ml-2">{students.length} élève(s)</span>}</div>
+            <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
+              <button type="button" onClick={() => setPayView('mois')} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5" style={payView === 'mois' ? { background: 'var(--green-d)', color: 'var(--panel)' } : { color: 'var(--muted)' }}><CalendarDays size={13} /> Par mois</button>
+              <button type="button" onClick={() => setPayView('annuel')} className="px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5" style={payView !== 'mois' ? { background: 'var(--green-d)', color: 'var(--panel)' } : { color: 'var(--muted)' }}><Wallet size={13} /> Résumé annuel</button>
             </div>
-          )}
-
-          <div className="no-print flex gap-1 p-1 rounded-lg w-fit" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-            <button onClick={() => setPayView('mois')} className="px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1" style={payView === 'mois' ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}><CalendarDays size={13} /> Par mois</button>
-            <button onClick={() => setPayView('annuel')} className="px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1" style={payView !== 'mois' ? { background: 'var(--green-d)', color: '#fff' } : { color: 'var(--muted)' }}><Wallet size={13} /> Résumé annuel</button>
           </div>
+
+          {currentClass && payView !== 'mois' && (() => {
+            const aPayer = students.reduce((s, st) => s + studentTotalDue(state, level, st), 0);
+            const verse = students.reduce((s, st) => s + studentTotalPaid(st), 0);
+            const relInscription = students.reduce((s, st) => s + studentReliquatByType(state, level, st).inscription, 0);
+            const relMensualite = students.reduce((s, st) => s + studentReliquatByType(state, level, st).mensualite, 0);
+            const relTotal = relInscription + relMensualite;
+            return (
+              <div className="compta-mini">
+                <div style={{ '--c': 'var(--gold)' }}><div className="k">À payer (année)</div><div className="v">{fmtFCFA(aPayer)}</div></div>
+                <div style={{ '--c': 'var(--success)' }}><div className="k">Versé (année)</div><div className="v">{fmtFCFA(verse)}</div><div className="s">{aPayer > 0 ? Math.round((verse / aPayer) * 100) : 0}% du total</div></div>
+                <div style={{ '--c': 'var(--gold)' }}><div className="k">Rel. inscription</div><div className="v">{fmtFCFA(relInscription)}</div></div>
+                <div style={{ '--c': 'var(--red)' }}><div className="k">Rel. scolarité</div><div className="v">{fmtFCFA(relMensualite)}</div></div>
+                <div style={{ '--c': relTotal > 0 ? 'var(--red)' : 'var(--success)' }}><div className="k">Reliquat total</div><div className="v" style={{ color: relTotal > 0 ? 'var(--red)' : 'var(--success)' }}>{fmtFCFA(relTotal)}</div></div>
+              </div>
+            );
+          })()}
 
           {!currentClass ? (
             <div className="sygenop-card p-10 text-center text-sm text-muted">
@@ -11082,14 +11107,14 @@ function PaiementsView({ state, loading, updateState, notify, activeSchoolId, ro
             </div>
           ) : payView === 'mois' ? (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <StatCard icon={CalendarDays} label={`Attendu — ${monthLabel(effectiveMonth)}`} value={fmtFCFA(filteredStudents.reduce((s, st) => s + studentMonthlyDue(state, level, st, effectiveMonth), 0))} sub={`${filteredStudents.length} élève(s)`} tone="gold" />
-                <StatCard icon={CheckCircle2} label={`Versements — ${monthLabel(effectiveMonth)}`} value={fmtFCFA(monthTotal)} sub={`${monthPaymentCount} versement(s)`} tone="green" />
-                <StatCard icon={AlertTriangle} label={`Reliquat mensuel — ${monthLabel(effectiveMonth)}`} value={fmtFCFA(monthStats.reste)} sub={`${monthStats.couvert} à jour · ${monthStats.partiel} partiel(s) · ${monthStats.sans} pas à jour`} tone="red" />
+              <div className="compta-mini">
+                <div style={{ '--c': 'var(--gold)' }}><div className="k">Attendu · {monthLabel(effectiveMonth)}</div><div className="v">{fmtFCFA(filteredStudents.reduce((s, st) => s + studentMonthlyDue(state, level, st, effectiveMonth), 0))}</div><div className="s">{filteredStudents.length} élève(s)</div></div>
+                <div style={{ '--c': 'var(--success)' }}><div className="k">Versements</div><div className="v">{fmtFCFA(monthTotal)}</div><div className="s">{monthPaymentCount} versement(s)</div></div>
+                <div style={{ '--c': 'var(--red)' }}><div className="k">Reliquat du mois</div><div className="v" style={{ color: monthStats.reste > 0 ? 'var(--red)' : 'var(--ink)' }}>{fmtFCFA(monthStats.reste)}</div><div className="s">{monthStats.couvert} à jour · {monthStats.partiel} partiel(s) · {monthStats.sans} pas à jour</div></div>
               </div>
               <div className="no-print sygenop-card p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <label className="text-xs font-semibold whitespace-nowrap text-muted">Mois</label>
-                <select value={effectiveMonth} onChange={(event) => setSelectedMonth(event.target.value)} className="px-3 py-2.5 rounded-lg border text-sm font-semibold sygenop-input">
+                <label htmlFor="compta-mois" className="text-xs font-semibold whitespace-nowrap text-muted flex items-center gap-1.5"><CalendarDays size={14} /> Mois</label>
+                <select id="compta-mois" value={effectiveMonth} onChange={(event) => setSelectedMonth(event.target.value)} className="px-3 py-2.5 rounded-lg border text-sm font-semibold sygenop-input sm:w-56">
                   {allMonths.map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}
                 </select>
                 <div className="flex-1"></div>
@@ -11105,7 +11130,7 @@ function PaiementsView({ state, loading, updateState, notify, activeSchoolId, ro
                   {Object.entries(monthModes).map(([label, amount]) => <span key={label}>{label} : <b className="text-ink">{fmtFCFA(amount)}</b></span>)}
                 </div>
               )}
-              <div className="sygenop-card overflow-x-auto">
+              <div className="sygenop-card overflow-x-auto compta-table">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left" style={{ borderBottom: '1px solid var(--line)' }}>
@@ -11127,10 +11152,21 @@ function PaiementsView({ state, loading, updateState, notify, activeSchoolId, ro
                       const sCas = normalizeCasSocial(s.casSocial) > 0;
                       return (
                         <tr key={s.id} style={{ borderBottom: '1px solid var(--line)' }}>
-                          <td className="px-4 py-3 font-semibold whitespace-nowrap text-ink">{s.prenom || ''} {s.nom || ''}{sCas && <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase align-middle" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}>Cas social −{normalizeCasSocial(s.casSocial)}%</span>}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <div className="flex items-center gap-2.5">
+                              <span className="compta-av" aria-hidden="true">{initialsOf(s.prenom, s.nom)}</span>
+                              <div>
+                                <div className="font-semibold text-ink">{s.prenom || ''} {s.nom || ''}</div>
+                                {sCas && <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}>Cas social −{normalizeCasSocial(s.casSocial)}%</span>}
+                              </div>
+                            </div>
+                          </td>
                           <td className="px-4 py-3 whitespace-nowrap font-semibold" style={{ color: studentPaidByType(s, 'inscription') > 0 ? 'var(--green-d)' : 'var(--muted)' }}>{studentPaidByType(s, 'inscription') > 0 ? fmtFCFA(studentPaidByType(s, 'inscription')) : '—'}</td>
                           <td className="px-4 py-3 whitespace-nowrap font-semibold" style={{ color: reliquatInscription > 0 ? 'var(--gold)' : 'var(--muted)' }}>{reliquatInscription > 0 ? fmtFCFA(reliquatInscription) : '—'}</td>
-                          <td className="px-4 py-3 whitespace-nowrap font-semibold" style={{ color: paidMonth > 0 ? 'var(--green-d)' : 'var(--muted)' }}>{paidMonth > 0 ? fmtFCFA(paidMonth) : '—'}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <div className="font-semibold" style={{ color: paidMonth > 0 ? 'var(--green-d)' : 'var(--muted)' }}>{paidMonth > 0 ? fmtFCFA(paidMonth) : '—'}</div>
+                            {sDue > 0 && <div className="compta-bar" title={`${Math.round(Math.min(1, paidMonth / sDue) * 100)}% de ${fmtFCFA(sDue)}`}><span style={{ width: `${Math.round(Math.min(1, paidMonth / sDue) * 100)}%`, background: covered ? 'var(--success)' : paidMonth > 0 ? 'var(--gold)' : 'var(--red)' }} /></div>}
+                          </td>
                           <td className="px-4 py-3"><Pill tone={status.tone}>{status.label}</Pill></td>
                           <td className="px-4 py-3 whitespace-nowrap font-semibold" style={{ color: resteMois > 0 ? 'var(--red)' : 'var(--muted)' }}>{resteMois > 0 ? fmtFCFA(resteMois) : '—'}</td>
                           <td className="px-4 py-3">
@@ -11178,7 +11214,7 @@ function PaiementsView({ state, loading, updateState, notify, activeSchoolId, ro
               </div>
             </>
           ) : (
-            <div className="sygenop-card overflow-x-auto">
+            <div className="sygenop-card overflow-x-auto compta-table">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left" style={{ borderBottom: '1px solid var(--line)' }}>
@@ -11196,7 +11232,15 @@ function PaiementsView({ state, loading, updateState, notify, activeSchoolId, ro
                     const status = paymentStatus(studentTotalDue(state, level, s), paid);
                     return (
                       <tr key={s.id} style={{ borderBottom: '1px solid var(--line)' }}>
-                        <td className="px-4 py-3 font-semibold whitespace-nowrap text-ink">{s.prenom || ''} {s.nom || ''}{sCas && <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase align-middle" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}>Cas social −{normalizeCasSocial(s.casSocial)}%</span>}</td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <div className="flex items-center gap-2.5">
+                            <span className="compta-av" aria-hidden="true">{initialsOf(s.prenom, s.nom)}</span>
+                            <div>
+                              <div className="font-semibold text-ink">{s.prenom || ''} {s.nom || ''}</div>
+                              {sCas && <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}>Cas social −{normalizeCasSocial(s.casSocial)}%</span>}
+                            </div>
+                          </div>
+                        </td>
                         <td className="px-4 py-3">
                           <input
                             defaultValue={s.tuteurTel || ''}
