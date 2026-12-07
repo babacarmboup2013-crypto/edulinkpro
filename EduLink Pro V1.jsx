@@ -6411,45 +6411,80 @@ function PersonnelProfileModal({ person, state, updateState, notify, readOnly, o
     notify('Demande d’autorisation d’absence envoyée, en attente de validation.');
   }
 
+  const infos = [
+    { icon: Phone, label: 'Téléphone', value: person.telephone ? <a href={`tel:${String(person.telephone).replace(/[^\d+]/g, '')}`} className="hover:underline">{person.telephone}</a> : '—' },
+    { icon: UserRound, label: 'Genre', value: person.genre || '—' },
+    { icon: CreditCard, label: 'Matricule', value: <span className="font-mono">{staffCardCode(person)}</span> },
+    { icon: CalendarDays, label: "Date d'embauche", value: person.dateEmbauche ? fmtDateFr(person.dateEmbauche) : '—' },
+  ];
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="sygenop-card p-6 max-w-xl w-full sygenop-fade max-h-[90vh] overflow-y-auto">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-16 h-16 rounded-xl border overflow-hidden flex items-center justify-center flex-shrink-0" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}>
-              {person.photoData ? <img src={person.photoData} alt={`Photo de ${fullName}`} className="w-full h-full object-cover" /> : (isFemale(person.genre) ? <AvatarGirl size={44} /> : <AvatarBoy size={44} />)}
+      <div className="sygenop-card max-w-2xl w-full sygenop-fade max-h-[90vh] overflow-y-auto" style={{ padding: 0 }}>
+        <div className="relative px-6 pt-6 pb-5 text-white" style={{ background: 'linear-gradient(140deg,#1b2a4a 0%,#101c33 75%)', borderRadius: '22px 22px 0 0' }}>
+          <button type="button" onClick={onClose} className="absolute right-4 top-4 w-9 h-9 rounded-full flex items-center justify-center" style={{ background: 'rgba(255,255,255,.1)', color: '#fff' }} title="Fermer" aria-label="Fermer"><X size={18} /></button>
+          <div className="flex items-center gap-4 pr-10">
+            <div className="w-20 h-20 rounded-2xl overflow-hidden flex items-center justify-center flex-shrink-0" style={{ background: '#fff', border: '3px solid #c89b3c' }}>
+              {person.photoData ? <img src={person.photoData} alt={`Photo de ${fullName}`} className="w-full h-full object-cover" /> : (isFemale(person.genre) ? <AvatarGirl size={56} /> : <AvatarBoy size={56} />)}
             </div>
-            <div>
-              <div className="font-bold text-lg leading-tight text-ink">{fullName}</div>
-              <div className="text-xs mt-0.5 text-muted">{displayStaffRole(person.role, cycle)}</div>
-              <div className="mt-1"><Pill tone={statutTone}>{person.statut || 'Actif'}</Pill></div>
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold uppercase tracking-[.14em]" style={{ color: '#e0bd6d' }}>Fiche du personnel</div>
+              <div className="font-extrabold text-xl leading-tight mt-1 truncate">{fullName}</div>
+              <div className="text-sm mt-0.5" style={{ color: '#c9d5e8' }}>{displayStaffRole(person.role, cycle)}</div>
+              <div className="mt-2"><Pill tone={statutTone}>{person.statut || 'Actif'}</Pill></div>
             </div>
           </div>
-          <button type="button" onClick={onClose} style={{ color: 'var(--muted)' }}><X size={18} /></button>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-1.5 text-sm">
-          <div><b className="text-xs text-muted">Téléphone</b><div className="text-ink">{person.telephone || '—'}</div></div>
-          <div><b className="text-xs text-muted">Genre</b><div className="text-ink">{person.genre || '—'}</div></div>
-          <div><b className="text-xs text-muted">Matricule</b><div className="font-mono text-ink">{staffCardCode(person)}</div></div>
-          <div><b className="text-xs text-muted">Date d'embauche</b><div className="text-ink">{person.dateEmbauche ? fmtDateFr(person.dateEmbauche) : '—'}</div></div>
-          <div><b className="text-xs text-muted">Statut</b><div className="text-ink">{person.statut || 'Actif'}</div></div>
+        <div className="p-6 space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {infos.map((it) => (
+              <div key={it.label} className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: 'var(--bg)', border: '1px solid var(--line)' }}>
+                <span className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'var(--green-l)', color: 'var(--green-d)' }}><it.icon size={15} /></span>
+                <div className="min-w-0">
+                  <div className="text-[11px] font-semibold text-muted">{it.label}</div>
+                  <div className="text-sm font-semibold text-ink truncate">{it.value}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
           {person.specialites?.length > 0 && (
-            <div className="sm:col-span-2"><b className="text-xs text-muted">Spécialités</b><div className="flex flex-wrap gap-1 mt-1">{person.specialites.map((specialite) => <span key={specialite} className="text-[11px] px-2 py-0.5 rounded-full" style={{ background: 'var(--green-l)', color: 'var(--green-d)' }}>{specialite}</span>)}</div></div>
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wide text-muted mb-2">Spécialités</div>
+              <div className="flex flex-wrap gap-1.5">{person.specialites.map((specialite) => <span key={specialite} className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ background: 'var(--green-l)', color: 'var(--green-d)' }}>{specialite}</span>)}</div>
+            </div>
           )}
-          {STAFF_LOGIN_ROLES.has(person.role) && person.code && (
-            <div className="sm:col-span-2"><b className="text-xs text-muted">Code de connexion</b><div className="flex items-center gap-1.5 mt-0.5"><span className="font-mono font-semibold tracking-widest text-sm" style={{ color: 'var(--green-d)' }}>{revealed ? person.code : '••••••'}</span><button onClick={() => setRevealed((r) => !r)} style={{ color: 'var(--muted)' }} title={revealed ? 'Masquer le code' : 'Afficher le code'}>{revealed ? <EyeOff size={13} /> : <Eye size={13} />}</button><button onClick={() => copyToClipboard(person.code, () => {})} style={{ color: 'var(--muted)' }} title="Copier le code"><FileSpreadsheet size={13} /></button></div></div>
-          )}
-        </div>
 
-        <div className="flex flex-wrap gap-2 mt-4 pt-4" style={{ borderTop: '1px solid var(--line)' }}>
-          <button type="button" onClick={onCard} className="px-3.5 py-2 rounded-lg text-sm font-semibold text-white flex items-center gap-1.5" style={{ background: 'var(--green-d)' }}><CreditCard size={15} /> Carte professionnelle</button>
-          <button type="button" onClick={onAttest} className="px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5" style={{ background: 'var(--gold-l)', color: 'var(--gold)' }}><FileText size={15} /> Attestation de service</button>
-        </div>
+          {STAFF_LOGIN_ROLES.has(person.role) && person.code && (
+            <div className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: 'var(--gold-l)', border: '1px solid var(--line)' }}>
+              <span className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'var(--panel)', color: 'var(--gold)' }}><KeyRound size={15} /></span>
+              <div className="flex-1 min-w-0">
+                <div className="text-[11px] font-semibold text-muted">Code de connexion</div>
+                <div className="font-mono font-semibold tracking-widest text-sm text-ink">{revealed ? person.code : '••••••'}</div>
+              </div>
+              <button type="button" onClick={() => setRevealed((r) => !r)} className="p-2 rounded-lg" style={{ color: 'var(--muted)' }} title={revealed ? 'Masquer le code' : 'Afficher le code'}>{revealed ? <EyeOff size={15} /> : <Eye size={15} />}</button>
+              <button type="button" onClick={() => copyToClipboard(person.code, notify)} className="p-2 rounded-lg" style={{ color: 'var(--muted)' }} title="Copier le code"><FileSpreadsheet size={15} /></button>
+            </div>
+          )}
+
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wide text-muted mb-2">Documents</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onClick={onCard} className="flex items-center gap-3 rounded-xl px-4 py-3 text-left transition-transform hover:-translate-y-0.5" style={{ background: 'var(--green-d)', color: 'var(--panel)' }}>
+                <CreditCard size={20} />
+                <span><span className="block text-sm font-bold">Carte professionnelle</span><span className="block text-[11px] opacity-75">Recto, verso et QR code</span></span>
+              </button>
+              <button type="button" onClick={onAttest} className="flex items-center gap-3 rounded-xl px-4 py-3 text-left transition-transform hover:-translate-y-0.5" style={{ background: 'var(--gold-l)', color: 'var(--gold)', border: '1px solid var(--line)' }}>
+                <FileText size={20} />
+                <span><span className="block text-sm font-bold">Attestation de service</span><span className="block text-[11px] opacity-75">Document prêt à imprimer</span></span>
+              </button>
+            </div>
+          </div>
 
         {!readOnly && (
-          <form onSubmit={submitAbsence} className="mt-4 pt-4 space-y-3" style={{ borderTop: '1px solid var(--line)' }}>
-            <div className="font-bold text-sm text-ink">Demande d'autorisation d'absence</div>
+          <form onSubmit={submitAbsence} className="pt-5 space-y-3" style={{ borderTop: '1px solid var(--line)' }}>
+            <div className="font-bold text-sm text-ink flex items-center gap-2"><CalendarX size={16} style={{ color: 'var(--gold)' }} /> Demande d'autorisation d'absence</div>
             <label className="block text-xs font-semibold">Motif de l'absence
               <input value={motif} onChange={(event) => setMotif(event.target.value)} className="sygenop-input mt-1" placeholder="Ex : maladie, convocation, deuil…" maxLength={160} />
             </label>
@@ -6472,16 +6507,17 @@ function PersonnelProfileModal({ person, state, updateState, notify, readOnly, o
         )}
 
         {requests.length > 0 && (
-          <div className="mt-4 pt-4 space-y-1.5" style={{ borderTop: '1px solid var(--line)' }}>
-            <div className="text-xs font-bold">Demandes d'absence ({requests.length})</div>
+          <div className="pt-5 space-y-1.5" style={{ borderTop: '1px solid var(--line)' }}>
+            <div className="text-[11px] font-bold uppercase tracking-wide text-muted flex items-center gap-1.5"><History size={13} /> Demandes d'absence ({requests.length})</div>
             {requests.map((request) => <StaffAbsenceStatus key={request.id} request={request} showDecider onDocument={handleDocument} />)}
           </div>
         )}
+        </div>
 
         {!readOnly && (
-          <div className="flex items-center justify-between mt-5 pt-4" style={{ borderTop: '1px solid var(--line)' }}>
-            <button type="button" onClick={onDelete} className="px-3.5 py-2 rounded-lg text-sm font-semibold text-white flex items-center gap-1.5" style={{ background: 'var(--red)' }}><Trash2 size={15} /> Supprimer</button>
-            <button type="button" onClick={onEdit} className="px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5" style={{ background: 'var(--bg)', color: 'var(--ink)' }}><Pencil size={15} /> Modifier</button>
+          <div className="flex items-center justify-between gap-2 px-6 py-4" style={{ borderTop: '1px solid var(--line)', background: 'var(--bg)', borderRadius: '0 0 22px 22px' }}>
+            <button type="button" onClick={onDelete} className="sygenop-btn sygenop-btn--ghost" style={{ color: 'var(--red)' }}><Trash2 size={15} /> Supprimer</button>
+            <button type="button" onClick={onEdit} className="sygenop-btn"><Pencil size={15} /> Modifier la fiche</button>
           </div>
         )}
       </div>
