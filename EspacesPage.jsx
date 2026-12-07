@@ -3,7 +3,7 @@ import {
   School, GraduationCap, Home, ArrowLeft, ChevronRight, Eye, EyeOff, Loader2,
   LogOut, KeyRound, Building2, User, Users, BookOpen, Briefcase, ShieldCheck, Laptop,
 } from 'lucide-react';
-import { ESPACES, roleDe, verifierCode, chargerSession, enregistrerSession, effacerSession } from './lib/espaces.js';
+import { ESPACES, SUPERADMIN, espaceDe, roleDe, verifierCode, chargerSession, enregistrerSession, effacerSession } from './lib/espaces.js';
 
 /* ================================================================
    Choix de l'espace : EduLink Pro | Unilink Pro | Cours à Domicile.
@@ -18,11 +18,12 @@ const THEMES = {
   edulink: { accent: ESPACES.edulink.couleur, pale: ESPACES.edulink.pale, Icon: School },
   unilink: { accent: ESPACES.unilink.couleur, pale: ESPACES.unilink.pale, Icon: GraduationCap },
   cours: { accent: ESPACES.cours.couleur, pale: ESPACES.cours.pale, Icon: Home },
+  [SUPERADMIN.id]: { accent: SUPERADMIN.couleur, pale: SUPERADMIN.pale, Icon: ShieldCheck },
 };
 
 const ROLE_ICONS = {
   etablissement: Building2, etudiant: GraduationCap, enseignant: BookOpen,
-  parent: Users, tuteur: User, admin: ShieldCheck,
+  parent: Users, tuteur: User, admin: ShieldCheck, superadmin: ShieldCheck,
 };
 
 const css = `
@@ -93,8 +94,11 @@ function vars(espaceId) {
   return { '--a': t.accent, '--p': t.pale };
 }
 
+// #unilink, #cours : espaces publics. #admin : Super Admin des espaces
+// (aucun lien visible, comme le Super Admin d'EduLink Pro).
 function lireAncre() {
   const h = String(window.location.hash || '').replace('#', '').toLowerCase();
+  if (h === 'admin' || h === 'superadmin') return SUPERADMIN.id;
   return h === 'unilink' || h === 'cours' ? h : '';
 }
 function TopBar({ children }) {
@@ -156,7 +160,7 @@ function Choix({ onChoisir }) {
 
 /* ---------- 2) Connexion à Unilink Pro ou Cours à Domicile ---------- */
 function Connexion({ espaceId, onRetour, onConnecte }) {
-  const e = ESPACES[espaceId];
+  const e = espaceDe(espaceId);
   const { Icon } = THEMES[espaceId];
   const [role, setRole] = useState(e.roles[0].id);
   const [code, setCode] = useState('');
@@ -194,7 +198,7 @@ function Connexion({ espaceId, onRetour, onConnecte }) {
             <h1 style={{ fontSize: '1.6rem' }}>Connexion</h1>
             <p>Espace {e.nom}</p>
           </div>
-          <div className="esp-roles" role="radiogroup" aria-label="Profil">
+          {e.roles.length > 1 && <div className="esp-roles" role="radiogroup" aria-label="Profil">
             {e.roles.map((r) => {
               const RIcon = ROLE_ICONS[r.id] || User;
               return (
@@ -205,7 +209,7 @@ function Connexion({ espaceId, onRetour, onConnecte }) {
                 </button>
               );
             })}
-          </div>
+          </div>}
           <div className="esp-field">
             <label htmlFor="esp-code">Code d'accès</label>
             <div className="esp-input">
@@ -231,7 +235,7 @@ function Connexion({ espaceId, onRetour, onConnecte }) {
 const MOD_ICONS = [BookOpen, Users, Briefcase, Laptop, GraduationCap, ShieldCheck];
 
 function TableauDeBord({ compte, onDeconnexion }) {
-  const e = ESPACES[compte.espace];
+  const e = espaceDe(compte.espace);
   const r = roleDe(compte.espace, compte.role);
   const modules = e.modules[compte.role] || [];
   return (
