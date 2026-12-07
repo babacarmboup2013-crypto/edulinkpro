@@ -4640,34 +4640,56 @@ function ClassModal({ cls, level, personnel, materiel = [], affectations = [], c
 
 function PersonnelListTab({ personnel, onAdd, onEdit, onDelete, onCard, onAttest, onProfile, readOnly, cycle }) {
   const [q, setQ] = useState('');
+  const [statutFilter, setStatutFilter] = useState('tous');
   const [revealed, setRevealed] = useState({});
+  const countBy = (s) => personnel.filter((p) => (p.statut || 'Actif') === s).length;
+  const autres = personnel.length - countBy('Actif') - countBy('Absent');
   const filtered = personnel.filter((p) => {
     const full = personFullName(p).toLowerCase();
     const query = q.toLowerCase();
-    return full.includes(query) || p.role.toLowerCase().includes(query);
+    const statut = p.statut || 'Actif';
+    const okStatut = statutFilter === 'tous'
+      || (statutFilter === 'autre' ? statut !== 'Actif' && statut !== 'Absent' : statut === statutFilter);
+    return okStatut && (full.includes(query) || String(p.role || '').toLowerCase().includes(query) || staffCardCode(p).toLowerCase().includes(query));
   });
+  const filtres = [
+    { id: 'tous', label: 'Tous', n: personnel.length },
+    { id: 'Actif', label: 'Actifs', n: countBy('Actif') },
+    { id: 'Absent', label: 'Absents', n: countBy('Absent') },
+    ...(autres > 0 ? [{ id: 'autre', label: 'Autres statuts', n: autres }] : []),
+  ];
   return (
     <div className="space-y-4">
-      <div className="sygenop-card p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        <div className="relative flex-1">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Rechercher un nom ou une fonction…"
-            className="w-full pl-9 pr-3 py-2.5 rounded-lg border text-sm"
-            style={{ borderColor: 'var(--line)', background: 'var(--bg)', color: 'var(--ink)' }}
-          />
+      <div className="compta-mini">
+        <div style={{ '--c': 'var(--green-d)' }}><div className="k">Effectif</div><div className="v">{personnel.length}</div><div className="s">membre(s) du personnel</div></div>
+        <div style={{ '--c': 'var(--success)' }}><div className="k">Actifs</div><div className="v">{countBy('Actif')}</div></div>
+        <div style={{ '--c': 'var(--red)' }}><div className="k">Absents</div><div className="v">{countBy('Absent')}</div></div>
+        <div style={{ '--c': 'var(--gold)' }}><div className="k">Femmes / hommes</div><div className="v">{personnel.filter((p) => isFemale(p.genre)).length} / {personnel.filter((p) => !isFemale(p.genre)).length}</div></div>
+      </div>
+
+      <div className="compta-filters">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="relative flex-1">
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Rechercher un nom, une fonction ou un matricule…"
+              className="sygenop-input"
+              style={{ paddingLeft: '2.2rem' }}
+            />
+          </div>
+          {!readOnly && (
+            <button type="button" onClick={onAdd} className="sygenop-btn"><Plus size={16} /> Ajouter un membre</button>
+          )}
         </div>
-        {!readOnly && (
-          <button
-            onClick={onAdd}
-            className="px-3.5 py-2.5 rounded-lg text-sm font-semibold text-white flex items-center justify-center gap-1.5 whitespace-nowrap"
-            style={{ background: 'var(--green-d)' }}
-          >
-            <Plus size={16} /> Ajouter
-          </button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {filtres.map((f) => (
+            <button key={f.id} type="button" onClick={() => setStatutFilter(f.id)} className={'compta-chip' + (statutFilter === f.id ? ' on' : '')}>
+              {f.label} <span style={{ opacity: 0.7 }}>{f.n}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {filtered.length === 0 ? (
@@ -4675,10 +4697,10 @@ function PersonnelListTab({ personnel, onAdd, onEdit, onDelete, onCard, onAttest
           {personnel.length === 0 ? 'Aucun membre du personnel enregistré pour le moment.' : 'Aucun résultat pour cette recherche.'}
         </div>
       ) : (
-        <div className="sygenop-card overflow-x-auto">
+        <div className="sygenop-card overflow-x-auto compta-table">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left" style={{ background: '#f6f7fb', borderBottom: '1px solid var(--line)' }}>
+              <tr className="text-left" style={{ borderBottom: '1px solid var(--line)' }}>
                 {['Nom', 'Matricule', 'Fonction', 'Téléphone', 'Statut', ''].map((h) => (
                   <th key={h} className="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted">{h}</th>
                 ))}
@@ -4688,14 +4710,14 @@ function PersonnelListTab({ personnel, onAdd, onEdit, onDelete, onCard, onAttest
               {filtered.map((p) => (
                 <tr key={p.id} style={{ borderBottom: '1px solid var(--line)' }}>
                   <td className="px-4 py-3">
-                    <button type="button" onClick={() => onProfile(p)} className="flex items-center gap-3 text-left w-full hover:opacity-80" title="Voir la fiche">
-                      <span style={{ lineHeight: 0 }}>
-                        {isFemale(p.genre) ? <AvatarGirl size={36} /> : <AvatarBoy size={36} />}
+                    <button type="button" onClick={() => onProfile(p)} className="flex items-center gap-3 text-left w-full group" title="Voir la fiche">
+                      <span className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0" style={{ background: 'var(--bg)', border: '1px solid var(--line)', lineHeight: 0 }}>
+                        {p.photoData ? <img src={p.photoData} alt="" className="w-full h-full object-cover" /> : (isFemale(p.genre) ? <AvatarGirl size={34} /> : <AvatarBoy size={34} />)}
                       </span>
                       <div>
-                        <div className="font-semibold text-ink">{p.prenom || ''} {p.nom || ''}</div>
-                        <div className="text-[11px] text-muted text-muted">
-                          {p.genre || 'Homme'}
+                        <div className="font-semibold text-ink group-hover:underline">{p.prenom || ''} {p.nom || ''}</div>
+                        <div className="text-[11px] text-muted">
+                          {p.genre || 'Homme'}{p.dateEmbauche ? ` · depuis ${fmtDateFr(p.dateEmbauche)}` : ''}
                         </div>
                         {STAFF_LOGIN_ROLES.has(p.role) && p.code && (
                           <div className="text-[11px] flex items-center gap-1.5 mt-0.5" style={{ color: 'var(--green-d)' }}>
@@ -4707,11 +4729,11 @@ function PersonnelListTab({ personnel, onAdd, onEdit, onDelete, onCard, onAttest
                       </div>
                     </button>
                   </td>
-                  <td className="px-4 py-3 text-muted">
-                    {staffCardCode(p)}
+                  <td className="px-4 py-3">
+                    <span className="font-mono text-xs px-2 py-1 rounded-md" style={{ background: 'var(--bg)', color: 'var(--ink)' }}>{staffCardCode(p)}</span>
                   </td>
                   <td className="px-4 py-3 text-muted">
-                    {displayStaffRole(p.role, cycle)}
+                    <span className="font-semibold text-ink">{displayStaffRole(p.role, cycle)}</span>
                     {p.specialites?.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1">
                         {p.specialites.map((matiere) => (
@@ -4720,9 +4742,13 @@ function PersonnelListTab({ personnel, onAdd, onEdit, onDelete, onCard, onAttest
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-muted">{p.telephone || '—'}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    {p.telephone
+                      ? <a href={`tel:${String(p.telephone).replace(/[^\d+]/g, '')}`} className="text-ink hover:underline">{p.telephone}</a>
+                      : <span className="text-muted">—</span>}
+                  </td>
                   <td className="px-4 py-3">
-                    <Pill tone={p.statut === 'Actif' ? 'green' : p.statut === 'Absent' ? 'red' : 'gold'}>{p.statut}</Pill>
+                    <Pill tone={(p.statut || 'Actif') === 'Actif' ? 'green' : p.statut === 'Absent' ? 'red' : 'gold'}>{p.statut || 'Actif'}</Pill>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1.5">
