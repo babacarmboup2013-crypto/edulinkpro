@@ -2843,17 +2843,6 @@ const entered = String(code).trim();
       data-testid="login-split"
     >
       <GlobalStyles dark={dark} />
-      {onBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          title="Retour à l'accueil"
-          className="absolute left-5 top-5 z-20 flex size-[42px] items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20"
-          style={{ zIndex: 70 }}
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h5v-6h4v6h5V9.5" /></svg>
-        </button>
-      )}
       {/* Panneau gauche : identité, horloge et date (inspiré du portail IEF) */}
       <aside
         className="relative flex min-h-[300px] flex-col items-center justify-center overflow-hidden px-6 py-14 text-center text-white lg:min-h-dvh lg:px-12"
@@ -2876,6 +2865,19 @@ const entered = String(code).trim();
       {/* Panneau droit : connexion */}
       <div className="auth-right relative flex min-h-[300px] items-center justify-center bg-[#f6f7fb] px-5 py-12 sm:px-8 lg:min-h-dvh">
         <div className="w-full max-w-[560px]">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="mb-[18px] inline-flex items-center gap-1.5 text-[15px] transition-colors"
+              style={{ color: dark ? '#94a3b8' : '#5f6b80' }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = dark ? '#f1f5f9' : '#16233d'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = dark ? '#94a3b8' : '#5f6b80'; }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+              Changer d'espace
+            </button>
+          )}
           <div className="sygenop-card px-8 py-10 sm:px-10 sm:py-11" style={{ position: 'relative', overflow: 'hidden' }}>
             <div className="absolute inset-x-0 top-0 h-[3px]" style={{ background: 'linear-gradient(90deg,#c89b3c,#e0bd6d,#c89b3c)' }} />
 
