@@ -8588,79 +8588,118 @@ function addStudent(student) {
         </div>
       )}
 
-      {gradingStudent && !readOnly && (
+      {gradingStudent && !readOnly && (() => {
+        const filled = (val) => val != null && String(val).trim() !== '';
+        const clampBlur = (raw, max, set) => {
+          const r = String(raw).trim();
+          if (!isAbs(r) && r !== '' && max > 0) {
+            const num = toNum(r);
+            if (num > max) { set(String(max)); notify(`Note ramenée au maximum autorisé (/${max})`, true); } else if (num < 0) set('0');
+          }
+        };
+        const inputStyle = (over, ok) => ({
+          background: 'var(--panel)',
+          color: over ? 'var(--red)' : 'var(--ink)',
+          borderColor: over ? 'var(--red)' : ok ? 'var(--success)' : 'var(--line)',
+        });
+        const allDiscs = doms.flatMap((d) => d.disciplines || []);
+        const discFilled = (x) => filled(draft[x.id]) || (weightedAssessments && Object.values(draft.devoirs?.[x.id] || {}).some(filled));
+        const filledCount = allDiscs.filter(discFilled).length;
+        const draftTotal = allDiscs.reduce((s, x) => s + toNum(draft[x.id]), 0);
+        const progress = Math.round(((gradingIdx + 1) / students.length) * 100);
+        const nom = `${gradingStudent.prenom || ''} ${gradingStudent.nom || ''}`.trim() || 'Élève sans nom';
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="sygenop-card p-6 max-w-2xl w-full sygenop-fade max-h-[90vh] overflow-auto">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <div className="font-bold text-ink">
-                  Notation — {(gradingStudent.prenom || '') + ' ' + (gradingStudent.nom || '')}
+          <div className="sygenop-card max-w-3xl w-full sygenop-fade max-h-[92vh] flex flex-col overflow-hidden" style={{ padding: 0 }}>
+            <div className="px-6 pt-5 pb-4 text-white flex-shrink-0" style={{ background: 'linear-gradient(140deg,#1b2a4a 0%,#101c33 75%)' }}>
+              <div className="flex items-center gap-3">
+                <span className="w-12 h-12 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0" style={{ background: '#fff', border: '2px solid #c89b3c', lineHeight: 0 }}>
+                  {gradingStudent.photoData ? <img src={gradingStudent.photoData} alt="" className="w-full h-full object-cover" /> : (isFemale(gradingStudent.genre) ? <AvatarGirl size={38} /> : <AvatarBoy size={38} />)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[11px] font-bold uppercase tracking-[.14em]" style={{ color: '#e0bd6d' }}>Saisie des notes</div>
+                  <div className="font-extrabold text-lg leading-tight truncate">{nom}</div>
+                  <div className="text-xs" style={{ color: '#c9d5e8' }}>{cls.name} · {periods.find((t) => t.key === periodKey)?.label || periodKey}</div>
                 </div>
-                <div className="text-xs text-muted">
-                  {cls.name} · {periods.find((t) => t.key === periodKey)?.label || periodKey} · Élève {gradingIdx + 1} / {students.length}
-                </div>
+                <button type="button" onClick={closeModal} className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,.1)', color: '#fff' }} title="Fermer" aria-label="Fermer"><X size={18} /></button>
               </div>
-              <button onClick={closeModal} style={{ color: 'var(--muted)' }} title="Fermer">
-                <X size={18} />
-              </button>
+              <div className="flex items-center gap-3 mt-4">
+                <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,.12)' }}>
+                  <div className="h-full rounded-full transition-all duration-300" style={{ width: `${progress}%`, background: '#c89b3c' }} />
+                </div>
+                <span className="text-xs font-bold whitespace-nowrap">Élève {gradingIdx + 1} / {students.length}</span>
+              </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-6 py-3 text-xs flex-shrink-0" style={{ background: 'var(--bg)', borderBottom: '1px solid var(--line)' }}>
+              <span className="text-muted">Matières saisies <b className="text-ink">{filledCount} / {allDiscs.length}</b></span>
+              {!weightedAssessments && <span className="text-muted">Total <b className="text-ink">{fmtNote(draftTotal, 2)} / {gbar}</b></span>}
+              <span className="text-muted">Saisissez <b className="text-ink">abs</b> pour une absence</span>
+            </div>
+
+            <div className="p-6 space-y-4 overflow-y-auto">
               {doms.map((d, di) => {
                 const c = DOMAIN_COLORS[di % DOMAIN_COLORS.length];
+                const domTotal = (d.disciplines || []).reduce((s, x) => s + toNum(draft[x.id]), 0);
                 return (
-                  <div key={di} className="rounded-xl overflow-hidden" style={{ background: 'var(--bg)', border: '1px solid ' + c.bar + '33' }}>
-                    <div
-                      className="px-3 py-2 flex items-center justify-between"
-                      style={{
-                        background: `linear-gradient(135deg, ${c.bg}, ${c.bg}cc)`,
-                        borderBottom: `2px solid ${c.bar}`,
-                        color: c.fg,
-                      }}
-                    >
+                  <div key={di} className="rounded-2xl overflow-hidden" style={{ border: '1px solid var(--line)' }}>
+                    <div className="px-4 py-2.5 flex items-center justify-between" style={{ background: c.bg, color: c.fg, borderLeft: `4px solid ${c.bar}` }}>
                       <span className="text-xs font-extrabold uppercase tracking-wide">{d.name}</span>
-                      <span className="text-xs font-bold" style={{ opacity: 0.75 }}>{cfg.weightedAssessments ? `coef. ${(d.disciplines || []).reduce((sum, item) => sum + Math.max(1, Number(item.coefficient) || 1), 0)}` : `/${domBareme(d)}`}</span>
+                      <span className="text-xs font-bold">{cfg.weightedAssessments ? `coef. ${(d.disciplines || []).reduce((sum, item) => sum + Math.max(1, Number(item.coefficient) || 1), 0)}` : `${fmtNote(domTotal, 2)} / ${domBareme(d)}`}</span>
                     </div>
-                    <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2" style={{ background: 'var(--bg)' }}>
                       {(d.disciplines || []).map((x) => {
                         const v = draft[x.id];
                         const devoirs = draft.devoirs?.[x.id];
-                        const over = !isAbs(v) && v != null && v !== '' && x.max > 0 && toNum(v) > x.max;
+                        const over = !isAbs(v) && filled(v) && x.max > 0 && toNum(v) > x.max;
                         const noteMoyenne = weightedAssessments ? moyenneMatiereAvecDevoirs(v, devoirs) : toNum(v);
+                        const inputId = `note-${x.id}`;
                         return (
-                          <div key={x.id} className="rounded-lg p-2" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-                            <div className="flex items-center justify-between gap-2 mb-1"><label className="text-xs font-medium text-ink" title={`${x.label} (/${x.max})`}>{x.label}</label>{weightedAssessments && <span className="text-[10px] text-muted">coef. {x.coefficient || 1}</span>}</div>
+                          <div key={x.id} className="rounded-xl px-3 py-2.5" style={{ background: 'var(--panel)', border: `1px solid ${discFilled(x) ? 'var(--success)' : 'var(--line)'}` }}>
                             {weightedAssessments ? (
-                              <div className="space-y-1.5">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-[10px] w-[62px] text-muted">Devoirs</span>
-                                  {DEVOIR_KEYS.map((key) => {
-                                    const val = devoirs?.[key];
-                                    const valOver = !isAbs(val) && val != null && val !== '' && x.max > 0 && toNum(val) > x.max;
-                                    return (
-                                      <input
-                                        key={key}
-                                        value={val == null ? '' : val}
-                                        onChange={(e) => setDraftDevoir(x.id, key, e.target.value)}
-                                        onBlur={(e) => { const raw = e.target.value.trim(); if (!isAbs(raw) && raw !== '' && x.max > 0) { const num = toNum(raw); if (num > x.max) { setDraftDevoir(x.id, key, String(x.max)); notify(`Note ramenée au maximum autorisé (/${x.max})`, true); } else if (num < 0) setDraftDevoir(x.id, key, '0'); } }}
-                                        inputMode="decimal"
-                                        placeholder={DEVOIR_LABELS[key]}
-                                        title={`${DEVOIR_LABELS[key]} (/${x.max})`}
-                                        className="w-11 px-1 py-1 rounded border text-xs text-center"
-                                        style={valOver ? { borderColor: 'var(--red)', color: 'var(--red)' } : { borderColor: 'var(--line)', color: 'var(--ink)' }}
-                                      />
-                                    );
-                                  })}
+                              <>
+                                <div className="flex items-center justify-between gap-2 mb-2">
+                                  <label htmlFor={inputId} className="text-sm font-semibold text-ink truncate" title={`${x.label} (/${x.max})`}>{x.label}</label>
+                                  <span className="text-[10px] font-semibold text-muted whitespace-nowrap">coef. {x.coefficient || 1}</span>
                                 </div>
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-[10px] w-[62px] text-muted">Composition</span>
-                                  <input value={v == null ? '' : v} onChange={(e) => setDraftScore(x.id, e.target.value)} onBlur={(e) => { const raw = e.target.value.trim(); if (!isAbs(raw) && raw !== '' && x.max > 0) { const num = toNum(raw); if (num > x.max) { setDraftScore(x.id, String(x.max)); notify(`Note ramenée au maximum autorisé (/${x.max})`, true); } else if (num < 0) setDraftScore(x.id, '0'); } }} inputMode="decimal" className="w-14 px-1.5 py-1 rounded border text-xs text-center" style={over ? { borderColor: 'var(--red)', color: 'var(--red)' } : { borderColor: 'var(--line)', color: 'var(--ink)' }} />
-                                  <span className="text-[10px] text-muted">/{x.max}</span>
-                                  <span className="text-[10px] font-semibold ml-auto" style={{ color: 'var(--green-d)' }}>Moy. {noteMoyenne == null ? '0' : fmtNote(noteMoyenne, 2)}</span>
+                                <div className="space-y-1.5">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-[11px] w-[74px] text-muted">Devoirs</span>
+                                    {DEVOIR_KEYS.map((key) => {
+                                      const val = devoirs?.[key];
+                                      const valOver = !isAbs(val) && filled(val) && x.max > 0 && toNum(val) > x.max;
+                                      return (
+                                        <input
+                                          key={key}
+                                          value={val == null ? '' : val}
+                                          onChange={(e) => setDraftDevoir(x.id, key, e.target.value)}
+                                          onBlur={(e) => clampBlur(e.target.value, x.max, (nv) => setDraftDevoir(x.id, key, nv))}
+                                          inputMode="decimal"
+                                          placeholder={DEVOIR_LABELS[key]}
+                                          title={`${DEVOIR_LABELS[key]} (/${x.max})`}
+                                          aria-label={`${x.label}, ${DEVOIR_LABELS[key]}`}
+                                          className="w-12 px-1 py-1.5 rounded-lg border text-sm text-center font-semibold"
+                                          style={inputStyle(valOver, filled(val))}
+                                        />
+                                      );
+                                    })}
+                                  </div>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-[11px] w-[74px] text-muted">Composition</span>
+                                    <input id={inputId} value={v == null ? '' : v} onChange={(e) => setDraftScore(x.id, e.target.value)} onBlur={(e) => clampBlur(e.target.value, x.max, (nv) => setDraftScore(x.id, nv))} inputMode="decimal" className="w-16 px-1.5 py-1.5 rounded-lg border text-sm text-center font-semibold" style={inputStyle(over, filled(v))} />
+                                    <span className="text-[11px] text-muted">/{x.max}</span>
+                                    <span className="text-[11px] font-bold ml-auto px-2 py-0.5 rounded-full" style={{ background: 'var(--green-l)', color: 'var(--green-d)' }}>Moy. {noteMoyenne == null ? '0' : fmtNote(noteMoyenne, 2)}</span>
+                                  </div>
+                                </div>
+                              </>
+                            ) : (
+                              <div className="flex items-center justify-between gap-3">
+                                <label htmlFor={inputId} className="text-sm font-semibold text-ink truncate" title={`${x.label} (/${x.max})`}>{x.label}</label>
+                                <div className="flex items-center gap-1.5 flex-shrink-0">
+                                  <input id={inputId} value={v == null ? '' : v} onChange={(e) => setDraftScore(x.id, e.target.value)} onBlur={(e) => clampBlur(e.target.value, x.max, (nv) => setDraftScore(x.id, nv))} inputMode="decimal" className="w-16 px-1.5 py-1.5 rounded-lg border text-sm text-center font-semibold" style={inputStyle(over, filled(v))} />
+                                  <span className="text-xs text-muted w-8">/{x.max}</span>
                                 </div>
                               </div>
-                            ) : (
-                              <label className="text-[10px] text-muted">Note <input value={v == null ? '' : v} onChange={(e) => setDraftScore(x.id, e.target.value)} onBlur={(e) => { const raw = e.target.value.trim(); if (!isAbs(raw) && raw !== '' && x.max > 0) { const num = toNum(raw); if (num > x.max) { setDraftScore(x.id, String(x.max)); notify(`Note ramenée au maximum autorisé (/${x.max})`, true); } else if (num < 0) setDraftScore(x.id, '0'); } }} inputMode="decimal" className="w-14 px-1.5 py-1 rounded border text-xs text-center" style={over ? { borderColor: 'var(--red)', color: 'var(--red)' } : { borderColor: 'var(--line)', color: 'var(--ink)' }} /> /{x.max}</label>
                             )}
                           </div>
                         );
@@ -8671,33 +8710,22 @@ function addStudent(student) {
               })}
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2 mt-5">
-              <button
-                onClick={skipNext}
-                className="px-3.5 py-2 rounded-lg text-sm font-semibold"
-                style={{ background: 'var(--bg)', color: 'var(--muted)', border: '1px solid var(--line)' }}
-              >
-                Passer sans enregistrer
-              </button>
-              <button
-                onClick={closeModal}
-                className="px-3.5 py-2 rounded-lg text-sm font-semibold"
-                style={{ background: 'var(--bg)', color: 'var(--ink)' }}
-              >
-                Fermer
-              </button>
-              <button
-                onClick={validateAndNext}
-                className="px-4 py-2 rounded-lg text-sm font-semibold text-white flex items-center gap-1.5"
-                style={{ background: 'var(--green-d)' }}
-              >
-                <CheckCircle2 size={15} />
-                {gradingIdx + 1 < students.length ? 'Valider et suivant' : 'Valider et terminer'}
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4 flex-shrink-0" style={{ borderTop: '1px solid var(--line)', background: 'var(--bg)' }}>
+              <button type="button" onClick={closeModal} className="sygenop-btn sygenop-btn--ghost">Fermer</button>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={skipNext} className="sygenop-btn sygenop-btn--ghost" style={{ color: 'var(--muted)' }}>
+                  Passer sans enregistrer <ChevronRight size={15} />
+                </button>
+                <button type="button" onClick={validateAndNext} className="sygenop-btn">
+                  <CheckCircle2 size={15} />
+                  {gradingIdx + 1 < students.length ? 'Valider et suivant' : 'Valider et terminer'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {addModalOpen && (
         <AddStudentModal
