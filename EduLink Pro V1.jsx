@@ -7360,47 +7360,91 @@ function StudentFicheModal({ student, clsName, onCard, onCert, onEdit, onClose }
   const birthDate = student.dateNaissance
     ? (() => { const d = new Date(student.dateNaissance.split('-').length === 3 ? student.dateNaissance + 'T00:00:00' : student.dateNaissance); return isNaN(d.getTime()) ? student.dateNaissance : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); })()
     : '';
-  const row = (label, value, action) => (
-    <div className="flex items-center justify-between py-2.5" style={{ borderBottom: '1px solid var(--line)' }}>
-      <span className="text-xs font-semibold text-muted">{label}</span>
-      <span className="text-sm font-medium text-ink">{value || '—'}</span>
+  const fullName = ((student.prenom || '') + ' ' + (student.nom || '')).trim();
+  const casSocial = normalizeCasSocial(student.casSocial);
+  const handicap = student.handicap ? (student.handicap === 'Oui' && student.typeHandicap ? `Oui — ${student.typeHandicap}` : student.handicap) : '';
+  const sexe = student.genre === 'F' ? 'Féminin' : student.genre === 'M' ? 'Masculin' : student.genre;
+  const age = ageFromBirth(student.dateNaissance) || student.age;
+  const telHref = student.tuteurTel ? `tel:${String(student.tuteurTel).replace(/[^\d+]/g, '')}` : null;
+
+  const Section = ({ title, icon: Icon, items }) => (
+    <div>
+      <div className="text-[11px] font-bold uppercase tracking-wide text-muted mb-2 flex items-center gap-1.5"><Icon size={13} /> {title}</div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {items.map(([label, value]) => (
+          <div key={label} className="rounded-xl px-3 py-2.5" style={{ background: 'var(--bg)', border: '1px solid var(--line)' }}>
+            <div className="text-[11px] font-semibold text-muted">{label}</div>
+            <div className="text-sm font-semibold text-ink break-words">{value || '—'}</div>
+          </div>
+        ))}
+      </div>
     </div>
   );
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="sygenop-card p-8 max-w-2xl w-full sygenop-fade">
-        <div className="flex items-center justify-between mb-5">
-          <div className="font-bold text-lg text-ink">Fiche élève</div>
-          <button type="button" onClick={onClose} style={{ color: 'var(--muted)' }}><X size={20} /></button>
-        </div>
-        <div className="flex items-center gap-4 mb-5">
-          <span style={{ display: 'inline-flex', lineHeight: 0 }}>
-            {isFemale(student.genre) ? <AvatarGirl size={64} /> : <AvatarBoy size={64} />}
-          </span>
-          <div>
-            <div className="font-bold text-xl text-ink">
-              {((student.prenom || '') + ' ' + (student.nom || '')).trim() || <span className="italic text-sm text-muted">Élève sans nom</span>}
+      <div className="sygenop-card max-w-2xl w-full sygenop-fade max-h-[90vh] overflow-y-auto" style={{ padding: 0 }}>
+        <div className="relative px-6 pt-6 pb-5 text-white" style={{ background: 'linear-gradient(140deg,#1b2a4a 0%,#101c33 75%)', borderRadius: '22px 22px 0 0' }}>
+          <button type="button" onClick={onClose} className="absolute right-4 top-4 w-9 h-9 rounded-full flex items-center justify-center" style={{ background: 'rgba(255,255,255,.1)', color: '#fff' }} title="Fermer" aria-label="Fermer"><X size={18} /></button>
+          <div className="flex items-center gap-4 pr-10">
+            <div className="w-20 h-20 rounded-2xl overflow-hidden flex items-center justify-center flex-shrink-0" style={{ background: '#fff', border: '3px solid #c89b3c', lineHeight: 0 }}>
+              {student.photoData ? <img src={student.photoData} alt={`Photo de ${fullName || 'l’élève'}`} className="w-full h-full object-cover" /> : (isFemale(student.genre) ? <AvatarGirl size={56} /> : <AvatarBoy size={56} />)}
             </div>
-            <div className="text-sm mt-0.5 text-muted">{clsName || ''}</div>
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold uppercase tracking-[.14em]" style={{ color: '#e0bd6d' }}>Fiche élève</div>
+              <div className="font-extrabold text-xl leading-tight mt-1 truncate">{fullName || <span className="italic font-semibold opacity-70">Élève sans nom</span>}</div>
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {clsName && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,.12)' }}>Classe {clsName}</span>}
+                {age && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,.12)' }}>{age} ans</span>}
+                {casSocial > 0 && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: '#c89b3c', color: '#16233d' }}>Cas social −{casSocial}%</span>}
+                {student.handicap === 'Oui' && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,.12)' }}>Besoin spécifique</span>}
+              </div>
+            </div>
           </div>
         </div>
-        <div>
-          {row('Prénom', student.prenom)}
-          {row('Nom', student.nom)}
-          {row('Date de naissance', birthDate)}
-          {row('Lieu de naissance', student.lieuNaissance)}
-          {row('Sexe', student.genre === 'F' ? 'Féminin' : student.genre === 'M' ? 'Masculin' : student.genre)}
-          {row('Adresse', student.adresse)}
-          {row('Handicap', student.handicap ? (student.handicap === 'Oui' && student.typeHandicap ? `Oui — ${student.typeHandicap}` : student.handicap) : '')}
-          {row('Cas social', normalizeCasSocial(student.casSocial) > 0 ? `${normalizeCasSocial(student.casSocial)}%` : '—')}
-          {row('Tuteur / Responsable', student.tuteurNom)}
-          {row('Contact tuteur', student.tuteurTel)}
+
+        <div className="p-6 space-y-5">
+          <Section title="Identité" icon={UserRound} items={[
+            ['Prénom', student.prenom],
+            ['Nom', student.nom],
+            ['Date de naissance', birthDate],
+            ['Lieu de naissance', student.lieuNaissance],
+            ['Sexe', sexe],
+            ['Adresse', student.adresse],
+          ]} />
+          <Section title="Situation" icon={ShieldCheck} items={[
+            ['Handicap', handicap],
+            ['Cas social', casSocial > 0 ? `${casSocial}% de réduction` : 'Non'],
+          ]} />
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wide text-muted mb-2 flex items-center gap-1.5"><Users size={13} /> Tuteur / responsable</div>
+            <div className="flex items-center gap-3 rounded-xl px-3 py-3" style={{ background: 'var(--bg)', border: '1px solid var(--line)' }}>
+              <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: 'var(--green-l)', color: 'var(--green-d)' }}><Phone size={17} /></span>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-semibold text-ink truncate">{student.tuteurNom || '—'}</div>
+                <div className="text-xs text-muted">{student.tuteurTel || 'Aucun contact enregistré'}</div>
+              </div>
+              {telHref && <a href={telHref} className="sygenop-btn sygenop-btn--ghost sygenop-btn--sm"><Phone size={14} /> Appeler</a>}
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wide text-muted mb-2">Documents</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onClick={onCard} className="flex items-center gap-3 rounded-xl px-4 py-3 text-left transition-transform hover:-translate-y-0.5" style={{ background: 'var(--gold-l)', color: 'var(--gold)', border: '1px solid var(--line)' }}>
+                <CreditCard size={20} />
+                <span><span className="block text-sm font-bold">Carte d’identité scolaire</span><span className="block text-[11px] opacity-75">Avec photo et QR code</span></span>
+              </button>
+              <button type="button" onClick={onCert} className="flex items-center gap-3 rounded-xl px-4 py-3 text-left transition-transform hover:-translate-y-0.5" style={{ background: 'var(--green-d)', color: 'var(--panel)' }}>
+                <FileText size={20} />
+                <span><span className="block text-sm font-bold">Certificat de scolarité</span><span className="block text-[11px] opacity-75">Document prêt à imprimer</span></span>
+              </button>
+            </div>
+          </div>
         </div>
-        <div className="grid gap-3 mt-6" style={{ gridTemplateColumns: onEdit ? '1fr 1fr' : '1fr 1fr 1fr' }}>
-          <button type="button" onClick={onCard} className="px-3 py-2.5 rounded-lg text-sm font-semibold text-white flex items-center justify-center gap-1.5" style={{ background: 'var(--gold, #c89b3c)' }}><CreditCard size={16} /> Carte d’identité</button>
-          <button type="button" onClick={onCert} className="px-3 py-2.5 rounded-lg text-sm font-semibold text-white flex items-center justify-center gap-1.5" style={{ background: 'var(--green-d)' }}><FileText size={16} /> Certificat de scolarité</button>
-          <button type="button" onClick={onClose} className="px-3 py-2.5 rounded-lg text-sm font-semibold" style={{ background: 'var(--bg)', color: 'var(--muted)' }}>Fermer</button>
-          {onEdit && <button type="button" onClick={onEdit} className="px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5" style={{ background: 'var(--panel)', color: 'var(--ink)' }}><Pencil size={16} /> Modifier</button>}
+
+        <div className="flex items-center justify-between gap-2 px-6 py-4" style={{ borderTop: '1px solid var(--line)', background: 'var(--bg)', borderRadius: '0 0 22px 22px' }}>
+          <button type="button" onClick={onClose} className="sygenop-btn sygenop-btn--ghost">Fermer</button>
+          {onEdit && <button type="button" onClick={onEdit} className="sygenop-btn"><Pencil size={15} /> Modifier la fiche</button>}
         </div>
       </div>
     </div>
