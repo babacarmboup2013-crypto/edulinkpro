@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ChesterWidget from './components/Chester.jsx';
+import { ESPACES } from './lib/espaces.js';
 
 /* ================================================================
    EduLink Pro - Page d'accueil (refonte)
@@ -216,10 +217,61 @@ const css = `
 .edl-copy{font-size:13px;color:#6b7285;text-align:right}
 .edl-copy b{color:var(--ink)}
 
+/* ===== ESPACES ===== */
+.edl-hero h1 .hl2{background:linear-gradient(90deg,#c89b3c,#2f6fd6 55%,#1f9d74);-webkit-background-clip:text;background-clip:text;color:transparent}
+.edl-mock{--a:#c89b3c}
+.edl-mock-badge{background:color-mix(in srgb,var(--a) 22%,transparent);color:color-mix(in srgb,var(--a) 70%,#fff)}
+.edl-mock-bar > span{background:linear-gradient(90deg,var(--a),color-mix(in srgb,var(--a) 55%,#fff))}
+.edl-mock-stat .val.acc{color:var(--a)}
+.edl-mock-row .ico{background:color-mix(in srgb,var(--a) 12%,#fff);color:var(--a)}
+.edl-mock-body{animation:edlFadeIn .45s ease both}
+.edl-mock-switch{display:flex;justify-content:center;gap:8px;margin-top:16px}
+.edl-mock-switch button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700;color:#5f6b80;transition:all .2s}
+.edl-mock-switch button i{width:8px;height:8px;border-radius:50%;background:var(--a);display:block}
+.edl-mock-switch button.on{border-color:var(--a);color:var(--ink);box-shadow:0 6px 16px -10px var(--a)}
+
+.edl-espaces{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.edl-esp{--a:#c89b3c;--p:#f8f3e6;position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px 26px 26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(26,33,56,.04),0 18px 40px -26px rgba(26,33,56,.25);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s;overflow:hidden}
+.edl-esp::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--a)}
+.edl-esp::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:var(--p);top:-120px;right:-90px;z-index:0;transition:transform .5s}
+.edl-esp > *{position:relative;z-index:1}
+.edl-esp:hover{transform:translateY(-8px);border-color:color-mix(in srgb,var(--a) 45%,#fff);box-shadow:0 26px 54px -26px rgba(26,33,56,.35)}
+.edl-esp:hover::after{transform:scale(1.25)}
+.edl-esp-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.edl-esp-ic{width:56px;height:56px;border-radius:16px;background:var(--p);color:var(--a);display:flex;align-items:center;justify-content:center;border:1px solid color-mix(in srgb,var(--a) 25%,#fff)}
+.edl-esp-state{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:#eaf7f1;color:#1a7a55}
+.edl-esp-state.soon{background:#f1f3f8;color:#6b7285}
+.edl-esp-sub{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--a);margin-bottom:4px}
+.edl-esp h3{font-size:1.35rem}
+.edl-esp p{font-size:14.5px;line-height:1.75}
+.edl-esp-roles{display:flex;flex-wrap:wrap;gap:6px}
+.edl-esp-roles span{font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:#f1f3f8;color:#3b4760}
+.edl-esp-list{display:flex;flex-direction:column;gap:9px;padding-top:14px;border-top:1px dashed var(--line)}
+.edl-esp-list li{display:flex;align-items:center;gap:10px;font-size:14px;color:#3b4760}
+.edl-esp-list li i{width:20px;height:20px;border-radius:6px;background:var(--p);color:var(--a);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-style:normal}
+.edl-esp-go{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:12px;background:var(--a);color:#fff;font-weight:700;font-size:14.5px;transition:filter .2s,transform .2s}
+.edl-esp-go:hover{filter:brightness(.92);transform:translateY(-1px)}
+
+.edl-tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:-6px 0 28px}
+.edl-tabs button{--a:#c89b3c;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:700;color:#5f6b80;transition:all .2s}
+.edl-tabs button:hover{color:var(--ink);border-color:#c9cfdc}
+.edl-tabs button.on{background:var(--a);border-color:var(--a);color:#fff;box-shadow:0 10px 22px -12px var(--a)}
+.edl-tab-panel{animation:edlFadeIn .4s ease both}
+.edl-tab-panel .edl-card::after{background:var(--a)}
+.edl-tab-panel .edl-card:hover .edl-card-ico{background:var(--p);color:var(--a)}
+.edl-soon-note{text-align:center;font-size:13px;color:#7a8499;margin-top:18px}
+
+.edl-nav-cta-mobile{display:none}
+.edl-footer-links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600}
+.edl-footer-links a{color:#5f6b80}
+.edl-footer-links a:hover{color:var(--navy)}
+.edl-footer-links a i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
+
 /* responsive */
 @media(max-width:1020px){
   .edl-hero-grid,.edl-band,.edl-contact-grid{grid-template-columns:1fr}
   .edl-features{grid-template-columns:repeat(2,1fr)}
+  .edl-espaces{grid-template-columns:1fr;max-width:620px;margin:0 auto}
   .edl-hero-visual{max-width:680px;margin:0 auto}
   .edl-float-card{display:none}
 }
@@ -229,10 +281,13 @@ const css = `
   .edl-links a{padding:12px 12px}
   .edl-nav-actions .edl-btn{display:none}
   .edl-hamb{display:inline-flex}
+  .edl-links .edl-nav-cta-mobile{display:flex;justify-content:center;margin-top:6px;color:var(--ink);background:var(--gold)}
+  .edl-links .edl-nav-cta-mobile:hover{background:#b88a2f;color:var(--ink)}
   .edl-steps{grid-template-columns:1fr}
 }
 @media(max-width:640px){
-  .edl-wrap{width:min(1160px,calc(100% - 32px))}
+  .edl .wrap{width:min(1160px,calc(100% - 32px))}
+  .edl-mock-switch{flex-wrap:wrap}
   .edl-hero{padding:104px 0 40px}
   .edl-features,.edl-form-row,.edl-kpis,.edl-mock-stats{grid-template-columns:1fr}
   .edl-section{padding:56px 0}
@@ -269,6 +324,13 @@ const Icon = ({ name, size = 20 }) => {
     spark: <><path d="M12 3 13.8 8.2 19 10 13.8 11.8 12 17 10.2 11.8 5 10 10.2 8.2 12 3Z" /><path d="M19 15 19.9 17.1 22 18 19.9 18.9 19 21 18.1 18.9 16 18 18.1 17.1 19 15Z" /></>,
     clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></>,
     book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" /></>,
+    school: <><path d="M3 21h18" /><path d="M5 21V10l7-5 7 5v11" /><path d="M10 21v-5h4v5" /><path d="M12 9.5v.01" /></>,
+    home: <><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h5v-6h4v6h5V9.5" /></>,
+    building: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2" /></>,
+    laptop: <><rect x="4" y="5" width="16" height="11" rx="2" /><path d="M2 19h20" /></>,
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+    search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
+    user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
   };
   return <svg {...p}>{icons[name] || icons.check}</svg>;
 };
@@ -287,63 +349,135 @@ function useReveal() {
   }, []);
 }
 
-/* ===== Mockup (aperçu produit) ===== */
-function DashboardMock() {
+/* ===== Mockup (aperçu produit, un par espace) ===== */
+const MOCKS = {
+  edulink: {
+    badge: 'EDULINK PRO',
+    stats: [['Élèves', '324', '78%'], ['Réussite', '92%', '92%', true], ['Classes', '12', '60%']],
+    rows: [
+      ['grad', 'CM2 A', 'moyennes validées', 'À jour'],
+      ['wallet', 'Paiements', 'suivi du mois', 'Suivi'],
+      ['users', 'Personnel', 'présences du jour', 'OK'],
+    ],
+  },
+  unilink: {
+    badge: 'UNILINK PRO',
+    stats: [['Étudiants', '1 240', '82%'], ['Filières', '18', '64%'], ['Assiduité', '95%', '95%', true]],
+    rows: [
+      ['book', 'Licence 2 Gestion', 'emploi du temps publié', 'Publié'],
+      ['user', 'Inscriptions', 'semestre 2', 'Ouvertes'],
+      ['grad', 'Examens', 'notes du module 3', 'Saisies'],
+    ],
+  },
+  cours: {
+    badge: 'COURS À DOMICILE',
+    stats: [['Tuteurs', '86', '70%'], ['Séances', '412', '88%'], ['Satisfaction', '4,8/5', '96%', true]],
+    rows: [
+      ['home', 'Maths 3e', 'à domicile, mardi 17 h', 'Confirmé'],
+      ['laptop', 'Anglais', 'cours en ligne, jeudi', 'En ligne'],
+      ['calendar', 'Tutorat bac', 'réservation reçue', 'Nouveau'],
+    ],
+  },
+};
+
+function DashboardMock({ espace, onEspace }) {
   const [on, setOn] = useState(false);
   useEffect(() => { const t = setTimeout(() => setOn(true), 350); return () => clearTimeout(t); }, []);
+  const m = MOCKS[espace];
   return (
-    <div className={"edl-mock" + (on ? " is-in" : "")} aria-label="Aperçu du tableau de bord EduLink Pro">
-      <div className="edl-mock-top">
-        <div className="left">
-          <div className="edl-mock-dots"><i /><i /><i /></div>
-          <span className="edl-mock-title">Tableau de bord</span>
+    <>
+      <div className={"edl-mock" + (on ? " is-in" : "")} style={{ "--a": ESPACES[espace].couleur }}
+        aria-label={`Aperçu du tableau de bord ${ESPACES[espace].nom}`}>
+        <div className="edl-mock-top">
+          <div className="left">
+            <div className="edl-mock-dots"><i /><i /><i /></div>
+            <span className="edl-mock-title">Tableau de bord</span>
+          </div>
+          <span className="edl-mock-badge">{m.badge}</span>
         </div>
-        <span className="edl-mock-badge">EDULINK PRO</span>
-      </div>
-      <div className="edl-mock-body">
-        <div className="edl-mock-stats">
-          <div className="edl-mock-stat">
-            <div className="label">Élèves</div>
-            <div className="val">324</div>
-            <div className="edl-mock-bar"><span style={{ "--w": "78%" }} /></div>
+        <div className="edl-mock-body" key={espace}>
+          <div className="edl-mock-stats">
+            {m.stats.map(([label, val, w, acc]) => (
+              <div className="edl-mock-stat" key={label}>
+                <div className="label">{label}</div>
+                <div className={"val" + (acc ? " acc" : "")}>{val}</div>
+                <div className="edl-mock-bar"><span style={{ "--w": w }} /></div>
+              </div>
+            ))}
           </div>
-          <div className="edl-mock-stat">
-            <div className="label">Réussite</div>
-            <div className="val gold">92%</div>
-            <div className="edl-mock-bar"><span style={{ "--w": "92%" }} /></div>
+          <div className="edl-mock-rows">
+            {m.rows.map(([ic, b, txt, ok]) => (
+              <div className="edl-mock-row" key={b}><span className="ico"><Icon name={ic} size={16} /></span><span><b>{b}</b> — {txt}</span><span className="ok">{ok}</span></div>
+            ))}
           </div>
-          <div className="edl-mock-stat">
-            <div className="label">Classes</div>
-            <div className="val">12</div>
-            <div className="edl-mock-bar"><span style={{ "--w": "60%" }} /></div>
-          </div>
-        </div>
-        <div className="edl-mock-rows">
-          <div className="edl-mock-row"><span className="ico"><Icon name="grad" size={16} /></span><span><b>CM2 A</b> — moyennes validées</span><span className="ok">À jour</span></div>
-          <div className="edl-mock-row"><span className="ico"><Icon name="wallet" size={16} /></span><span><b>Paiements</b> — suivi du mois</span><span className="ok">Suivi</span></div>
-          <div className="edl-mock-row"><span className="ico"><Icon name="users" size={16} /></span><span><b>Personnel</b> — présences du jour</span><span className="ok">OK</span></div>
         </div>
       </div>
-    </div>
+      <div className="edl-mock-switch" role="tablist" aria-label="Aperçu par espace">
+        {ESPACE_IDS.map((id) => (
+          <button key={id} type="button" role="tab" aria-selected={espace === id}
+            className={espace === id ? 'on' : ''} style={{ "--a": ESPACES[id].couleur }} onClick={() => onEspace(id)}>
+            <i /><span>{ESPACES[id].nom}</span>
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 
-const FEATURES = [
-  { icon: 'users', title: 'Élèves & inscriptions', desc: "Dossiers, inscriptions et suivi de chaque élève, organisés et accessibles en un instant." },
-  { icon: 'grad', title: 'Notes & bulletins', desc: "Saisie des notes, moyennes automatiques et bulletins propres, prêts à imprimer." },
-  { icon: 'wallet', title: 'Paiements & salaires', desc: "Scolarité, reçus et paie du personnel suivis clairement, sans tableur dispersé." },
-  { icon: 'chart', title: 'Tableaux de bord', desc: "Une vue claire de l'activité : effectifs, réussite, présences et indicateurs clés." },
-];
+const ESPACE_IDS = ['edulink', 'unilink', 'cours'];
+
+/* Cartes « Nos espaces » */
+const ESPACE_CARTES = {
+  edulink: {
+    icon: 'school', etat: 'Disponible',
+    publics: ['École', 'Personnel', 'Groupe scolaire'],
+    points: ['Élèves, classes et inscriptions', 'Notes, bulletins et rapports', 'Paiements et salaires'],
+  },
+  unilink: {
+    icon: 'grad', etat: 'Nouveau',
+    publics: ['Établissement', 'Étudiant', 'Enseignant'],
+    points: ['Filières, inscriptions et semestres', 'Emplois du temps et présences', 'Examens, notes et attestations'],
+  },
+  cours: {
+    icon: 'home', etat: 'Nouveau',
+    publics: ['Parent / élève', 'Tuteur', 'Administrateur'],
+    points: ['Cours à domicile et en ligne', 'Réservation de tuteurs', 'Suivi des séances et des progrès'],
+  },
+};
+
+const FEATURES = {
+  edulink: [
+    { icon: 'users', title: 'Élèves & inscriptions', desc: "Dossiers, inscriptions et suivi de chaque élève, organisés et accessibles en un instant." },
+    { icon: 'grad', title: 'Notes & bulletins', desc: "Saisie des notes, moyennes automatiques et bulletins propres, prêts à imprimer." },
+    { icon: 'wallet', title: 'Paiements & salaires', desc: "Scolarité, reçus et paie du personnel suivis clairement, sans tableur dispersé." },
+    { icon: 'chart', title: 'Tableaux de bord', desc: "Une vue claire de l'activité : effectifs, réussite, présences et indicateurs clés." },
+  ],
+  unilink: [
+    { icon: 'book', title: 'Filières & formations', desc: "Licences, masters, BTS et formations courtes organisés par niveau, semestre et module." },
+    { icon: 'user', title: 'Inscriptions', desc: "Dossiers étudiants et apprenants, réinscriptions et suivi des frais de formation." },
+    { icon: 'calendar', title: 'Emplois du temps', desc: "Cours, salles et formateurs planifiés, avec le suivi des présences." },
+    { icon: 'grad', title: 'Examens & attestations', desc: "Notes par module, résultats de semestre, relevés et attestations." },
+  ],
+  cours: [
+    { icon: 'search', title: 'Trouver un tuteur', desc: "Tuteurs validés, classés par matière, niveau et quartier." },
+    { icon: 'home', title: 'À domicile ou en ligne', desc: "Séances chez l'élève ou en visioconférence, selon le besoin de la famille." },
+    { icon: 'calendar', title: 'Réservations', desc: "Créneaux, confirmations et rappels pour les familles comme pour les tuteurs." },
+    { icon: 'chart', title: 'Suivi des progrès', desc: "Comptes rendus après chaque séance et vue claire de l'évolution de l'élève." },
+  ],
+};
 
 const STEPS = [
-  { n: '01', title: 'Connectez-vous', desc: "Accédez à votre espace avec le code de l'école ou du groupe scolaire. Simple et sécurisé." },
-  { n: '02', title: 'Gérez au quotidien', desc: "Élèves, notes, paiements, personnel : tout se pilote depuis une seule interface claire." },
-  { n: '03', title: 'Suivez et décidez', desc: "Tableaux de bord et rapports vous donnent une vision fiable pour agir vite." },
+  { n: '01', title: 'Choisissez votre espace', desc: "EduLink Pro pour l'école, Unilink Pro pour la formation, Cours à Domicile pour le tutorat." },
+  { n: '02', title: 'Connectez-vous', desc: "Sélectionnez votre profil et saisissez votre code d'accès personnel. Simple et sécurisé." },
+  { n: '03', title: 'Gérez et suivez', desc: "Chaque profil retrouve ses outils, ses tableaux de bord et ses informations au même endroit." },
 ];
 
 export default function HomePage({ onEnter }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [apercu, setApercu] = useState('edulink');
+  const [onglet, setOnglet] = useState('edulink');
+  const entrer = (id) => { setMenuOpen(false); onEnter(id); };
   const [sent, setSent] = useState(false);
   const [form, setForm] = useState({ nom: '', email: '', sujet: '', msg: '' });
   useReveal();
@@ -391,21 +525,21 @@ export default function HomePage({ onEnter }) {
               <img src={import.meta.env.BASE_URL + "edulink-favicon.svg"} alt="EduLink Pro" />
               <div>
                 <div className="edl-brand-name">EduLink <span>Pro</span></div>
-                <small>Gestion scolaire intelligente</small>
+                <small>École · Formation · Tutorat</small>
               </div>
             </a>
 
             <nav className={"edl-links" + (menuOpen ? " open" : "")}>
               <a href="#accueil" onClick={(e) => go(e, 'accueil')}>Accueil</a>
+              <a href="#espaces" onClick={(e) => go(e, 'espaces')}>Espaces</a>
               <a href="#fonctionnalites" onClick={(e) => go(e, 'fonctionnalites')}>Fonctionnalités</a>
-              <a href="#personnel" onClick={(e) => go(e, 'personnel')}>Personnel</a>
               <a href="#securite" onClick={(e) => go(e, 'securite')}>Sécurité</a>
-              <a href="#donnees" onClick={(e) => go(e, 'donnees')}>Données</a>
               <a href="#contact" onClick={(e) => go(e, 'contact')}>Contact</a>
+              <a href="#connexion" className="edl-nav-cta-mobile" onClick={(e) => { e.preventDefault(); entrer(); }}>Se connecter</a>
             </nav>
 
             <div className="edl-nav-actions">
-              <button type="button" className="edl-btn edl-btn--sm edl-btn--gold" onClick={onEnter}>
+              <button type="button" className="edl-btn edl-btn--sm edl-btn--gold" onClick={() => entrer()}>
                 <Icon name="lock" size={16} /> Se connecter
               </button>
               <button type="button" className="edl-hamb" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
@@ -420,29 +554,29 @@ export default function HomePage({ onEnter }) {
           <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap edl-hero-grid">
             <div className="edl-hero-copy">
-              <div className="edl-pill"><span className="dot" />La plateforme de gestion scolaire</div>
-              <h1>Pilotez votre école avec <span className="hl">clarté</span> et sérénité.</h1>
+              <div className="edl-pill"><span className="dot" />Nouveau : Unilink Pro et Cours à Domicile</div>
+              <h1>L'école, la formation et le tutorat, <span className="hl2">sur une seule plateforme</span>.</h1>
               <p className="edl-hero-lead">
-                EduLink Pro réunit élèves, notes, paiements et personnel dans une seule interface
-                simple, sécurisée et pensée pour le quotidien des établissements.
+                Trois espaces sécurisés : EduLink Pro pour la gestion scolaire, Unilink Pro pour la formation
+                universitaire et professionnelle, et Cours à Domicile pour les cours à domicile, en ligne et le tutorat.
               </p>
               <div className="edl-hero-actions">
-                <button type="button" className="edl-btn edl-btn--gold" onClick={onEnter}>
+                <button type="button" className="edl-btn edl-btn--gold" onClick={() => entrer()}>
                   <Icon name="lock" size={17} /> Accéder à mon espace
                 </button>
-                <a className="edl-btn edl-btn--ghost" href="#fonctionnalites" onClick={(e) => go(e, 'fonctionnalites')}>
-                  Découvrir <Icon name="arrow" size={17} />
+                <a className="edl-btn edl-btn--ghost" href="#espaces" onClick={(e) => go(e, 'espaces')}>
+                  Découvrir les espaces <Icon name="arrow" size={17} />
                 </a>
               </div>
               <div className="edl-hero-trust">
-                <span><span className="ic"><Icon name="check" size={16} /></span>Simple à utiliser</span>
-                <span><span className="ic"><Icon name="check" size={16} /></span>Données sécurisées</span>
+                <span><span className="ic"><Icon name="check" size={16} /></span>Accès par code</span>
+                <span><span className="ic"><Icon name="check" size={16} /></span>Un profil, un espace</span>
                 <span><span className="ic"><Icon name="check" size={16} /></span>Web & mobile</span>
               </div>
             </div>
 
             <div className="edl-hero-visual">
-              <DashboardMock />
+              <DashboardMock espace={apercu} onEspace={setApercu} />
               <div className="edl-float-card a">
                 <span className="fc-ico"><Icon name="shield" size={18} /></span>
                 <span>Accès sécurisé par code</span>
@@ -455,29 +589,78 @@ export default function HomePage({ onEnter }) {
           </div>
         </section>
 
+        {/* ===== ESPACES ===== */}
+        <section className="edl-section alt" id="espaces">
+          <div className="wrap">
+            <div className="edl-sec-head center" data-reveal>
+              <span className="edl-tag">Nos espaces</span>
+              <h2>Un espace pour chaque parcours.</h2>
+              <p>Choisissez l'espace qui vous correspond. Chacun a ses profils, ses outils et sa propre connexion.</p>
+            </div>
+            <div className="edl-espaces">
+              {ESPACE_IDS.map((id, i) => {
+                const e = ESPACES[id];
+                const c = ESPACE_CARTES[id];
+                return (
+                  <article key={id} className="edl-esp" data-reveal style={{ "--a": e.couleur, "--p": e.pale, "--d": (i * 110) + "ms" }}>
+                    <div className="edl-esp-top">
+                      <div className="edl-esp-ic"><Icon name={c.icon} size={28} /></div>
+                      <span className={"edl-esp-state" + (c.etat === 'Nouveau' ? ' soon' : '')}>{c.etat}</span>
+                    </div>
+                    <div>
+                      <div className="edl-esp-sub">{e.soustitre}</div>
+                      <h3>Espace {e.nom}</h3>
+                    </div>
+                    <p>{e.description}</p>
+                    <div className="edl-esp-roles">{c.publics.map((r) => <span key={r}>{r}</span>)}</div>
+                    <ul className="edl-esp-list">
+                      {c.points.map((pt) => <li key={pt}><i><Icon name="check" size={12} /></i>{pt}</li>)}
+                    </ul>
+                    <button type="button" className="edl-esp-go" onClick={() => entrer(id)}>
+                      Se connecter à {e.nom} <Icon name="arrow" size={16} />
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         {/* ===== FEATURES ===== */}
-        <section className="edl-section alt" id="fonctionnalites">
+        <section className="edl-section" id="fonctionnalites">
           <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head center" data-reveal>
               <span className="edl-tag">Fonctionnalités</span>
               <h2>Tout l'essentiel, au même endroit.</h2>
-              <p>Une plateforme claire qui couvre la gestion quotidienne de votre établissement, sans complexité.</p>
+              <p>Découvrez les outils de chaque espace.</p>
             </div>
-            <div className="edl-features">
-              {FEATURES.map((f, i) => (
-                <article className="edl-card" key={f.title} data-reveal style={{ "--d": (i * 90) + "ms" }}>
+            <div className="edl-tabs" role="tablist" aria-label="Fonctionnalités par espace">
+              {ESPACE_IDS.map((id) => (
+                <button key={id} type="button" role="tab" aria-selected={onglet === id}
+                  className={onglet === id ? 'on' : ''} style={{ "--a": ESPACES[id].couleur }} onClick={() => setOnglet(id)}>
+                  {ESPACES[id].nom}
+                </button>
+              ))}
+            </div>
+            <div className="edl-features edl-tab-panel" key={onglet} role="tabpanel"
+              style={{ "--a": ESPACES[onglet].couleur, "--p": ESPACES[onglet].pale }}>
+              {FEATURES[onglet].map((f) => (
+                <article className="edl-card" key={f.title}>
                   <div className="edl-card-ico"><Icon name={f.icon} size={22} /></div>
                   <h3>{f.title}</h3>
                   <p>{f.desc}</p>
                 </article>
               ))}
             </div>
+            {onglet !== 'edulink' && (
+              <p className="edl-soon-note">Ces modules sont activés progressivement. La connexion à l'espace {ESPACES[onglet].nom} est déjà ouverte.</p>
+            )}
           </div>
         </section>
 
         {/* ===== HOW IT WORKS ===== */}
-        <section className="edl-section" id="fonctionnement">
+        <section className="edl-section alt" id="fonctionnement">
           <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
@@ -499,7 +682,7 @@ export default function HomePage({ onEnter }) {
 
 
         {/* ===== PERSONNEL ===== */}
-        <section className="edl-section alt" id="personnel">
+        <section className="edl-section" id="personnel">
           <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
@@ -525,7 +708,7 @@ export default function HomePage({ onEnter }) {
         </section>
 
         {/* ===== SÉCURITÉ ===== */}
-        <section className="edl-section" id="securite">
+        <section className="edl-section alt" id="securite">
           <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
@@ -535,7 +718,7 @@ export default function HomePage({ onEnter }) {
             </div>
             <div className="edl-steps">
               {[
-                { n: '01', title: "Accès par code", desc: "Connexion par code pour l'école, le personnel, le groupe scolaire et l'administration." },
+                { n: '01', title: "Accès par code", desc: "Un code d'accès personnel par profil, dans chacun des trois espaces. Les tentatives répétées sont bloquées." },
                 { n: '02', title: "Rôles séparés", desc: "Des droits adaptés à chaque profil pour éviter les erreurs et les accès non autorisés." },
                 { n: '03', title: "Données fiables", desc: "Informations centralisées et sauvegardées pour travailler en confiance, sans perte." },
               ].map((s2, i) => (
@@ -550,7 +733,7 @@ export default function HomePage({ onEnter }) {
         </section>
 
         {/* ===== DONNÉES ===== */}
-        <section className="edl-section alt" id="donnees">
+        <section className="edl-section" id="donnees">
           <div className="edl-watermark" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" /></div>
           <div className="wrap">
             <div className="edl-sec-head" data-reveal>
@@ -580,14 +763,14 @@ export default function HomePage({ onEnter }) {
             <div className="edl-band" data-reveal>
               <div className="edl-watermark sm" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" style={{filter:'brightness(0) invert(1)', opacity:.07}} /></div>
               <div>
-                <span className="edl-tag">Conçu pour les écoles</span>
-                <h2>Une gestion fiable, pensée pour le terrain.</h2>
+                <span className="edl-tag">Conçu pour le terrain</span>
+                <h2>Une gestion fiable, de l'école au tutorat.</h2>
                 <p>
-                  EduLink Pro s'adapte aux établissements et aux groupes scolaires : chaque profil
-                  accède à son espace, avec les bonnes informations au bon moment.
+                  Écoles, groupes scolaires, universités, centres de formation, familles et tuteurs :
+                  chaque profil accède à son espace, avec les bonnes informations au bon moment.
                 </p>
                 <ul className="edl-band-list">
-                  <li><span className="tick"><Icon name="check" size={13} /></span><span>Accès par profil : école, personnel, groupe scolaire et administration.</span></li>
+                  <li><span className="tick"><Icon name="check" size={13} /></span><span>Trois espaces : gestion scolaire, formation universitaire et professionnelle, cours et tutorat.</span></li>
                   <li><span className="tick"><Icon name="check" size={13} /></span><span>Interface claire, lisible sur ordinateur comme sur mobile.</span></li>
                   <li><span className="tick"><Icon name="check" size={13} /></span><span>Accompagnement et prise en main par notre équipe.</span></li>
                 </ul>
@@ -595,7 +778,7 @@ export default function HomePage({ onEnter }) {
               <div className="edl-band-panel">
                 <h3>En un coup d'œil</h3>
                 <div className="edl-kpis">
-                  <div className="edl-kpi"><div className="k">Accès</div><div className="v gold">Sécurisé</div></div>
+                  <div className="edl-kpi"><div className="k">Espaces</div><div className="v gold">3</div></div>
                   <div className="edl-kpi"><div className="k">Support</div><div className="v">Réactif</div></div>
                   <div className="edl-kpi"><div className="k">Plateforme</div><div className="v">Web & mobile</div></div>
                   <div className="edl-kpi"><div className="k">Mise en place</div><div className="v gold">Simple</div></div>
@@ -669,6 +852,8 @@ export default function HomePage({ onEnter }) {
                     <option>Prise en main de la plateforme</option>
                     <option>Formation des équipes</option>
                     <option>Déploiement multi-écoles</option>
+                    <option>Espace Unilink Pro (université, formation)</option>
+                    <option>Espace Cours à Domicile (tuteur, famille)</option>
                     <option>Demande d'assistance</option>
                     <option>Autre</option>
                   </select>
@@ -691,10 +876,10 @@ export default function HomePage({ onEnter }) {
             <div className="edl-cta-box" data-reveal>
               <div className="edl-watermark sm" aria-hidden="true"><img src={import.meta.env.BASE_URL + "edulink-logo-icon.png"} alt="" style={{filter:'brightness(0) invert(1)', opacity:.07}} /></div>
               <span className="edl-tag" style={{ justifyContent: 'center' }}>Prêt à démarrer</span>
-              <h2>Simplifiez la gestion de votre école.</h2>
-              <p>Connectez-vous avec votre code d'accès et découvrez une gestion scolaire claire, moderne et sécurisée.</p>
-              <button type="button" className="edl-btn edl-btn--gold edl-btn--sm" onClick={onEnter} style={{ padding: '15px 30px', fontSize: 15 }}>
-                <Icon name="lock" size={17} /> Se connecter à EduLink Pro
+              <h2>Choisissez votre espace et commencez.</h2>
+              <p>École, université, centre de formation ou famille : connectez-vous avec votre code d'accès.</p>
+              <button type="button" className="edl-btn edl-btn--gold edl-btn--sm" onClick={() => entrer()} style={{ padding: '15px 30px', fontSize: 15 }}>
+                <Icon name="lock" size={17} /> Accéder à mon espace
               </button>
             </div>
           </div>
@@ -708,9 +893,16 @@ export default function HomePage({ onEnter }) {
               <img src={import.meta.env.BASE_URL + "edulink-favicon.svg"} alt="EduLink Pro" />
               <div>
                 <b>EduLink Pro</b>
-                <small>La plateforme intelligente de gestion scolaire</small>
+                <small>École · Formation · Tutorat</small>
               </div>
             </div>
+            <nav className="edl-footer-links" aria-label="Espaces">
+              {ESPACE_IDS.map((id) => (
+                <a key={id} href="#connexion" onClick={(e) => { e.preventDefault(); entrer(id); }}>
+                  <i style={{ background: ESPACES[id].couleur }} />{ESPACES[id].nom}
+                </a>
+              ))}
+            </nav>
             <div className="edl-copy">© {new Date().getFullYear()} EduLink Pro — <b>Groupe InTechSoft Enterprises</b></div>
           </div>
         </footer>

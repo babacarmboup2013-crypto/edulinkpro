@@ -15,9 +15,9 @@ import { ESPACES, roleDe, verifierCode, chargerSession, enregistrerSession, effa
 const BASE = import.meta.env.BASE_URL;
 
 const THEMES = {
-  edulink: { accent: '#c89b3c', pale: '#f8f3e6', Icon: School },
-  unilink: { accent: '#2f6fd6', pale: '#eaf1fc', Icon: GraduationCap },
-  cours: { accent: '#1f9d74', pale: '#e7f6f0', Icon: Home },
+  edulink: { accent: ESPACES.edulink.couleur, pale: ESPACES.edulink.pale, Icon: School },
+  unilink: { accent: ESPACES.unilink.couleur, pale: ESPACES.unilink.pale, Icon: GraduationCap },
+  cours: { accent: ESPACES.cours.couleur, pale: ESPACES.cours.pale, Icon: Home },
 };
 
 const ROLE_ICONS = {
