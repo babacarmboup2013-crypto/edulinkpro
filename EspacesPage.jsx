@@ -3,7 +3,10 @@ import {
   School, GraduationCap, Home, ArrowLeft, ChevronRight, Eye, EyeOff, Loader2,
   LogOut, KeyRound, Building2, User, Users, BookOpen, Briefcase, ShieldCheck, Laptop,
 } from 'lucide-react';
-import { ESPACES, SUPERADMIN, espaceDe, roleDe, verifierCode, chargerSession, enregistrerSession, effacerSession } from './lib/espaces.js';
+import {
+  ESPACES, SUPERADMIN, espaceDe, roleDe, verifierCode, verifierSession, deconnecter,
+  chargerSession, enregistrerSession, effacerSession,
+} from './lib/espaces.js';
 
 /* ================================================================
    Choix de l'espace : EduLink Pro | Unilink Pro | Cours à Domicile.
@@ -86,6 +89,8 @@ const css = `
 .esp-mod{background:#fff;border:1px solid #e6e8f0;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
 .esp-mod .esp-ic{width:44px;height:44px;border-radius:12px}
 .esp-soon{align-self:flex-start;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:#f1f3f8;color:#7a859a}
+.esp-avis{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:12px;background:#fff7e0;border:1px solid #e8d08a;color:#6b4e0e;padding:10px 12px 10px 16px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 12px 30px -14px rgba(16,28,51,.35);max-width:calc(100% - 32px)}
+.esp-avis button{background:none;border:0;font-size:20px;line-height:1;color:inherit;padding:0 4px}
 .esp-note{background:var(--p);border:1px solid var(--a);border-radius:14px;padding:14px 16px;margin-top:26px;color:#16233d;font-size:14px}
 `;
 
@@ -274,11 +279,30 @@ function TableauDeBord({ compte, onDeconnexion }) {
 export default function EspacesPage() {
   const [espace, setEspace] = useState(lireAncre);
   const [compte, setCompte] = useState(() => chargerSession());
+  const [avis, setAvis] = useState('');
 
   useEffect(() => {
     const onHash = () => setEspace(lireAncre());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  // Une session enregistrée dans le navigateur ne suffit pas : le serveur
+  // revérifie le jeton (expiration, révocation, compte désactivé).
+  useEffect(() => {
+    const local = chargerSession();
+    if (!local) { effacerSession(); return; }
+    let annule = false;
+    verifierSession(local).then((r) => {
+      if (annule) return;
+      if (r.ok === true) { enregistrerSession(r.compte); setCompte(r.compte); }
+      else if (r.ok === false) {
+        effacerSession();
+        setCompte(null);
+        setAvis('Votre session a expiré. Reconnectez-vous.');
+      }
+    });
+    return () => { annule = true; };
   }, []);
 
   useEffect(() => { window.scrollTo(0, 0); }, [espace, compte]);
@@ -291,10 +315,15 @@ export default function EspacesPage() {
 
   let vue;
   if (compte) {
-    vue = <TableauDeBord compte={compte} onDeconnexion={() => { effacerSession(); setCompte(null); retour(); }} />;
+    vue = <TableauDeBord compte={compte} onDeconnexion={() => {
+      deconnecter(compte);
+      effacerSession();
+      setCompte(null);
+      retour();
+    }} />;
   } else if (espace) {
     vue = <Connexion key={espace} espaceId={espace} onRetour={retour}
-      onConnecte={(c) => { enregistrerSession(c); setCompte(c); }} />;
+      onConnecte={(c) => { enregistrerSession(c); setCompte(c); setAvis(''); }} />;
   } else {
     vue = <Choix onChoisir={aller} />;
   }
@@ -302,7 +331,15 @@ export default function EspacesPage() {
   return (
     <>
       <style>{css}</style>
-      <div className="esp">{vue}</div>
+      <div className="esp">
+        {avis && (
+          <div className="esp-avis" role="status">
+            {avis}
+            <button type="button" onClick={() => setAvis('')} aria-label="Fermer le message">×</button>
+          </div>
+        )}
+        {vue}
+      </div>
     </>
   );
 }
