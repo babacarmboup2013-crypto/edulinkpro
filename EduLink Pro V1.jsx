@@ -7113,7 +7113,7 @@ function saveClass(form) {
     return <div className="space-y-4 sygenop-fade">{commonStudentHeader}<SynthView state={state} loading={loading} teacherName={teacherName} /></div>;
   }
   if (studentSection === 'bull') {
-    return <div className="space-y-4 sygenop-fade">{commonStudentHeader}<BulletinView state={state} loading={loading} teacherName={teacherName} /></div>;
+    return <div className="space-y-4 sygenop-fade"><BulletinView state={state} loading={loading} teacherName={teacherName} /></div>;
   }
 
   return (
