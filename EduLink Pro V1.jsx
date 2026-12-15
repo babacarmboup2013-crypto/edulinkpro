@@ -9077,6 +9077,34 @@ function SynthView({ state, loading, teacherName }) {
 function SenegalFlag({ className = '' }) {
   return <img className={className} src={flagSenegal} alt="Drapeau officiel du Sénégal" style={{ objectFit: 'contain', display: 'block' }} />;
 }
+function normalizeSchoolName(value = '') {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+function isEfaToubaMbellaSchool(state) {
+  const n = normalizeSchoolName(state?.header?.ecole || '');
+  return n.includes('efa') && n.includes('touba') && n.includes('mbella');
+}
+function isArabicDomainOrDiscipline(name = '') {
+  const n = normalizeSchoolName(name);
+  return /(\barab|\bcoran\b|\bquran|\bislam|\btajwid|\bfiqh|\bsirah\b|\bhadith\b|\btharbiya\b|\bmourid|\btafsir\b|\btawhid\b|al quran|langue nationale)/.test(n);
+}
+function splitCfgFrancoArabe(cfg) {
+  const frDomains = [];
+  const arDomains = [];
+  (cfg?.domains || []).forEach((d) => {
+    const dIsAr = isArabicDomainOrDiscipline(d.name);
+    const frDiscs = [];
+    const arDiscs = [];
+    (d.disciplines || []).forEach((x) => {
+      const isAr = dIsAr || isArabicDomainOrDiscipline(x.label) || isArabicDomainOrDiscipline(x.id);
+      (isAr ? arDiscs : frDiscs).push(x);
+    });
+    if (frDiscs.length) frDomains.push({ ...d, disciplines: frDiscs });
+    if (arDiscs.length) arDomains.push({ ...d, disciplines: arDiscs });
+  });
+  return { french: { ...cfg, domains: frDomains }, arabic: { ...cfg, domains: arDomains } };
+}
+
 function BulletinSheet({ state, cls, level, cfg, student, studentIndex, period }) {
   const students = cls.students || [];
   const sc = scoresFor(student, period);
@@ -9109,6 +9137,155 @@ function BulletinSheet({ state, cls, level, cfg, student, studentIndex, period }
   const trimAvgAll = trimVals.length ? trimVals.reduce((a, b) => a + b, 0) / trimVals.length : null;
   const now = new Date();
   const editStamp = now.toLocaleDateString('fr-FR') + ' à ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+  const isFrancoArabe = isEfaToubaMbellaSchool(state);
+  const split = isFrancoArabe ? splitCfgFrancoArabe(cfg) : null;
+  const useSplit = !!(split && split.french.domains.length > 0 && split.arabic.domains.length > 0);
+
+  const buildSide = (cfgSide) => {
+    const csSide = computeStudentScores(cfgSide, sc);
+    const ranksSide = computeRanks(cfgSide, students, period);
+    const rangSide = ranksSide[studentIndex];
+    const classAvgSide = classAvgForPeriod(cfgSide, students, period);
+    const mentionSide = mention(csSide.moy, cfgSide.weightedAssessments);
+    const discRanksSide = {};
+    if (cfgSide.weightedAssessments) {
+      (cfgSide.domains || []).forEach((d) => {
+        (d.disciplines || []).forEach((x) => {
+          discRanksSide[x.id] = computeDisciplineRanks(cfgSide, students, period, x.id);
+        });
+      });
+    }
+    const periodRowsSide = periodsForSchool(state).map((t) => {
+      const evaluationPeriodKey = evaluationKey(t.key, selectedEvaluation.type);
+      const scP = scoresFor(student, evaluationPeriodKey);
+      const hasData = Object.keys(scP).length > 0;
+      if (!hasData) return { label: t.label, moy: null, rang: null, avg: null };
+      const csP = computeStudentScores(cfgSide, scP);
+      const ranksP = computeRanks(cfgSide, students, evaluationPeriodKey);
+      const avgP = classAvgForPeriod(cfgSide, students, evaluationPeriodKey);
+      return { label: `${t.label} — ${evaluationTypeLabel(selectedEvaluation.type)}`, moy: csP.moy, rang: ranksP[studentIndex], avg: avgP };
+    });
+    const trimValsSide = periodRowsSide.filter((r) => r.moy != null).map((r) => r.moy);
+    const trimAvgAllSide = trimValsSide.length ? trimValsSide.reduce((a, b) => a + b, 0) / trimValsSide.length : null;
+    return { cfgSide, csSide, rangSide, classAvgSide, mentionSide, discRanksSide, periodRowsSide, trimAvgAllSide };
+  };
+
+  const frenchSide = useSplit ? buildSide(split.french) : null;
+  const arabicSide = useSplit ? buildSide(split.arabic) : null;
+
+  const renderGradesBlock = ({ cfgSide, csSide, rangSide, classAvgSide, mentionSide, discRanksSide, periodRowsSide, trimAvgAllSide }, opts = {}) => {
+    const compact = !!opts.compact;
+    const rtl = !!opts.rtl;
+    const title = opts.title;
+    const titleStyle = opts.titleStyle || {};
+    return (
+      <div style={{ minWidth: 0, direction: rtl ? 'rtl' : 'ltr' }}>
+        {title && <div className="text-center font-bold py-1.5 mb-2" style={{ background: '#f6f7fb', color: '#1b2a4a', border: '1px solid #e6e8f0', borderRadius: 4, fontSize: compact ? 10.5 : 12, ...titleStyle }}>{title}</div>}
+        <table style={{ marginTop: 0, fontSize: compact ? 9.5 : undefined }}>
+          <thead>
+            <tr>
+              <th>Disciplines</th>
+              {cfgSide.weightedAssessments ? (
+                <>
+                  <th>Devoirs</th>
+                  <th>Compos</th>
+                  <th>Moy</th>
+                  <th>Coeff</th>
+                  <th>MoyxCoef</th>
+                  <th>Rang</th>
+                </>
+              ) : (
+                <>
+                  <th>Note</th>
+                  <th>Barème</th>
+                </>
+              )}
+              <th>Appréciations</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(cfgSide.domains || []).map((d, di) => (
+              <React.Fragment key={di}>
+                <tr className="domrow"><td colSpan={cfgSide.weightedAssessments ? 8 : 4}>{d.name}</td></tr>
+                {(d.disciplines || []).map((x) => {
+                  const v = sc[x.id];
+                  const devoirs = sc.devoirs?.[x.id];
+                  const abs = isAbs(v);
+                  const num = abs ? null : (v == null || v === '' ? null : toNum(v));
+                  const devMoy = cfgSide.weightedAssessments ? devoirsMoyenne(devoirs) : null;
+                  const noteMoyenne = cfgSide.weightedAssessments ? moyenneMatiereAvecDevoirs(v, devoirs) : num;
+                  const coefficient = Math.max(1, Number(x.coefficient) || 1);
+                  const points = cfgSide.weightedAssessments && noteMoyenne != null ? noteMoyenne * coefficient : null;
+                  const pct = noteMoyenne != null && x.max > 0 ? noteMoyenne / x.max : null;
+                  const discRank = cfgSide.weightedAssessments && noteMoyenne != null ? discRanksSide[x.id]?.[studentIndex] : null;
+                  return (
+                    <tr key={x.id}>
+                      <td>{x.label}</td>
+                      {cfgSide.weightedAssessments ? (
+                        <>
+                          <td className="text-center" style={{ direction: 'ltr' }}>{abs ? 'Abs.' : (devMoy == null ? '—' : fmtNote(devMoy))}</td>
+                          <td className="text-center" style={{ direction: 'ltr' }}>{abs ? 'Abs.' : (num == null ? '—' : fmtNote(num))}</td>
+                          <td className="text-center" style={{ direction: 'ltr' }}>{abs ? 'Abs.' : (noteMoyenne == null ? '—' : fmtNote(noteMoyenne))}</td>
+                          <td className="text-center" style={{ direction: 'ltr' }}>{coefficient}</td>
+                          <td className="text-center" style={{ direction: 'ltr' }}>{points == null ? '—' : fmtNote(points, 2)}</td>
+                          <td className="text-center" style={{ direction: 'ltr' }}>{discRank == null ? '—' : `${discRank}ex`}</td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="text-center" style={{ direction: 'ltr' }}>{abs ? 'Abs.' : (num == null ? '—' : fmtNote(num))}</td>
+                          <td className="text-center" style={{ direction: 'ltr' }}>{`/${x.max}`}</td>
+                        </>
+                      )}
+                      <td>{pct == null ? '—' : noteAppreciation(pct)}</td>
+                    </tr>
+                  );
+                })}
+              </React.Fragment>
+            ))}
+            {cfgSide.weightedAssessments ? (
+              <tr className="tot">
+                <td>Totaux</td>
+                <td></td><td></td><td></td>
+                <td className="text-center" style={{ direction: 'ltr' }}>{csSide.coefficientTotal}</td>
+                <td className="text-center" style={{ direction: 'ltr' }}>{fmtNote(csSide.total, 2)}</td>
+                <td></td><td></td>
+              </tr>
+            ) : (
+              <tr className="tot"><td>Totaux</td><td className="text-center" style={{ direction: 'ltr' }}>{fmtNote(csSide.total, 1)}</td><td className="text-center" style={{ direction: 'ltr' }}>/{csSide.bareme}</td><td></td></tr>
+            )}
+          </tbody>
+        </table>
+        <div className={compact ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-2 gap-3'} style={{ marginTop: 10 }}>
+          <table style={{ fontSize: compact ? 9.5 : undefined }}>
+            <thead><tr><th>Période</th><th>Moyenne</th><th>Rang</th><th>Moy. classe</th></tr></thead>
+            <tbody>
+              {periodRowsSide.map((r) => (
+                <tr key={r.label}>
+                  <td>{r.label}</td>
+                  <td className="text-center" style={{ direction: 'ltr' }}>{r.moy == null ? '—' : fmtNote(r.moy)}</td>
+                  <td className="text-center" style={{ direction: 'ltr' }}>{r.rang == null ? '—' : `${r.rang}/${students.length}`}</td>
+                  <td className="text-center" style={{ direction: 'ltr' }}>{r.avg == null ? '—' : fmtNote(r.avg)}</td>
+                </tr>
+              ))}
+              <tr className="tot"><td>Moyenne générale</td><td className="text-center" style={{ direction: 'ltr' }}>{trimAvgAllSide == null ? '—' : fmtNote(trimAvgAllSide)}</td><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between px-3 py-2" style={{ background: '#dde6f2', borderRadius: 6 }}>
+              <span style={{ fontSize: 11 }}>Rang</span><b style={{ direction: 'ltr' }}>{rangSide}/{students.length}</b>
+            </div>
+            <div className="flex items-center justify-between px-3 py-2" style={{ background: csSide.pass ? '#dde6f2' : '#fef2f2', borderRadius: 6 }}>
+              <span style={{ fontSize: 11 }}>Moyenne {cfgSide.weightedAssessments ? '/20' : '/10'}</span><b style={{ color: csSide.pass ? '#1b2a4a' : '#dc2626', direction: 'ltr' }}>{fmtNote(csSide.moy)}</b>
+            </div>
+            <div className="flex items-center justify-between px-3 py-2" style={{ background: '#fff8cf', borderRadius: 6 }}>
+              <span style={{ fontSize: 11 }}>Mention</span><b>{mentionSide}</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="bull-sheet sygenop-card" style={{ marginBottom: 24 }}>
@@ -9143,107 +9320,16 @@ function BulletinSheet({ state, cls, level, cfg, student, studentIndex, period }
       <div className="text-center font-bold py-1.5" style={{ background: '#1b2a4a', color: '#fff', borderRadius: 4, fontSize: 12 }}>
         BULLETIN — {periodLabel(state, period)}
       </div>
-      <table style={{ marginTop: 10 }}>
-        <thead>
-          <tr>
-            <th>Disciplines</th>
-            {cfg.weightedAssessments ? (
-              <>
-                <th>Devoirs</th>
-                <th>Compos</th>
-                <th>Moy</th>
-                <th>Coeff</th>
-                <th>MoyxCoef</th>
-                <th>Rang</th>
-              </>
-            ) : (
-              <>
-                <th>Note</th>
-                <th>Barème</th>
-              </>
-            )}
-            <th>Appréciations</th>
-          </tr>
-        </thead>
-        <tbody>
-          {(cfg.domains || []).map((d, di) => (
-            <React.Fragment key={di}>
-              <tr className="domrow"><td colSpan={cfg.weightedAssessments ? 8 : 4}>{d.name}</td></tr>
-              {(d.disciplines || []).map((x) => {
-                const v = sc[x.id];
-                const devoirs = sc.devoirs?.[x.id];
-                const abs = isAbs(v);
-                const num = abs ? null : (v == null || v === '' ? null : toNum(v));
-                const devMoy = cfg.weightedAssessments ? devoirsMoyenne(devoirs) : null;
-                const noteMoyenne = cfg.weightedAssessments ? moyenneMatiereAvecDevoirs(v, devoirs) : num;
-                const coefficient = Math.max(1, Number(x.coefficient) || 1);
-                const points = cfg.weightedAssessments && noteMoyenne != null ? noteMoyenne * coefficient : null;
-                const pct = noteMoyenne != null && x.max > 0 ? noteMoyenne / x.max : null;
-                const discRank = cfg.weightedAssessments && noteMoyenne != null ? disciplineRanks[x.id]?.[studentIndex] : null;
-                return (
-                  <tr key={x.id}>
-                    <td>{x.label}</td>
-                    {cfg.weightedAssessments ? (
-                      <>
-                        <td className="text-center">{abs ? 'Abs.' : (devMoy == null ? '—' : fmtNote(devMoy))}</td>
-                        <td className="text-center">{abs ? 'Abs.' : (num == null ? '—' : fmtNote(num))}</td>
-                        <td className="text-center">{abs ? 'Abs.' : (noteMoyenne == null ? '—' : fmtNote(noteMoyenne))}</td>
-                        <td className="text-center">{coefficient}</td>
-                        <td className="text-center">{points == null ? '—' : fmtNote(points, 2)}</td>
-                        <td className="text-center">{discRank == null ? '—' : `${discRank}ex`}</td>
-                      </>
-                    ) : (
-                      <>
-                        <td className="text-center">{abs ? 'Abs.' : (num == null ? '—' : fmtNote(num))}</td>
-                        <td className="text-center">{`/${x.max}`}</td>
-                      </>
-                    )}
-                    <td>{pct == null ? '—' : noteAppreciation(pct)}</td>
-                  </tr>
-                );
-              })}
-            </React.Fragment>
-          ))}
-          {cfg.weightedAssessments ? (
-            <tr className="tot">
-              <td>Totaux</td>
-              <td></td><td></td><td></td>
-              <td className="text-center">{cs.coefficientTotal}</td>
-              <td className="text-center">{fmtNote(cs.total, 2)}</td>
-              <td></td><td></td>
-            </tr>
-          ) : (
-            <tr className="tot"><td>Totaux</td><td className="text-center">{fmtNote(cs.total, 1)}</td><td className="text-center">/{cs.bareme}</td><td></td></tr>
-          )}
-        </tbody>
-      </table>
-      <div className="grid grid-cols-2 gap-3" style={{ marginTop: 10 }}>
-        <table>
-          <thead><tr><th>Période</th><th>Moyenne</th><th>Rang</th><th>Moy. classe</th></tr></thead>
-          <tbody>
-            {periodRows.map((r) => (
-              <tr key={r.label}>
-                <td>{r.label}</td>
-                <td className="text-center">{r.moy == null ? '—' : fmtNote(r.moy)}</td>
-                <td className="text-center">{r.rang == null ? '—' : `${r.rang}/${students.length}`}</td>
-                <td className="text-center">{r.avg == null ? '—' : fmtNote(r.avg)}</td>
-              </tr>
-            ))}
-            <tr className="tot"><td>Moyenne générale</td><td className="text-center">{trimAvgAll == null ? '—' : fmtNote(trimAvgAll)}</td><td></td><td></td></tr>
-          </tbody>
-        </table>
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between px-3 py-2" style={{ background: '#dde6f2', borderRadius: 6 }}>
-            <span style={{ fontSize: 11 }}>Rang</span><b>{rang}/{students.length}</b>
-          </div>
-          <div className="flex items-center justify-between px-3 py-2" style={{ background: cs.pass ? '#dde6f2' : '#fef2f2', borderRadius: 6 }}>
-            <span style={{ fontSize: 11 }}>Moyenne {cfg.weightedAssessments ? '/20' : '/10'}</span><b style={{ color: cs.pass ? '#1b2a4a' : '#dc2626' }}>{fmtNote(cs.moy)}</b>
-          </div>
-          <div className="flex items-center justify-between px-3 py-2" style={{ background: '#fff8cf', borderRadius: 6 }}>
-            <span style={{ fontSize: 11 }}>Mention</span><b>{m}</b>
-          </div>
+
+      {useSplit ? (
+        <div className="grid grid-cols-2 gap-3" style={{ marginTop: 10, alignItems: 'start' }}>
+          {renderGradesBlock(frenchSide, { compact: true, title: 'Partie Française' })}
+          {renderGradesBlock(arabicSide, { compact: true, rtl: true, title: 'الجزء العربي — Partie Arabe' })}
         </div>
-      </div>
+      ) : (
+        renderGradesBlock({ cfgSide: cfg, csSide: cs, rangSide: rang, classAvgSide: classAvg, mentionSide: m, discRanksSide: disciplineRanks, periodRowsSide: periodRows, trimAvgAllSide: trimAvgAll }, { compact: false })
+      )}
+
       <div style={{ marginTop: 10, fontSize: 11 }}>
         <b>Observations du conseil des maîtres</b>
         <div style={{ border: '1px solid #cbd5e1', borderRadius: 6, minHeight: 40, marginTop: 4 }}></div>
@@ -11865,7 +11951,14 @@ const cleanDomains = domains
       {evalType && (
         <EvaluationBaremePanel state={state} updateState={updateState} notify={notify} readOnly={readOnly} session={session} level={level} evalType={evalType} />
       )}
-      {!evalType && (<>
+      <div className="sygenop-card px-4 py-3 text-xs flex items-start gap-2" style={{ background: '#f6f7fb', color: '#5b6476', border: '1px solid #e6e8f0' }}>
+        <AlertCircle size={15} className="flex-shrink-0 mt-0.5" style={{ color: 'var(--gold)' }} />
+        <div>
+          <span className="font-semibold text-ink">Matières / structure du barème :</span> modifiez ci-dessous les domaines, matières, coefficients et barèmes généraux.
+          {evalType ? <span> Pour le type <b>{evaluationTypeLabel(evalType)}</b>, ajustez aussi les notes maximales dans le panneau « barème propre » au-dessus (sinon le barème général s'applique).</span> : <span> Sélectionnez un type d'évaluation pour définir un barème propre (notes max) à ce type.</span>}
+        </div>
+      </div>
+      <>
 
       <div className="grid grid-cols-1 gap-4">
         {domains.map((d, di) => {
