@@ -16,6 +16,17 @@ let dbPromise = null;
 const listeners = new Set();
 let status = { online: typeof navigator !== 'undefined' ? navigator.onLine : true, pendingCount: 0, syncing: false, suspended: false, lastError: '', storagePersistent: null };
 
+// Écoles dont une sauvegarde DIRECTE est en cours. Tant que la réponse du
+// serveur n'est pas revenue, le cache local contient une version plus récente
+// que la base : l'application doit donc se comporter comme si la saisie était
+// « en attente » et ne jamais la remplacer par l'ancienne version serveur.
+// L'entrée est aussi écrite dans la file IndexedDB (voir queueSave), ce qui
+// protège la donnée même si la page est rechargée pendant l'envoi.
+const inFlightSaves = new Set();
+export function inFlightSchools() {
+  return new Set(inFlightSaves);
+}
+
 /* ---------- Base IndexedDB ---------- */
 function openDB() {
   if (dbPromise) return dbPromise;
@@ -92,8 +103,10 @@ async function upsertQueueForSchool(schoolId, draft, access, patch) {
   const q = await listQueue().catch(() => []);
   const existing = q.find((i) => i && i.schoolId === schoolId);
   const entry = { ...(existing || {}), schoolId, draft, access, ts: Date.now(), ...(patch || {}) };
-  if (existing) await tx('queue', 'readwrite', (store) => store.put(entry));
-  else await pushQueue(entry);
+  // Renvoie la clé IndexedDB : queueSave peut ainsi retirer UNIQUEMENT
+  // l'entrée qu'il a créée après une sauvegarde directe réussie.
+  if (existing) return await tx('queue', 'readwrite', (store) => store.put(entry));
+  return await pushQueue(entry);
 }
 
 /* ---------- Politique de synchronisation : on n'abandonne JAMAIS une saisie ----------
@@ -317,7 +330,10 @@ export function isDormantItem(item) {
 async function countPending() {
   try {
     const q = await listQueue();
-    return new Set(q.filter((i) => !isDormantItem(i)).map((i) => i.schoolId)).size;
+    // Une sauvegarde directe en cours ne doit pas allumer le bandeau « en
+    // attente » : elle est déjà handled par queueSave. Les écoles concernées
+    // restent néanmoins dans pendingSchools() pour empêcher l'écrasement local.
+    return new Set(q.filter((i) => !isDormantItem(i) && !inFlightSaves.has(i.schoolId)).map((i) => i.schoolId)).size;
   } catch (_) { return 0; }
 }
 
@@ -335,6 +351,11 @@ async function drainQueue() {
       // CONSERVÉE dans la file. Elle ne repart que sur action manuelle
       // (« Réessayer ») ou après reconnexion (handleLogin → retrySync).
       if (item.suspended) continue;
+      // Une sauvegarde DIRECTE est déjà en cours pour cette école : ne pas
+      // renvoyer deux fois le même payload (le second écraserait le premier
+      // avec une version obsolète). Le drainQueue reprendra l'entrée en
+      // échec/unlocked au prochain cycle si la sauvegarde directe a échoué.
+      if (inFlightSaves.has(item.schoolId)) continue;
       // Reprise progressive : après un échec passager (réseau lent, délai dépassé),
       // on attend de plus en plus longtemps (15 s, 30 s, 1 min… jusqu'à 5 min) au lieu
       // de renvoyer plusieurs Mo en boucle, ce qui saturait aussi la base.
@@ -476,11 +497,24 @@ export async function queueSave(schoolId, draft, opts) {
   const online = typeof navigator !== 'undefined' ? navigator.onLine : true;
   if (online && opts && opts.saveSchoolData) {
     setStatus({ syncing: true });
+    inFlightSaves.add(schoolId);
+    // Écriture PERSISTANTE dans la file dès le début de l'envoi : si la page
+    // est rechargée ou si l'utilisateur revient dans le module avant la fin
+    // de la requête (jusqu'à 90 s sur une connexion lente), pendingSchools()
+    // signalera une saisie non synchronisée et empêchera le chargement de
+    // remplacer le brouillon local par l'ancienne version du serveur.
+    // drainQueue ignore les écoles dans inFlightSaves pour éviter un double
+    // envoi ; après rechargement, l'entrée redevient rejouable normalement.
+    let queueId = null;
+    try {
+      queueId = await upsertQueueForSchool(schoolId, draft, access, { attempts: 0, direct: true });
+    } catch (_) {}
     try {
       const newVersion = await opts.saveSchoolData(schoolId, draft, access);
       // Sauvegarde directe réussie : l'école n'est plus « bloquée » (elle a pu
       // se re-synchroniser avec le serveur).
       unblockSchool(schoolId);
+      if (queueId != null) { try { await removeQueue(queueId); } catch (_) {} }
       // Renvoie la nouvelle version au composant appelant : sans ça, la
       // prochaine modification locale enverrait encore l'ANCIEN numéro de
       // version et se ferait rejeter à tort comme un conflit avec sa propre
@@ -513,6 +547,8 @@ export async function queueSave(schoolId, draft, opts) {
         if (suspended && !reportedBefore) reportRejected(schoolId, message);
         setStatus({ lastError: message, suspended });
       }
+    } finally {
+      inFlightSaves.delete(schoolId);
     }
     setStatus({ syncing: false, pendingCount: await countPending() });
   } else {
@@ -536,6 +572,7 @@ export default {
   retrySync,
   clearQueue,
   pendingSchools,
+  inFlightSchools,
   blockedSchools,
   requestPersistentStorage,
 };

@@ -17,7 +17,7 @@ import {
 } from 'recharts';
 import {
   initOfflineSync, subscribeSyncStatus, queueSave,
-  getInstantCache, primeCacheFromServer, retrySync, clearQueue, pendingSchools, blockedSchools,
+  getInstantCache, primeCacheFromServer, retrySync, clearQueue, pendingSchools, inFlightSchools, blockedSchools,
 } from './offline/syncManager';
 import ChesterWidget from './components/Chester';
 import AgentChat from './components/AgentChat';
@@ -16235,11 +16235,15 @@ setSession(saved);
         // lieu de l'écraser — évite la « disparition » des données saisies.
         const localVersion = (localCache && localCache.__version) || 0;
         const serverVersion = (st && st.__version) || 0;
-        const [pending, blocked] = await Promise.all([
+        const [pending, blocked, saving] = await Promise.all([
           pendingSchools().catch(() => new Set()),
           blockedSchools().catch(() => new Set()),
+          Promise.resolve(inFlightSchools()),
         ]);
-        const keepLocal = pending.has(activeSchoolId) || blocked.has(activeSchoolId);
+        // Une sauvegarde directe encore en cours est également une saisie non
+        // confirmée : la garder, sinon un retour dans le module recharge l'ancienne
+        // version serveur et l'utilisateur voit sa modification « s'annuler ».
+        const keepLocal = pending.has(activeSchoolId) || blocked.has(activeSchoolId) || saving.has(activeSchoolId);
         if (localCache && (localVersion > serverVersion || keepLocal)) {
           setSchoolState(localCache);
           setSchoolLoadError('');
@@ -16283,11 +16287,15 @@ setSession(saved);
         if (cancelled) return;
         const localVersion = (localCache && localCache.__version) || 0;
         const serverVersion = (st && st.__version) || 0;
-        const [pending, blocked] = await Promise.all([
+        const [pending, blocked, saving] = await Promise.all([
           pendingSchools().catch(() => new Set()),
           blockedSchools().catch(() => new Set()),
+          Promise.resolve(inFlightSchools()),
         ]);
-        const keepLocal = pending.has(activeSchoolId) || blocked.has(activeSchoolId);
+        // Une sauvegarde directe encore en cours est également une saisie non
+        // confirmée : la garder, sinon un retour dans le module recharge l'ancienne
+        // version serveur et l'utilisateur voit sa modification « s'annuler ».
+        const keepLocal = pending.has(activeSchoolId) || blocked.has(activeSchoolId) || saving.has(activeSchoolId);
         if (st && (keepLocal || localVersion > serverVersion)) {
           if (localCache) await primeCacheFromServer(activeSchoolId, localCache).catch(() => {});
         } else if (st) {
