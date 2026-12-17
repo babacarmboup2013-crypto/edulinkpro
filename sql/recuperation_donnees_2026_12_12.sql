@@ -31,7 +31,7 @@
 -- ----------------------------------------------------------------------------
 select
   sd.school_id,
-  s.nom as ecole,
+  s.name as ecole,
   sd.version,
   sd.updated_at,
   (sd.payload->>'header') as header_resume,
@@ -67,7 +67,7 @@ order by sd.updated_at desc;
 -- ----------------------------------------------------------------------------
 select
   sd.school_id,
-  s.nom as ecole,
+  s.name as ecole,
   sd.version,
   sd.updated_at,
   (sd.payload->>'header') as header_resume
