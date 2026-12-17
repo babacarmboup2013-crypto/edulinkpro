@@ -1508,8 +1508,10 @@ function mergePayloadAdditive(serverData, localData) {
   if (Array.isArray(serverData)) {
     const map = new Map();
     const nonId = (arr) => (Array.isArray(arr) ? arr : []).filter((el) => !(el && typeof el === 'object' && el.id != null));
+    // Le SERVEUR prévaut pour les éléments existants (même id). Le local n'ajoute
+    // que ce qui n'existe pas encore côté serveur (ajouts purs — jamais d'écrasement).
     (serverData || []).forEach((el) => { if (el && typeof el === 'object' && el.id != null) map.set(el.id, el); });
-    (Array.isArray(localData) ? localData : []).forEach((el) => { if (el && typeof el === 'object' && el.id != null) map.set(el.id, el); });
+    (Array.isArray(localData) ? localData : []).forEach((el) => { if (el && typeof el === 'object' && el.id != null && !map.has(el.id)) map.set(el.id, el); });
     // Éléments sans identifiant (textes, domaines du barème, journaux…) : on les réunit SANS
     // doublon. Sans cette déduplication, chaque conflit de version recopiait la liste entière
     // (cycles, enseignants, domaines du barème…) et les données de l'école gonflaient jusqu'à
