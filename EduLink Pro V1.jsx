@@ -16246,12 +16246,22 @@ setSession(saved);
         // confirmée : la garder, sinon un retour dans le module recharge l'ancienne
         // version serveur et l'utilisateur voit sa modification « s'annuler ».
         const keepLocal = pending.has(activeSchoolId) || blocked.has(activeSchoolId) || saving.has(activeSchoolId);
-        if (localCache && (localVersion > serverVersion || keepLocal)) {
+        // Le directeur (role 'school') doit toujours voir les données serveur
+        // fraîches quand il est en ligne et sans écriture en attente, afin de
+        // voir les notes saisies par les enseignants. Le cache local ne l'emporte
+        // que s'il y a des saisies locales non synchronisées pour cette école.
+        const isDirector = session && session.role === 'school';
+        const preferServer = isDirector && !keepLocal && st;
+        if (localCache && !preferServer && (localVersion > serverVersion || keepLocal)) {
           setSchoolState(localCache);
           setSchoolLoadError('');
           // Re-prime le cache avec la version locale pour la garantir face à
           // la version serveur plus ancienne déjà écrite par loadSchoolData.
           await primeCacheFromServer(activeSchoolId, localCache).catch(() => {});
+        } else if (preferServer) {
+          setSchoolState(st);
+          setSchoolLoadError('');
+          await primeCacheFromServer(activeSchoolId, st).catch(() => {});
         } else {
           setSchoolState(st);
           setSchoolLoadError('');
@@ -16269,14 +16279,14 @@ setSession(saved);
     return () => { cancelled = true; };
   }, [activeSchoolId, loadNonce]);
 
-  // TEMPS RÉEL pour les rôles de lecture/administration (IEF, Super Admin) :
+  // TEMPS RÉEL pour les rôles de lecture/administration (IEF, Super Admin, Directeur) :
   // rechargement périodique de l'école ouverte pour que les saisies faites par
   // les écoles apparaissent sans recharger la page ni rouvrir l'école. Utilise
   // la même protection « keepLocal » que le chargement principal : une saisie
   // locale en attente ou une version locale plus récente ne sont jamais
   // écrasées par l'ancienne version serveur.
   useEffect(() => {
-    const readerRole = session && (session.role === 'ief' || session.role === 'admin');
+    const readerRole = session && (session.role === 'ief' || session.role === 'admin' || session.role === 'school');
     if (!readerRole || !activeSchoolId) return undefined;
     let cancelled = false;
     const refresh = async () => {
