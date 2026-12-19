@@ -3221,7 +3221,7 @@ function allowedPagesFor(session) {
 // réservée dans la navigation dès la V1, mais les fonctions arrivent en V2.
 const PERSONNEL_SPACE_ITEM = {
   id: 'personnel_space',
-  label: 'Espace personnel',
+  label: 'Discussion et réunion',
   icon: MessageCircle,
   needsSchool: true,
   badge: 'V2',
@@ -3254,7 +3254,6 @@ const NAV_ITEMS = (session) => {
       VISITE_GUIDEE_ITEM,
       { id: 'actualites', label: 'Actualités', icon: MessageCircle, needsSchool: true },
       { id: 'mesdemandes', label: 'Mes demandes', icon: ClipboardCheck, needsSchool: true },
-      PERSONNEL_SPACE_ITEM,
       {
         id: 'eleves', label: 'Classes', icon: GraduationCap, needsSchool: true, expandable: true,
         children: [
@@ -3262,6 +3261,7 @@ const NAV_ITEMS = (session) => {
           { id: 'enseignants', label: 'Espace Enseignants' },
         ],
       },
+      PERSONNEL_SPACE_ITEM,
     );
     return items;
   }
@@ -3274,8 +3274,8 @@ const NAV_ITEMS = (session) => {
       VISITE_GUIDEE_ITEM,
       { id: 'paiements', label: 'Comptabilité', icon: CreditCard, needsSchool: true },
       { id: 'mesdemandes', label: 'Mes demandes', icon: ClipboardCheck, needsSchool: true },
-      PERSONNEL_SPACE_ITEM,
       { id: 'data', label: 'Données', icon: Database, needsSchool: true },
+      PERSONNEL_SPACE_ITEM,
     ];
   }
   if (session.role === 'secretary') {
@@ -3286,8 +3286,8 @@ const NAV_ITEMS = (session) => {
       { id: 'actualites', label: 'Actualités', icon: MessageCircle, needsSchool: true },
       { id: 'mesdemandes', label: 'Mes demandes', icon: ClipboardCheck, needsSchool: true },
       { id: 'personnel', label: 'Personnel', icon: Users, needsSchool: true },
-      PERSONNEL_SPACE_ITEM,
       { id: 'eleves', label: 'Classes', icon: GraduationCap, needsSchool: true, expandable: true, children: [{ id: 'classes', label: 'Espace élèves' }, { id: 'enseignants', label: 'Espace Enseignants' }] },
+      PERSONNEL_SPACE_ITEM,
       { id: 'data', label: 'Données', icon: Database, needsSchool: true },
     ];
   }
@@ -3297,7 +3297,6 @@ const NAV_ITEMS = (session) => {
     VISITE_GUIDEE_ITEM,
     { id: 'actualites', label: 'Actualités', icon: MessageCircle, needsSchool: true },
     { id: 'personnel', label: 'Personnel', icon: Users, needsSchool: true },
-    PERSONNEL_SPACE_ITEM,
     {
       id: 'eleves', label: 'Classes', icon: GraduationCap, needsSchool: true, expandable: true,
       children: [
@@ -3306,6 +3305,7 @@ const NAV_ITEMS = (session) => {
       ],
     },
     { id: 'paiements', label: 'Comptabilité', icon: CreditCard, needsSchool: true },
+    PERSONNEL_SPACE_ITEM,
     { id: 'data', label: 'Données', icon: Database, needsSchool: true },
   );
   return items;
@@ -3333,38 +3333,57 @@ const PAGE_TITLES = {
 
 function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasActiveSchool }) {
   const [evalOpen, setEvalOpen] = useState(['classes', 'saisie', 'synth', 'bull'].includes(active));
+  const [collapsed, setCollapsed] = useState(false);
   const items = NAV_ITEMS(session);
+  const hideLabels = collapsed;
 
   return (
     <>
       {mobileOpen && <div className="fixed inset-0 bg-black/40 z-30 md:hidden" onClick={() => setMobileOpen(false)} />}
       <aside
-        className={`no-print fixed md:sticky top-0 z-40 h-screen w-[272px] flex-shrink-0 flex flex-col transition-transform duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+        className={`no-print fixed md:sticky top-0 z-40 h-screen flex-shrink-0 flex flex-col transition-all duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'} ${collapsed ? 'w-[92px]' : 'w-[272px]'}`}
         style={{ background: '#f6f7fb', borderRight: '1px solid #e6e8f0', color: '#16233d' }}
       >
-        <div className="mx-3 mt-3 mb-2 px-4 pt-4 pb-4 rounded-2xl" style={{ background: 'linear-gradient(150deg,#1b2a4a 0%,#101c33 72%)', border: '1px solid #101c33', boxShadow: '0 10px 24px -14px rgba(16,28,51,.55)' }}>
+        <div className={`mx-3 mt-3 mb-2 rounded-2xl ${collapsed ? 'px-2 pt-3 pb-3' : 'px-4 pt-4 pb-4'}`} style={{ background: 'linear-gradient(150deg,#1b2a4a 0%,#101c33 72%)', border: '1px solid #101c33', boxShadow: '0 10px 24px -14px rgba(16,28,51,.55)' }}>
           <button
             onClick={() => { setActive(homePageFor(session.role)); setMobileOpen(false); }}
             title="Retour à l'accueil"
-            className="flex items-center gap-3 w-full text-left rounded-xl hover:bg-white/10 transition-colors px-1 py-1 -mx-1"
+            className={`flex items-center w-full rounded-xl hover:bg-white/10 transition-colors ${collapsed ? 'justify-center px-1 py-1' : 'gap-3 text-left px-1 py-1 -mx-1'}`}
           >
-            <img src={`${import.meta.env.BASE_URL}edulink-favicon.svg`} alt="EduLink Pro" className="h-9 w-9" />
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-[17px] font-bold text-white">EduLink Pro</h1>
-                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: '#c89b3c', color: '#101c33' }}>V1</span>
+            <img src={`${import.meta.env.BASE_URL}edulink-favicon.svg`} alt="EduLink Pro" className="h-9 w-9 flex-shrink-0" />
+            {!hideLabels && (
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-[17px] font-bold text-white">EduLink Pro</h1>
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: '#c89b3c', color: '#101c33' }}>V1</span>
+                </div>
+                <p className="text-[10px] mt-0.5 font-medium leading-tight" style={{ color: '#c5d0e2' }}>Gestion scolaire intelligente</p>
               </div>
-              <p className="text-[10px] mt-0.5 font-medium leading-tight" style={{ color: '#c5d0e2' }}>Gestion scolaire intelligente</p>
-            </div>
+            )}
           </button>
         </div>
 
-        <nav className="flex-1 overflow-auto mx-3 mb-3 px-3 py-3 rounded-2xl" style={{ background: '#ffffff', border: '1px solid #e6e8f0', boxShadow: '0 1px 2px rgba(26,33,56,.04)' }}>
-          <div className="px-2 pb-3 text-[10px] font-extrabold uppercase tracking-[.14em]" style={{ color: '#8a93a6' }}>Menu</div>
+        <nav className={`flex-1 overflow-auto mx-3 mb-3 rounded-2xl ${collapsed ? 'px-2 py-3' : 'px-3 py-3'}`} style={{ background: '#ffffff', border: '1px solid #e6e8f0', boxShadow: '0 1px 2px rgba(26,33,56,.04)' }}>
+          <div className="flex items-center justify-between gap-2 px-2 pb-3">
+            {!hideLabels && <div className="text-[10px] font-extrabold uppercase tracking-[.14em]" style={{ color: '#8a93a6' }}>Menu</div>}
+            <button
+              type="button"
+              onClick={() => setCollapsed((v) => !v)}
+              className="ml-auto inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors hover:bg-[#eef2f8]"
+              style={{ color: '#5f6b80' }}
+              title={collapsed ? 'Afficher les textes' : 'Masquer les textes'}
+              aria-label={collapsed ? 'Afficher les textes du menu' : 'Masquer les textes du menu'}
+            >
+              <span className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors" style={{ background: collapsed ? '#d7dbe6' : '#c89b3c' }}>
+                <span className="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform" style={{ transform: collapsed ? 'translateX(2px)' : 'translateX(18px)' }} />
+              </span>
+              {!hideLabels && <span>{collapsed ? 'Texte' : 'Texte'}</span>}
+            </button>
+          </div>
           {items.map((item, idx) => {
             const disabled = item.needsSchool && !hasActiveSchool;
             const num = String(idx + 1).padStart(2, '0');
-            const base = "w-full text-left px-3 py-3 rounded-xl text-[15px] flex items-center gap-3 transition-all group";
+            const base = `w-full ${hideLabels ? 'justify-center px-2' : 'text-left px-3'} py-3 rounded-xl text-[15px] flex items-center gap-3 transition-all group`;
             const stateCls = disabled ? "opacity-35 cursor-not-allowed" : "hover:bg-[#1b2a4a]";
             if (item.expandable) {
               const isActiveGroup = item.children.some((c) => c.id === active);
@@ -3372,18 +3391,19 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
                 <div key={item.id} className="mb-1">
                   <button
                     disabled={disabled}
-                    onClick={() => setEvalOpen((o) => !o)}
+                    onClick={() => { if (hideLabels) { setCollapsed(false); setEvalOpen(true); } else { setEvalOpen((o) => !o); } }}
                     className={`${base} ${stateCls}`}
                     style={isActiveGroup ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { color: '#16233d' }}
+                    title={hideLabels ? item.label : undefined}
                   >
-                    <span className="text-[11px] font-extrabold tracking-[.06em] w-6 flex-shrink-0" style={{ color: isActiveGroup ? '#e0bd6d' : '#8a93a6' }}>{num}</span>
+                    {!hideLabels && <span className="text-[11px] font-extrabold tracking-[.06em] w-6 flex-shrink-0" style={{ color: isActiveGroup ? '#e0bd6d' : '#8a93a6' }}>{num}</span>}
                     <span className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: isActiveGroup ? 'rgba(255,255,255,.12)' : '#eef2f8', color: isActiveGroup ? '#e0bd6d' : '#1b2a4a' }}>
                       <item.icon size={18} />
                     </span>
-                    <span className={`font-bold flex-1 ${!isActiveGroup && !disabled ? 'group-hover:text-white' : ''}`}>{item.label}</span>
-                    <ChevronRight size={15} className={`transition-transform ${evalOpen ? 'rotate-90' : ''} ${!isActiveGroup && !disabled ? 'group-hover:text-white/80' : ''}`} style={{ color: isActiveGroup ? '#d7e1f2' : '#7a8499' }} />
+                    {!hideLabels && <span className={`font-bold flex-1 ${!isActiveGroup && !disabled ? 'group-hover:text-white' : ''}`}>{item.label}</span>}
+                    {!hideLabels && <ChevronRight size={15} className={`transition-transform ${evalOpen ? 'rotate-90' : ''} ${!isActiveGroup && !disabled ? 'group-hover:text-white/80' : ''}`} style={{ color: isActiveGroup ? '#d7e1f2' : '#7a8499' }} />}
                   </button>
-                  {evalOpen && !disabled && (
+                  {evalOpen && !disabled && !hideLabels && (
                     <div className="ml-[56px] mt-1 pl-3 border-l" style={{ borderColor: '#e6e8f0' }}>
                       {item.children.map((c) => {
                         const cActive = active === c.id;
@@ -3411,13 +3431,14 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
                 onClick={() => { setActive(item.id); setMobileOpen(false); }}
                 className={`${base} mb-1 ${stateCls}`}
                 style={isActive ? { background: '#1b2a4a', color: '#ffffff', boxShadow: '0 8px 18px -10px rgba(27,42,74,.55)' } : { color: '#16233d' }}
+                title={hideLabels ? item.label : undefined}
               >
-                <span className="text-[11px] font-extrabold tracking-[.06em] w-6 flex-shrink-0" style={{ color: isActive ? '#e0bd6d' : '#8a93a6' }}>{num}</span>
+                {!hideLabels && <span className="text-[11px] font-extrabold tracking-[.06em] w-6 flex-shrink-0" style={{ color: isActive ? '#e0bd6d' : '#8a93a6' }}>{num}</span>}
                 <span className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: isActive ? 'rgba(255,255,255,.12)' : '#eef2f8', color: isActive ? '#e0bd6d' : '#1b2a4a' }}>
                   <item.icon size={18} />
                 </span>
-                <span className={`font-bold flex-1 ${!isActive && !disabled ? 'group-hover:text-white' : ''}`}>{item.label}</span>
-                {item.badge && (
+                {!hideLabels && <span className={`font-bold flex-1 ${!isActive && !disabled ? 'group-hover:text-white' : ''}`}>{item.label}</span>}
+                {!hideLabels && item.badge && (
                   <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded" style={isActive ? { background: 'rgba(255,255,255,.14)', color: '#e0bd6d', border: '1px solid rgba(224,189,109,.35)' } : { background: '#f8f3e6', color: '#a8771f', border: '1px solid #ecdca8' }}>
                     {item.badge}
                   </span>
@@ -3427,11 +3448,17 @@ function Sidebar({ session, active, setActive, mobileOpen, setMobileOpen, hasAct
           })}
         </nav>
 
-        <div className="px-4 py-3.5 text-[11px] mx-3 mb-3 rounded-2xl" style={{ background: '#ffffff', border: '1px solid #e6e8f0', color: '#7a8499' }}>
-          <b style={{ color: '#1b2a4a' }}>EduLink Pro</b> - V1
-          <div className="mt-1.5 pt-1.5 text-[9.5px]" style={{ borderTop: '1px solid #eef0f4', color: '#9aa3b2' }}>
-            © {new Date().getFullYear()} Groupe InTechSoft Enterprises
-          </div>
+        <div className={`mx-3 mb-3 rounded-2xl ${collapsed ? 'px-2 py-3 text-center' : 'px-4 py-3.5'} text-[11px]`} style={{ background: '#ffffff', border: '1px solid #e6e8f0', color: '#7a8499' }}>
+          {hideLabels ? (
+            <b style={{ color: '#1b2a4a' }}>V1</b>
+          ) : (
+            <>
+              <b style={{ color: '#1b2a4a' }}>EduLink Pro</b> - V1
+              <div className="mt-1.5 pt-1.5 text-[9.5px]" style={{ borderTop: '1px solid #eef0f4', color: '#9aa3b2' }}>
+                © {new Date().getFullYear()} Groupe InTechSoft Enterprises
+              </div>
+            </>
+          )}
         </div>
       </aside>
     </>
