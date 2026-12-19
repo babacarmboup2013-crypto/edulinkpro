@@ -2555,13 +2555,9 @@ function LoginClock() {
   const d = now.toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
   const date = d.charAt(0).toUpperCase() + d.slice(1);
   return (
-    <div className="mt-8 flex flex-col items-center text-center" data-testid="login-clock">
-      <div className="text-[64px] font-extrabold leading-none tracking-tight tabular-nums sm:text-[76px]">{time}</div>
-      <div className="mt-4 text-[15px] font-medium tracking-wide text-white/70 sm:text-[18px]">{date}</div>
-      <div className="mt-9 h-px w-16 bg-white/25" />
-      <p className="mt-6 max-w-[320px] text-[13px] leading-relaxed text-white/60">
-        Portail sécurisé EduLink Pro — gestion scolaire, suivis, évaluations et administration.
-      </p>
+    <div className="flex flex-col" data-testid="login-clock">
+      <div className="text-[44px] font-extrabold leading-none tracking-tight tabular-nums sm:text-[56px]" style={{ color: '#fff' }}>{time}</div>
+      <div className="mt-2 text-[14px] font-medium tracking-wide text-white/75 sm:text-[15px]">{date}</div>
     </div>
   );
 }
@@ -2921,8 +2917,11 @@ const entered = String(code).trim();
           </div>
         </div>
 
-        <div className="relative z-10 mt-10 text-[12px] text-white/50">
-          Votre code d'accès est personnel. Ne le communiquez à personne.
+        <div className="relative z-10 mt-10">
+          <LoginClock />
+          <div className="mt-6 text-[12px] text-white/50">
+            Votre code d'accès est personnel. Ne le communiquez à personne.
+          </div>
         </div>
       </aside>
 
@@ -3086,23 +3085,27 @@ function CodeField({ code, setCode, show, setShow, label }) {
     <div>
       <label className="mb-1.5 block">{label}</label>
       <div className="relative">
-        <KeyRound size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" style={{ color: '#a9b0c2' }} />
         <input
           type={show ? 'text' : 'password'}
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          className="sygenop-input sygenop-login-input h-12 w-full pl-11 pr-12"
+          className="sygenop-input sygenop-login-input h-12 w-full pl-4 pr-20"
           placeholder="••••••"
         />
-        <button
-          type="button"
-          onClick={() => setShow(!show)}
-          className="auth-eye absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 transition-colors"
-          style={{ color: '#a9b0c2' }}
-          aria-label={show ? 'Masquer le code' : 'Afficher le code'}
-        >
-          {show ? <EyeOff size={18} /> : <Eye size={18} />}
-        </button>
+        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+          <span className="pointer-events-none grid place-items-center" style={{ color: '#a9b0c2', width: 28, height: 28 }}>
+            <KeyRound size={18} />
+          </span>
+          <button
+            type="button"
+            onClick={() => setShow(!show)}
+            className="auth-eye rounded-lg p-1.5 transition-colors"
+            style={{ color: '#a9b0c2' }}
+            aria-label={show ? 'Masquer le code' : 'Afficher le code'}
+          >
+            {show ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -3130,16 +3133,18 @@ function SearchPicker({ label, placeholder, query, setQuery, results, loading, s
         </div>
       ) : (
         <div className="relative">
-          <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" style={{ color: '#a9b0c2' }} />
           <input
             type="text"
             value={query}
             disabled={disabled}
             onChange={(e) => setQuery(e.target.value)}
-            className="sygenop-input sygenop-login-input h-12 w-full pl-11 pr-4 disabled:opacity-50"
+            className="sygenop-input sygenop-login-input h-12 w-full pl-4 pr-11 disabled:opacity-50"
             placeholder={disabled ? emptyHint : placeholder}
             autoComplete="off"
           />
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 grid place-items-center" style={{ color: '#a9b0c2' }}>
+            <Search size={18} />
+          </span>
           {!disabled && query.trim().length >= minChars && (
             <div
               className="absolute left-0 right-0 mt-1 rounded-lg border shadow-lg z-10 max-h-56 overflow-auto sygenop-input"
