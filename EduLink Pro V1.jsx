@@ -9,7 +9,7 @@ import {
   MessageCircle, Receipt, History, Trophy, Building2, Printer, FileSpreadsheet,
   Upload, Save, RotateCcw, AlertCircle, Globe, TrendingDown, ArrowUpCircle,
   ArrowDownCircle, Scale, Package, ScanLine, FileText, Award, ClipboardCheck,
-  CalendarX, Layers, Compass
+  CalendarX, Layers, Compass, Lock
 } from 'lucide-react';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -79,11 +79,6 @@ async function fetchSchoolPayloads(ids, chunk = 10) {
 }
 const pageIsVisible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
 
-// 🔒 Écoles dont les suppressions (personnel + élèves) sont verrouillées pour TOUS les profils
-const LOCKED_DELETE_SCHOOL_IDS = new Set([
-  '2486940d-ca2e-49ac-9646-b164d0d7e78d', // GS BPEN — Élémentaire
-  '0c3fd3ef-a499-4b9b-9211-8084f4cba212',  // GS BPEN — Préscolaire
-]);
 
 // ---- Réduction automatique des logos trop lourds ----
 // Un logo non compressé (jusqu'à 5,8 Mo en base64) est rechargé à CHAQUE connexion et
@@ -2543,6 +2538,10 @@ function ActualitesTicker({ actualites, onOpen }) {
           ))}
         </div>
       )}
+
+      {/* ===== SÉCURITÉ — CODE DÉVERROUILLAGE COMPTABILITÉ ===== */}
+      <SuperAdminSecurityTab notify={notify} session={session} />
+
     </div>
   );
 }
@@ -6590,9 +6589,9 @@ function PersonnelProfileModal({ person, state, updateState, notify, readOnly, o
   );
 }
 
-function PersonnelView({ state, loading, updateState, notify, session, readOnly, schoolId }) {
+function PersonnelView({ state, loading, updateState, notify, session, readOnly, schoolId, verrouillage, onSetVerrouillage }) {
   const schoolCycle = state?.header?.cycle || LEGACY_DEFAULT_CYCLE;
-  const deletionsLocked = schoolId ? LOCKED_DELETE_SCHOOL_IDS.has(schoolId) : false;
+  const deletionsLocked = verrouillage ? verrouillage.personnel === true : false;
   const [tab, setTab] = useState('liste');
   const [modalPerson, setModalPerson] = useState(undefined); // undefined = closed, null = new, obj = edit
   const [toDelete, setToDelete] = useState(null);
@@ -7019,7 +7018,7 @@ function StudentSectionNav({ section, onChange, sections = STUDENT_SECTIONS }) {
   );
 }
 
-function SaisieView({ state, loading, updateState, notify, teacherName, teacherStaffId, readOnly, initialSection = 'classes', sections = STUDENT_SECTIONS, schoolId }) {
+function SaisieView({ state, loading, updateState, notify, teacherName, teacherStaffId, readOnly, initialSection = 'classes', sections = STUDENT_SECTIONS, schoolId, verrouillage, onSetVerrouillage }) {
   const [studentSection, setStudentSection] = useState(initialSection);
   const [level, setLevel] = useState('CI');
   const [classId, setClassId] = useState(null);
@@ -7036,7 +7035,7 @@ const classes = (state && state.classes) || {};
   // Limite « 2 classes par niveau » réservée aux écoles privées (par défaut, sauf modification du Super Admin).
   // La même logique de détection que dans PaieTab est utilisée.
   const isPrivateSchool = String(state?.header?.type || state?.type || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes('privee');
-  const deletionsLocked = schoolId ? LOCKED_DELETE_SCHOOL_IDS.has(schoolId) : false;
+  const deletionsLocked = verrouillage ? verrouillage.eleves === true : false;
   const maxClassesPerLevel = state?.header?.max_classes_per_level ?? (isPrivateSchool ? 2 : null);
   const classCountForLevel = (Object.values(classes) || []).filter((c) => c.level === level).length;
   const privateLevelFull = maxClassesPerLevel && classCountForLevel >= maxClassesPerLevel;
@@ -13373,7 +13372,7 @@ function VisiteGuideeView({ session, setActive, hasActiveSchool, dark, agentCont
    SUPER ADMIN — TRANSPARENCE GS BPEN
    Lecture seule du miroir d'audit protégé (RPC dédiée).
    ============================================================ */
-function TransparenceBpenView({ session, notify }) {
+function TransparenceBpenView({ session, notify, verrouillageEcoles, setVerrouillageEcole }) {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -13452,6 +13451,62 @@ function TransparenceBpenView({ session, notify }) {
           <input type="checkbox" checked={financeOnly} onChange={(e) => setFinanceOnly(e.target.checked)} />
           Finances uniquement
         </label>
+      </div>
+
+      {/* ===== VERROUILLAGE PERSONNEL / ÉLÈVES (GS BPEN) ===== */}
+      <div className="sygenop-card p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <Lock size={16} style={{ color: 'var(--green-d)' }} />
+          <div className="font-bold text-ink">Verrouillage Personnel & Élèves</div>
+        </div>
+        <p className="text-[11px] text-muted">
+          Verrouillez ou déverrouillez la suppression et la modification du personnel et des élèves pour chaque école GS BPEN. Quand une école est verrouillée, personne (même le directeur) ne peut supprimer ni modifier les fiches.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {schools.map(([id, name]) => {
+            const v = (verrouillageEcoles && verrouillageEcoles[id]) || { personnel: false, eleves: false };
+            const verrPers = !!v.personnel;
+            const verrElev = !!v.eleves;
+            return (
+              <div key={id} className="border rounded-xl p-3" style={{ background: (verrPers || verrElev) ? '#fef3c7' : 'var(--bg)' }}>
+                <div className="font-semibold text-sm text-ink mb-2">{name}</div>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-xs text-muted">Personnel (suppr. + modif.)</span>
+                  <button
+                    type="button"
+                    onClick={() => setVerrouillageEcole(id, 'personnel', !verrPers)}
+                    className="px-2.5 py-1 rounded text-xs font-semibold border"
+                    style={{
+                      background: verrPers ? 'var(--red-l)' : 'var(--green-l)',
+                      color: verrPers ? 'var(--red-d)' : 'var(--green-d)',
+                      borderColor: verrPers ? 'var(--red)' : 'var(--green-d)',
+                    }}
+                  >
+                    {verrPers ? '🔒 Verrouillé' : '🔓 Ouvert'}
+                  </button>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-muted">Élèves (suppr. + modif.)</span>
+                  <button
+                    type="button"
+                    onClick={() => setVerrouillageEcole(id, 'eleves', !verrElev)}
+                    className="px-2.5 py-1 rounded text-xs font-semibold border"
+                    style={{
+                      background: verrElev ? 'var(--red-l)' : 'var(--green-l)',
+                      color: verrElev ? 'var(--red-d)' : 'var(--green-d)',
+                      borderColor: verrElev ? 'var(--red)' : 'var(--green-d)',
+                    }}
+                  >
+                    {verrElev ? '🔒 Verrouillé' : '🔓 Ouvert'}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <p className="text-[10px] text-muted italic">
+          L'état est conservé (localStorage) et s'applique immédiatement aux rubriques Personnel et Classes de l'école concernée.
+        </p>
       </div>
 
       {error && (
@@ -15955,7 +16010,7 @@ const [iefList, setIefList] = useState([]);
     ...(isGlobalAdmin ? [{ id: 'groupes', label: 'Groupes scolaires', icon: Layers }] : []),
     { id: 'admins', label: 'Comptes IEF', icon: UserCog },
     { id: 'iefs', label: 'Gestion des IEF', icon: Database },
-    ...(isGlobalAdmin ? [{ id: 'securite', label: 'Sécurité', icon: ShieldCheck }] : []),
+
   ];
 
   const activeIefId = isGlobalAdmin ? adminIefId : (session && session.iefId);
@@ -16014,7 +16069,7 @@ const [iefList, setIefList] = useState([]);
       {tab === 'groupes' && isGlobalAdmin && <GroupesAdminTab notify={notify} session={session} iefList={mergedIefList} />}
       {tab === 'admins' && <IEFAccountsTab notify={notify} session={session} iefIdOverride={activeIefId} iefList={mergedIefList} />}
       {tab === 'iefs' && <IEFsAdminTab notify={notify} iefId={activeIefId} />}
-      {tab === 'securite' && isGlobalAdmin && <SuperAdminSecurityTab notify={notify} session={session} />}
+
     </div>
   );
 }
@@ -16097,6 +16152,29 @@ export default function SygenopApp({ onBack, connectHome, adminOnly = false }) {
     setToast({ msg, err });
     setTimeout(() => setToast(null), 3500);
   }, []);
+
+  // Verrouillage dynamique (personnel + élèves) par école — persistant (localStorage)
+  const [verrouillageEcoles, setVerrouillageEcolesState] = useState(() => {
+    try {
+      const v = loadJSON('sygenop_verrouillage_ecoles', {});
+      return v && typeof v === 'object' ? v : {};
+    } catch { return {}; }
+  });
+  useEffect(() => { saveJSON('sygenop_verrouillage_ecoles', verrouillageEcoles); }, [verrouillageEcoles]);
+
+  function getVerrouillageEcole(schoolId) {
+    if (!schoolId) return { personnel: false, eleves: false };
+    const v = verrouillageEcoles[schoolId];
+    return v && typeof v === 'object'
+      ? { personnel: !!v.personnel, eleves: !!v.eleves }
+      : { personnel: false, eleves: false };
+  }
+  function setVerrouillageEcole(schoolId, champ, valeur) {
+    setVerrouillageEcolesState(prev => ({
+      ...prev,
+      [schoolId]: { ...(prev[schoolId] || {}), [champ]: !!valeur },
+    }));
+  }
 
 // Rétablit la session sauvegardée au rechargement (mode hors-ligne).
   useEffect(() => {
@@ -16702,7 +16780,7 @@ function openSchool(id, name, actif) {
   } else if (active === 'superadmin') {
     body = <SuperAdminView notify={notify} onOpenSchool={openSchool} session={session} migrationStatus={migrationStatus} />;
   } else if (active === 'transparence_bpen') {
-    body = <TransparenceBpenView session={session} notify={notify} />;
+    body = <TransparenceBpenView session={session} notify={notify} verrouillageEcoles={verrouillageEcoles} setVerrouillageEcole={setVerrouillageEcole} />;
   } else if (active === 'dash') {
     body = (
       <DashboardView
@@ -16733,11 +16811,11 @@ function openSchool(id, name, actif) {
   } else if (active === 'visite_guidee') {
     body = <VisiteGuideeView session={session} setActive={setActive} hasActiveSchool={!!activeSchoolId} dark={dark} agentContext={agentContext} />;
   } else if (active === 'personnel') {
-    body = <PersonnelView state={schoolState} loading={loadingState} updateState={updateState} notify={notify} session={session} readOnly={readOnly} schoolId={activeSchoolId} />;
+    body = <PersonnelView state={schoolState} loading={loadingState} updateState={updateState} notify={notify} session={session} readOnly={readOnly} schoolId={activeSchoolId} verrouillage={getVerrouillageEcole(activeSchoolId)} onSetVerrouillage={(champ, v) => setVerrouillageEcole(activeSchoolId, champ, v)} />;
   } else if (active === 'mesdemandes') {
     body = <StaffMyRequestsView state={schoolState} loading={loadingState} updateState={updateState} notify={notify} session={session} readOnly={readOnly} />;
   } else if (active === 'classes' || active === 'saisie') {
-    body = <SaisieView state={schoolState} loading={loadingState} updateState={updateState} notify={notify} teacherName={teacherName} teacherStaffId={session.staffId} readOnly={readOnly} sections={ELEVE_SECTIONS} schoolId={activeSchoolId} />;
+    body = <SaisieView state={schoolState} loading={loadingState} updateState={updateState} notify={notify} teacherName={teacherName} teacherStaffId={session.staffId} readOnly={readOnly} sections={ELEVE_SECTIONS} schoolId={activeSchoolId} verrouillage={getVerrouillageEcole(activeSchoolId)} onSetVerrouillage={(champ, v) => setVerrouillageEcole(activeSchoolId, champ, v)} />;
   } else if (active === 'synth') {
     body = <SynthView state={schoolState} loading={loadingState} teacherName={teacherName} />;
   } else if (active === 'bull') {
