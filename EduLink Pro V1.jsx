@@ -79,6 +79,12 @@ async function fetchSchoolPayloads(ids, chunk = 10) {
 }
 const pageIsVisible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
 
+// 🔒 Écoles dont les suppressions (personnel + élèves) sont verrouillées pour TOUS les profils
+const LOCKED_DELETE_SCHOOL_IDS = new Set([
+  '2486940d-ca2e-49ac-9646-b164d0d7e78d', // GS BPEN — Élémentaire
+  '0c3fd3ef-a499-4b9b-9211-8084f4cba212',  // GS BPEN — Préscolaire
+]);
+
 // ---- Réduction automatique des logos trop lourds ----
 // Un logo non compressé (jusqu'à 5,8 Mo en base64) est rechargé à CHAQUE connexion et
 // renvoyé à chaque enregistrement de l'école. Au-delà de LOGO_MAX_CHARS, le logo est
@@ -6584,8 +6590,9 @@ function PersonnelProfileModal({ person, state, updateState, notify, readOnly, o
   );
 }
 
-function PersonnelView({ state, loading, updateState, notify, session, readOnly }) {
+function PersonnelView({ state, loading, updateState, notify, session, readOnly, schoolId }) {
   const schoolCycle = state?.header?.cycle || LEGACY_DEFAULT_CYCLE;
+  const deletionsLocked = schoolId ? LOCKED_DELETE_SCHOOL_IDS.has(schoolId) : false;
   const [tab, setTab] = useState('liste');
   const [modalPerson, setModalPerson] = useState(undefined); // undefined = closed, null = new, obj = edit
   const [toDelete, setToDelete] = useState(null);
@@ -6621,6 +6628,7 @@ function PersonnelView({ state, loading, updateState, notify, session, readOnly 
 
   function deletePerson(person) {
     if (readOnly) return;
+    if (deletionsLocked) { notify('Suppression verrouillée : impossible de supprimer un agent du personnel sur cette école (GS BPEN).', true); return; }
     updateState((prev) => ({ ...prev, personnel: (prev.personnel || []).filter((p) => p.id !== person.id) }));
     notify('Membre du personnel supprimé');
     setToDelete(null);
@@ -6690,7 +6698,7 @@ function PersonnelView({ state, loading, updateState, notify, session, readOnly 
           personnel={personnel}
           onAdd={() => setModalPerson(null)}
           onEdit={(p) => setModalPerson(p)}
-          onDelete={(p) => setToDelete(p)}
+          onDelete={deletionsLocked ? null : (p) => setToDelete(p)}
           onCard={(p) => setCardPerson(p)}
           onAttest={(p) => setAttestPerson(p)}
           onProfile={(p) => setProfilePerson(p)}
@@ -6742,7 +6750,7 @@ function PersonnelView({ state, loading, updateState, notify, session, readOnly 
           onCard={() => { setProfilePerson(null); setCardPerson(profilePerson); }}
           onAttest={() => { setProfilePerson(null); setAttestPerson(profilePerson); }}
           onEdit={() => { setProfilePerson(null); setModalPerson(profilePerson); }}
-          onDelete={() => { setProfilePerson(null); setToDelete(profilePerson); }}
+          onDelete={deletionsLocked ? null : () => { setProfilePerson(null); setToDelete(profilePerson); }}
         />
       )}
 
@@ -7008,7 +7016,7 @@ function StudentSectionNav({ section, onChange, sections = STUDENT_SECTIONS }) {
   );
 }
 
-function SaisieView({ state, loading, updateState, notify, teacherName, teacherStaffId, readOnly, initialSection = 'classes', sections = STUDENT_SECTIONS }) {
+function SaisieView({ state, loading, updateState, notify, teacherName, teacherStaffId, readOnly, initialSection = 'classes', sections = STUDENT_SECTIONS, schoolId }) {
   const [studentSection, setStudentSection] = useState(initialSection);
   const [level, setLevel] = useState('CI');
   const [classId, setClassId] = useState(null);
@@ -7025,6 +7033,7 @@ const classes = (state && state.classes) || {};
   // Limite « 2 classes par niveau » réservée aux écoles privées (par défaut, sauf modification du Super Admin).
   // La même logique de détection que dans PaieTab est utilisée.
   const isPrivateSchool = String(state?.header?.type || state?.type || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes('privee');
+  const deletionsLocked = schoolId ? LOCKED_DELETE_SCHOOL_IDS.has(schoolId) : false;
   const maxClassesPerLevel = state?.header?.max_classes_per_level ?? (isPrivateSchool ? 2 : null);
   const classCountForLevel = (Object.values(classes) || []).filter((c) => c.level === level).length;
   const privateLevelFull = maxClassesPerLevel && classCountForLevel >= maxClassesPerLevel;
@@ -8381,6 +8390,7 @@ function addStudent(student) {
 
   function confirmDelete() {
     if (readOnly) return;
+    if (deletionsLocked) { notify('Suppression verrouillée : impossible de supprimer un élève sur cette école (GS BPEN).', true); return; }
     const next = students.filter((s) => s.id !== toDelete.id);
     updateStudents(next);
     setToDelete(null);
@@ -16719,11 +16729,11 @@ function openSchool(id, name, actif) {
   } else if (active === 'visite_guidee') {
     body = <VisiteGuideeView session={session} setActive={setActive} hasActiveSchool={!!activeSchoolId} dark={dark} agentContext={agentContext} />;
   } else if (active === 'personnel') {
-    body = <PersonnelView state={schoolState} loading={loadingState} updateState={updateState} notify={notify} session={session} readOnly={readOnly} />;
+    body = <PersonnelView state={schoolState} loading={loadingState} updateState={updateState} notify={notify} session={session} readOnly={readOnly} schoolId={activeSchoolId} />;
   } else if (active === 'mesdemandes') {
     body = <StaffMyRequestsView state={schoolState} loading={loadingState} updateState={updateState} notify={notify} session={session} readOnly={readOnly} />;
   } else if (active === 'classes' || active === 'saisie') {
-    body = <SaisieView state={schoolState} loading={loadingState} updateState={updateState} notify={notify} teacherName={teacherName} teacherStaffId={session.staffId} readOnly={readOnly} sections={ELEVE_SECTIONS} />;
+    body = <SaisieView state={schoolState} loading={loadingState} updateState={updateState} notify={notify} teacherName={teacherName} teacherStaffId={session.staffId} readOnly={readOnly} sections={ELEVE_SECTIONS} schoolId={activeSchoolId} />;
   } else if (active === 'synth') {
     body = <SynthView state={schoolState} loading={loadingState} teacherName={teacherName} />;
   } else if (active === 'bull') {
