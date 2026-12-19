@@ -2915,7 +2915,7 @@ const entered = String(code).trim();
               <span>Accès École, Personnel et Groupe scolaire</span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="flex size-8 items-center justify-center rounded-lg" style={{ background: 'rgba(255,255,255,0.12)' }}><Shield size={16} /></span>
+              <span className="flex size-8 items-center justify-center rounded-lg" style={{ background: 'rgba(255,255,255,0.12)' }}><ShieldCheck size={16} /></span>
               <span>Connexion sécurisée par code d'accès</span>
             </div>
           </div>
@@ -2938,7 +2938,7 @@ const entered = String(code).trim();
               onMouseEnter={(e) => { e.currentTarget.style.color = dark ? '#f1f5f9' : '#16233d'; }}
               onMouseLeave={(e) => { e.currentTarget.style.color = dark ? '#94a3b8' : '#5f6b80'; }}
             >
-              <ArrowLeft size={16} /> Changer d'espace
+              <ChevronLeft size={16} /> Changer d'espace
             </button>
           )}
 
