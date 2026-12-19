@@ -2875,177 +2875,191 @@ const entered = String(code).trim();
   return (
     <div
       className={`sygenop-root sygenop-auth grid min-h-screen w-full grid-cols-1 overflow-hidden lg:grid-cols-2${dark ? ' auth-dark' : ''}`}
-      style={{ padding: 0, background: dark ? '#0b1220' : '#f2f4f7' }}
+      style={{ padding: 0, background: dark ? '#0b1220' : '#f6f7fb' }}
       data-testid="login-split"
     >
       <GlobalStyles dark={dark} />
-      {/* Panneau gauche : identité, horloge et date (inspiré du portail IEF) */}
+      {/* Panneau gauche : style Unilink (simple et classe) */}
       <aside
-        className="relative flex min-h-[300px] flex-col items-center justify-center overflow-hidden px-6 py-14 text-center text-white lg:min-h-dvh lg:px-12"
-        style={{ background: dark ? 'linear-gradient(150deg,#0d1629 0%,#050a13 72%)' : 'linear-gradient(150deg,#1b2a4a 0%,#101c33 72%)' }}
+        className="relative flex min-h-[300px] flex-col justify-between overflow-hidden px-8 py-12 text-white lg:min-h-dvh lg:px-12 lg:py-14"
+        style={{ background: dark ? 'linear-gradient(150deg,#0d1629 0%,#050a13 72%)' : 'linear-gradient(150deg,#101c33,#1b2a4a 60%,#c89b3c)' }}
       >
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 size-[300px] rounded-full bg-white/[0.06]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 size-[350px] rounded-full bg-white/[0.04]" />
-        <div aria-hidden="true" className="pointer-events-none absolute left-[-40px] top-[40%] size-[150px] rounded-full bg-white/[0.05]" />
-        <div className="relative z-10 flex flex-col items-center text-center">
-          <div className="mb-8 flex size-[120px] items-center justify-center rounded-[26px] bg-white p-3 shadow-[0_20px_40px_rgba(0,0,0,0.3)]">
-            <img src={`${import.meta.env.BASE_URL}edulink-logo-icon.png`} alt="EduLink Pro" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+        <div className="relative z-10">
+          <div className="flex items-center gap-3 mb-10">
+            <div className="flex size-[52px] items-center justify-center rounded-[16px] bg-white p-2 shadow-[0_10px_24px_rgba(0,0,0,0.25)]">
+              <img src={`${import.meta.env.BASE_URL}edulink-logo-icon.png`} alt="EduLink Pro" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+            </div>
+            <div className="text-white">
+              <div className="text-[11px] font-bold uppercase tracking-[.18em] text-white/60">EduLink Pro</div>
+              <div className="text-[15px] font-semibold text-white/90">Gestion scolaire</div>
+            </div>
           </div>
-          <LoginClock />
+
+          <div className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-[.14em]" style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', border: '1px solid rgba(255,255,255,0.18)' }}>
+            <span className="size-1.5 rounded-full bg-[#e0bd6d]" />
+            Espace sécurisé
+          </div>
+
+          <h2 className="mt-6 text-[34px] leading-tight font-semibold" style={{ color: '#fff', fontFamily: "'Sora','Manrope',system-ui,sans-serif", letterSpacing: '-.02em' }}>
+            Espace EduLink Pro
+          </h2>
+          <p className="mt-4 max-w-[460px] text-[15px] leading-relaxed text-white/80">
+            Gestion scolaire. Écoles, collèges et lycées : élèves, classes, notes, bulletins, paiements et personnel.
+          </p>
+
+          <div className="mt-10 space-y-3 text-[14px] text-white/80">
+            <div className="flex items-center gap-3">
+              <span className="flex size-8 items-center justify-center rounded-lg" style={{ background: 'rgba(255,255,255,0.12)' }}><School size={16} /></span>
+              <span>Accès École, Personnel et Groupe scolaire</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="flex size-8 items-center justify-center rounded-lg" style={{ background: 'rgba(255,255,255,0.12)' }}><Shield size={16} /></span>
+              <span>Connexion sécurisée par code d'accès</span>
+            </div>
+          </div>
         </div>
-        <div className="absolute bottom-6 z-10 text-center text-[11px] text-white/35">
-          © {new Date().getFullYear()} EduLink Pro — Built by InTechSoft Enterprises
+
+        <div className="relative z-10 mt-10 text-[12px] text-white/50">
+          Votre code d'accès est personnel. Ne le communiquez à personne.
         </div>
       </aside>
 
-      {/* Panneau droit : connexion */}
-      <div className="auth-right relative flex min-h-[300px] items-center justify-center bg-[#f6f7fb] px-5 py-12 sm:px-8 lg:min-h-dvh">
-        <div className="w-full max-w-[560px]">
+      {/* Panneau droit : connexion (style Unilink) */}
+      <div className="auth-right relative flex min-h-[300px] items-center justify-center px-5 py-12 sm:px-8 lg:min-h-dvh" style={{ background: dark ? '#0b1220' : '#f6f7fb' }}>
+        <div className="w-full max-w-[480px]">
           {onBack && (
             <button
               type="button"
               onClick={onBack}
-              className="mb-[18px] inline-flex items-center gap-1.5 text-[15px] transition-colors"
-              style={{ color: dark ? '#94a3b8' : '#5f6b80' }}
+              className="mb-6 inline-flex items-center gap-2 text-[14px] font-semibold transition-colors"
+              style={{ color: dark ? '#94a3b8' : '#5f6b80', background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
               onMouseEnter={(e) => { e.currentTarget.style.color = dark ? '#f1f5f9' : '#16233d'; }}
               onMouseLeave={(e) => { e.currentTarget.style.color = dark ? '#94a3b8' : '#5f6b80'; }}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
-              Changer d'espace
+              <ArrowLeft size={16} /> Changer d'espace
             </button>
           )}
-          <div className="sygenop-card px-8 py-10 sm:px-10 sm:py-11" style={{ position: 'relative', overflow: 'hidden' }}>
-            <div className="absolute inset-x-0 top-0 h-[3px]" style={{ background: 'linear-gradient(90deg,#c89b3c,#e0bd6d,#c89b3c)' }} />
 
-            <div className="mb-6">
-              <span className="auth-badge inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.14em]">
-                <span className="size-1.5 rounded-full bg-[#c89b3c]" />
-                Espace sécurisé
-              </span>
-              <h2 className="auth-serif mt-3 text-[26px] leading-tight" style={{ color: dark ? '#f1f5f9' : '#16233d' }}>Connexion</h2>
-              <p className="auth-hint mt-1.5">Choisissez votre profil puis saisissez votre code d’accès.</p>
-            </div>
-
-            <div className="mb-4 flex items-stretch gap-1 border-b border-[#e6e8f0]" role="tablist" aria-label="Profil de connexion">
-              {visibleTabs.map((t, index) => {
-                const Icon = t.icon;
-                const active = t.id === tab;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => { setTab(t.id); setCode(''); }}
-                    className={`auth-tab relative flex flex-1 flex-col items-center gap-1.5 pb-3 pt-1 text-[11px] font-semibold transition-colors ${active ? '' : 'hover:text-[#1b2a4a]'}`}
-                  >
-                    <span className="auth-tab-num flex size-6 items-center justify-center rounded-full text-[10px] font-bold">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <Icon size={15} strokeWidth={2} />
-                    <span className="whitespace-nowrap">{t.label}</span>
-                    {active && <span className="auth-tab-active-bar absolute inset-x-1 -bottom-px h-[2px] rounded-full" />}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="auth-progress-track mb-6 h-[3px] overflow-hidden rounded-full">
-              <div
-                className="h-full rounded-full transition-all duration-300"
-                style={{ width: `${((activeTabIndex + 1) / visibleTabs.length) * 100}%`, background: 'linear-gradient(90deg,#c89b3c,#e0bd6d)' }}
-              />
-            </div>
-
-            <div className="relative">
-
-          {tab === 'school' && (
-            <form onSubmit={submitSchool} className="space-y-4">
-              <SearchPicker
-                label="École"
-                placeholder="Tapez le nom de l'école…"
-                query={schoolQuery}
-                setQuery={setSchoolQuery}
-                results={schoolResults}
-                loading={schoolSearching}
-                selected={selectedSchool}
-                onSelect={pickSchool}
-                onClear={clearSchoolSelection}
-                getKey={(s) => s.id}
-                renderOption={(s) => `${s.name}${s.actif === false ? ' (désactivée)' : ''}`}
-              />
-              <CodeField code={code} setCode={setCode} show={showCode} setShow={setShowCode} label="Code d'accès" />
-              <SubmitBtn busy={busy}>Se connecter</SubmitBtn>
-            </form>
-          )}
-
-          {tab === 'personnel' && (
-            <form onSubmit={submitTeacher} className="space-y-4">
-              <SearchPicker
-                label="École"
-                placeholder="Tapez le nom de l'école…"
-                query={schoolQuery}
-                setQuery={setSchoolQuery}
-                results={schoolResults}
-                loading={schoolSearching}
-                selected={selectedSchool}
-                onSelect={pickSchool}
-                onClear={clearSchoolSelection}
-                getKey={(s) => s.id}
-                renderOption={(s) => `${s.name}${s.actif === false ? ' (désactivée)' : ''}`}
-              />
-              <SearchPicker
-                label="Votre nom"
-                minChars={3}
-                placeholder="Tapez votre nom de famille…"
-                query={staffQuery}
-                setQuery={setStaffQuery}
-                results={staffResults}
-                loading={staffSearching}
-                selected={selectedStaff}
-                onSelect={setSelectedStaff}
-                onClear={() => { setSelectedStaff(null); setStaffQuery(''); }}
-                disabled={!schoolId}
-                emptyHint="Choisissez d'abord une école"
-                getKey={(p) => p.id}
-                renderOption={(p) => `${personFullName(p) || p.nom} — ${displayStaffRole(p.role)}`}
-              />
-              <CodeField code={code} setCode={setCode} show={showCode} setShow={setShowCode} label="Code d'accès personnel" />
-              <SubmitBtn busy={busy}>Se connecter</SubmitBtn>
-            </form>
-          )}
-
-          {tab === 'groupe' && (
-            <form onSubmit={submitGroupe} className="space-y-4">
-              <p className="text-xs leading-relaxed text-muted">
-                Saisissez le code d'accès de votre <b style={{ color: 'var(--green-d)' }}>Groupe scolaire</b>
-                {' '}pour gérer toutes les écoles qui le composent, dans chacun de ses cycles :
-                élèves, notes, personnel, finances.
-              </p>
-              <CodeField code={code} setCode={setCode} show={showCode} setShow={setShowCode} label="Code d'accès du groupe scolaire" />
-              <SubmitBtn busy={busy}>Se connecter</SubmitBtn>
-            </form>
-          )}
-
-          {tab === 'ief' && (
-            <form onSubmit={submitIEF} className="space-y-4">
-              <p className="text-xs leading-relaxed text-muted">
-                Saisissez le code d'accès d'une <b style={{ color: 'var(--green-d)' }}>IEF</b> (circonscription)
-                pour consulter en <b>lecture seule</b> les écoles qui y sont rattachées :
-                élèves, notes, personnel, finances. Aucune modification n'est possible.
-              </p>
-              <CodeField code={code} setCode={setCode} show={showCode} setShow={setShowCode} label="Code d'accès de l'IEF" />
-              <SubmitBtn busy={busy}>Se connecter</SubmitBtn>
-            </form>
-          )}
-
-          {tab === 'admin' && (
-            <form onSubmit={submitAdmin} className="space-y-4">
-              <CodeField code={code} setCode={setCode} show={showCode} setShow={setShowCode} label="Code Super Administrateur" />
-              <SubmitBtn busy={busy}>Accéder en Super Admin</SubmitBtn>
-            </form>
-          )}
+          <div style={{ marginBottom: 24 }}>
+            <h1 style={{ fontSize: '1.75rem', color: dark ? '#f1f5f9' : '#16233d', margin: 0, fontFamily: "'Sora','Manrope',system-ui,sans-serif", letterSpacing: '-.02em', fontWeight: 700 }}>Connexion</h1>
+            <p style={{ marginTop: 8, color: dark ? '#94a3b8' : '#5f6b80', fontSize: 15 }}>Espace EduLink Pro</p>
           </div>
-        </div>
+
+          {/* Rubriques / onglets : École, Personnel, Groupe scolaire (+ IEF/Admin discrets) */}
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Profil de connexion" style={{ marginBottom: 22 }}>
+            {visibleTabs.map((t) => {
+              const Icon = t.icon;
+              const active = t.id === tab;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => { setTab(t.id); setCode(''); }}
+                  className="inline-flex items-center gap-2 rounded-[10px] border px-3.5 py-2.5 text-[13px] font-semibold transition-all"
+                  style={active
+                    ? { background: '#c89b3c', color: '#fff', borderColor: '#c89b3c' }
+                    : { background: '#fff', color: '#3b4760', borderColor: '#d7dbe6' }}
+                >
+                  <Icon size={15} strokeWidth={2} />
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-4" style={{ background: '#fff', border: '1px solid #e6e8f0', borderRadius: 18, padding: '28px 24px', boxShadow: '0 10px 24px -20px rgba(16,28,51,.35)' }}>
+
+            {tab === 'school' && (
+              <form onSubmit={submitSchool} className="space-y-4">
+                <SearchPicker
+                  label="École"
+                  placeholder="Tapez le nom de l'école…"
+                  query={schoolQuery}
+                  setQuery={setSchoolQuery}
+                  results={schoolResults}
+                  loading={schoolSearching}
+                  selected={selectedSchool}
+                  onSelect={pickSchool}
+                  onClear={clearSchoolSelection}
+                  getKey={(s) => s.id}
+                  renderOption={(s) => `${s.name}${s.actif === false ? ' (désactivée)' : ''}`}
+                />
+                <CodeField code={code} setCode={setCode} show={showCode} setShow={setShowCode} label="Code d'accès" />
+                <SubmitBtn busy={busy}>Se connecter</SubmitBtn>
+              </form>
+            )}
+
+            {tab === 'personnel' && (
+              <form onSubmit={submitTeacher} className="space-y-4">
+                <SearchPicker
+                  label="École"
+                  placeholder="Tapez le nom de l'école…"
+                  query={schoolQuery}
+                  setQuery={setSchoolQuery}
+                  results={schoolResults}
+                  loading={schoolSearching}
+                  selected={selectedSchool}
+                  onSelect={pickSchool}
+                  onClear={clearSchoolSelection}
+                  getKey={(s) => s.id}
+                  renderOption={(s) => `${s.name}${s.actif === false ? ' (désactivée)' : ''}`}
+                />
+                <SearchPicker
+                  label="Votre nom"
+                  minChars={3}
+                  placeholder="Tapez votre nom de famille…"
+                  query={staffQuery}
+                  setQuery={setStaffQuery}
+                  results={staffResults}
+                  loading={staffSearching}
+                  selected={selectedStaff}
+                  onSelect={setSelectedStaff}
+                  onClear={() => { setSelectedStaff(null); setStaffQuery(''); }}
+                  disabled={!schoolId}
+                  emptyHint="Choisissez d'abord une école"
+                  getKey={(p) => p.id}
+                  renderOption={(p) => `${personFullName(p) || p.nom} — ${displayStaffRole(p.role)}`}
+                />
+                <CodeField code={code} setCode={setCode} show={showCode} setShow={setShowCode} label="Code d'accès personnel" />
+                <SubmitBtn busy={busy}>Se connecter</SubmitBtn>
+              </form>
+            )}
+
+            {tab === 'groupe' && (
+              <form onSubmit={submitGroupe} className="space-y-4">
+                <p className="text-xs leading-relaxed" style={{ color: dark ? '#94a3b8' : '#6a768c' }}>
+                  Saisissez le code d'accès de votre <b style={{ color: '#c89b3c' }}>Groupe scolaire</b>
+                  {' '}pour gérer toutes les écoles qui le composent, dans chacun de ses cycles :
+                  élèves, notes, personnel, finances.
+                </p>
+                <CodeField code={code} setCode={setCode} show={showCode} setShow={setShowCode} label="Code d'accès du groupe scolaire" />
+                <SubmitBtn busy={busy}>Se connecter</SubmitBtn>
+              </form>
+            )}
+
+            {tab === 'ief' && (
+              <form onSubmit={submitIEF} className="space-y-4">
+                <p className="text-xs leading-relaxed" style={{ color: dark ? '#94a3b8' : '#6a768c' }}>
+                  Saisissez le code d'accès d'une <b style={{ color: '#c89b3c' }}>IEF</b> (circonscription)
+                  pour consulter en <b>lecture seule</b> les écoles qui y sont rattachées :
+                  élèves, notes, personnel, finances. Aucune modification n'est possible.
+                </p>
+                <CodeField code={code} setCode={setCode} show={showCode} setShow={setShowCode} label="Code d'accès de l'IEF" />
+                <SubmitBtn busy={busy}>Se connecter</SubmitBtn>
+              </form>
+            )}
+
+            {tab === 'admin' && (
+              <form onSubmit={submitAdmin} className="space-y-4">
+                <CodeField code={code} setCode={setCode} show={showCode} setShow={setShowCode} label="Code Super Administrateur" />
+                <SubmitBtn busy={busy}>Accéder en Super Admin</SubmitBtn>
+              </form>
+            )}
+          </div>
 
           <div className="mt-5 flex flex-col items-center gap-1.5 text-center text-[12px]" style={{ color: dark ? '#7c8aa5' : '#9aa2b4' }}>
             <div>© {new Date().getFullYear()} EduLink Pro · Accès sécurisé</div>
