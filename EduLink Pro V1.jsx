@@ -10813,13 +10813,12 @@ function ComptaLockGate({ schoolId, session, schoolName, cycle, notify, children
     e.preventDefault();
     if (busy) return;
     const value = String(code || '').trim();
-    if (!value) { notify('Saisissez le code d\u2019accès donné par le Super Admin', true); return; }
+    if (!value) { notify('Saisissez le code d\u2019accès Comptabilité donné par le Super Admin', true); return; }
     setBusy(true);
     try {
-      const res = await sb('POST', 'rpc/check_admin_code', '', { p_code: value });
-      const ok = !!(res && res.ok === true && res.ief_id == null);
+      const ok = (await sb('POST', 'rpc/check_compta_unlock_code', '', { p_code: value })) === true;
       if (ok) { writeFlag(sessionStorage, okKey, sessionToken); setStatus('open'); setCode(''); }
-      else notify('Code Super Admin incorrect (les codes IEF ne sont pas acceptés).', true);
+      else notify('Code incorrect. Demandez le code de déverrouillage Comptabilité au Super Admin.', true);
     } catch (err) {
       const m = sbErrMsg(err);
       notify(/trop de tentatives/i.test(m) ? m : 'Vérification impossible pour le moment. Réessayez.', true);
@@ -10848,13 +10847,13 @@ function ComptaLockGate({ schoolId, session, schoolName, cycle, notify, children
         </div>
       </div>
       <form onSubmit={unlock} className="space-y-3">
-        <label className="block text-xs font-bold uppercase tracking-wide text-muted" htmlFor="compta-code">Code d\u2019accès (Super Admin)</label>
-        <input id="compta-code" type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} className="w-full px-3 py-2.5 rounded-lg border text-sm sygenop-input" placeholder="Code donné par le Super Admin" />
+        <label className="block text-xs font-bold uppercase tracking-wide text-muted" htmlFor="compta-code">Code de déverrouillage (donné par le Super Admin)</label>
+        <input id="compta-code" type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} className="w-full px-3 py-2.5 rounded-lg border text-sm sygenop-input" placeholder="Code de déverrouillage Comptabilité" />
         <button type="submit" disabled={busy} className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-60" style={{ background: 'var(--green-d)' }}>
           {busy ? 'Vérification…' : 'Déverrouiller'}
         </button>
       </form>
-      <p className="text-xs text-muted">Seul le Comptable/Gestionnaire accède directement à la Comptabilité. Les autres profils doivent saisir le code d\u2019accès fourni par le Super Admin.</p>
+      <p className="text-xs text-muted">Seul le Comptable/Gestionnaire accède directement à la Comptabilité. Les autres profils doivent saisir le code de déverrouillage fourni par le Super Admin (différent du mot de passe Super Admin).</p>
     </div>
   );
 }
@@ -15942,6 +15941,7 @@ const [iefList, setIefList] = useState([]);
     ...(isGlobalAdmin ? [{ id: 'groupes', label: 'Groupes scolaires', icon: Layers }] : []),
     { id: 'admins', label: 'Comptes IEF', icon: UserCog },
     { id: 'iefs', label: 'Gestion des IEF', icon: Database },
+    ...(isGlobalAdmin ? [{ id: 'securite', label: 'Sécurité', icon: ShieldCheck }] : []),
   ];
 
   const activeIefId = isGlobalAdmin ? adminIefId : (session && session.iefId);
@@ -16000,6 +16000,65 @@ const [iefList, setIefList] = useState([]);
       {tab === 'groupes' && isGlobalAdmin && <GroupesAdminTab notify={notify} session={session} iefList={mergedIefList} />}
       {tab === 'admins' && <IEFAccountsTab notify={notify} session={session} iefIdOverride={activeIefId} iefList={mergedIefList} />}
       {tab === 'iefs' && <IEFsAdminTab notify={notify} iefId={activeIefId} />}
+      {tab === 'securite' && isGlobalAdmin && <SuperAdminSecurityTab notify={notify} session={session} />}
+    </div>
+  );
+}
+
+function SuperAdminSecurityTab({ notify, session }) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [hasCode, setHasCode] = useState(null);
+  const [msg, setMsg] = useState('');
+
+  async function refresh() {
+    try {
+      const v = (await sb('POST', 'rpc/has_compta_unlock_code', '', {})) === true;
+      setHasCode(v);
+    } catch (e) {
+      setHasCode(null);
+    }
+  }
+  useEffect(() => { refresh(); }, []);
+
+  async function save(e) {
+    e.preventDefault();
+    const v = String(code || '').trim();
+    if (v.length < 4) { notify('Le code doit contenir au moins 4 caractères.', true); return; }
+    setBusy(true); setMsg('');
+    try {
+      const res = await sb('POST', 'rpc/set_compta_unlock_code', '', { p_admin_code: session?.adminCode || '', p_new_code: v });
+      if (res && res.ok) {
+        setCode('');
+        setMsg('Code de déverrouillage Comptabilité enregistré.');
+        notify('Code de déverrouillage Comptabilité enregistré.');
+        refresh();
+      } else {
+        notify((res && res.error) ? res.error : 'Impossible d’enregistrer le code.', true);
+      }
+    } catch (err) {
+      notify('Impossible d’enregistrer le code : ' + sbErrMsg(err), true);
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <div className="sygenop-card p-5 max-w-xl space-y-4">
+      <div>
+        <div className="font-extrabold text-ink flex items-center gap-2"><ShieldCheck size={18} style={{ color: 'var(--green-d)' }} /> Code de déverrouillage Comptabilité</div>
+        <p className="text-xs text-muted mt-1">Ce code est <b>distinct</b> du mot de passe de connexion Super Admin. Il est demandé aux profils non-Comptable (directeur, secrétaire, groupe/IEF…) pour accéder à la Comptabilité (préscolaire/élémentaire et groupes verrouillés). Le Comptable/Gestionnaire n’en a pas besoin.</p>
+      </div>
+      <div className="text-xs px-3 py-2 rounded-lg" style={{ background: hasCode ? 'var(--green-l)' : '#fff7ed', color: hasCode ? 'var(--green-d)' : '#9a3412', border: '1px solid var(--line)' }}>
+        {hasCode === null ? 'Statut du code : vérification… (la migration SQL doit être appliquée)' : hasCode ? 'Un code de déverrouillage est déjà défini.' : 'Aucun code défini pour le moment — définissez-en un pour permettre le déverrouillage.'}
+      </div>
+      <form onSubmit={save} className="space-y-3">
+        <label className="block text-xs font-bold uppercase tracking-wide text-muted">Nouveau code de déverrouillage</label>
+        <input type="password" autoComplete="new-password" value={code} onChange={(e) => setCode(e.target.value)} className="w-full px-3 py-2.5 rounded-lg border text-sm sygenop-input" placeholder="Saisir un code (min. 4 caractères)" />
+        <button type="submit" disabled={busy} className="px-4 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-60" style={{ background: 'var(--green-d)' }}>
+          {busy ? 'Enregistrement…' : 'Enregistrer le code'}
+        </button>
+      </form>
+      {msg && <div className="text-xs font-semibold" style={{ color: 'var(--green-d)' }}>{msg}</div>}
+      <p className="text-[11px] text-muted">Note : exécutez d’abord la migration <code>sql/migration_compta_unlock_code.sql</code> dans Supabase. Ne communiquez ce code qu’aux personnes autorisées.</p>
     </div>
   );
 }
@@ -16135,6 +16194,12 @@ setSession(saved);
         await sb('POST', 'rpc/check_groupe_code', '', { p_code: '--- migration probe ---' });
       } catch (e) {
         if (/function|rpc|not found|does not exist/i.test(sbErrMsg(e))) missing.push('migration_groupe_login');
+      }
+      // Vérifie le code de déverrouillage Comptabilité (distinct du mot de passe Super Admin)
+      try {
+        await sb('POST', 'rpc/has_compta_unlock_code', '', {});
+      } catch (e) {
+        if (/function|rpc|not found|does not exist/i.test(sbErrMsg(e))) missing.push('migration_compta_unlock_code');
       }
       if (!cancelled) setMigrationStatus({ checked: true, ok: missing.length === 0, missing });
     })();
