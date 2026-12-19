@@ -4703,7 +4703,7 @@ function ClassModal({ cls, level, personnel, materiel = [], affectations = [], c
   );
 }
 
-function PersonnelListTab({ personnel, onAdd, onEdit, onDelete, onCard, onAttest, onProfile, readOnly, cycle }) {
+function PersonnelListTab({ personnel, onAdd, onEdit, onDelete, onCard, onAttest, onProfile, readOnly, cycle, deletionsLocked }) {
   const [q, setQ] = useState('');
   const [statutFilter, setStatutFilter] = useState('tous');
   const [revealed, setRevealed] = useState({});
@@ -4820,7 +4820,7 @@ function PersonnelListTab({ personnel, onAdd, onEdit, onDelete, onCard, onAttest
                       <button onClick={() => onProfile(p)} className="p-1.5 rounded-lg hover:bg-black/5" style={{ color: 'var(--green-d)' }} title="Fiche du personnel">
                         <UserRound size={15} />
                       </button>
-                      {!readOnly && (
+                      {!readOnly && !deletionsLocked && (
                         <>
                           <button onClick={() => onEdit(p)} className="p-1.5 rounded-lg hover:bg-black/5 text-muted" title="Modifier">
                             <Pencil size={15} />
@@ -6435,7 +6435,7 @@ function StaffServiceAttestation({ state, person }) {
   );
 }
 
-function PersonnelProfileModal({ person, state, updateState, notify, readOnly, onClose, onCard, onAttest, onEdit, onDelete, cycle }) {
+function PersonnelProfileModal({ person, state, updateState, notify, readOnly, onClose, onCard, onAttest, onEdit, onDelete, cycle, deletionsLocked }) {
   const [motif, setMotif] = useState('');
   const [dateDebut, setDateDebut] = useState(todayISO());
   const [dateFin, setDateFin] = useState('');
@@ -6579,7 +6579,7 @@ function PersonnelProfileModal({ person, state, updateState, notify, readOnly, o
         )}
         </div>
 
-        {!readOnly && (
+        {!readOnly && !deletionsLocked && (
           <div className="flex items-center justify-between gap-2 px-6 py-4" style={{ borderTop: '1px solid var(--line)', background: 'var(--bg)', borderRadius: '0 0 22px 22px' }}>
             <button type="button" onClick={onDelete} className="sygenop-btn sygenop-btn--ghost" style={{ color: 'var(--red)' }}><Trash2 size={15} /> Supprimer</button>
             <button type="button" onClick={onEdit} className="sygenop-btn"><Pencil size={15} /> Modifier la fiche</button>
@@ -6615,6 +6615,7 @@ function PersonnelView({ state, loading, updateState, notify, session, readOnly,
 
   function savePerson(person) {
     if (readOnly) return;
+    if (deletionsLocked) { notify('Modification verrouillée : impossible de modifier un agent du personnel sur cette école (GS BPEN).', true); return; }
     const normalizedPerson = { ...person, genre: person.genre ? person.genre : 'Homme' };
     updateState((prev) => {
       const list = prev.personnel || [];
@@ -6697,13 +6698,14 @@ function PersonnelView({ state, loading, updateState, notify, session, readOnly,
         <PersonnelListTab
           personnel={personnel}
           onAdd={() => setModalPerson(null)}
-          onEdit={(p) => setModalPerson(p)}
+          onEdit={deletionsLocked ? null : (p) => setModalPerson(p)}
           onDelete={deletionsLocked ? null : (p) => setToDelete(p)}
           onCard={(p) => setCardPerson(p)}
           onAttest={(p) => setAttestPerson(p)}
           onProfile={(p) => setProfilePerson(p)}
           readOnly={readOnly}
           cycle={schoolCycle}
+          deletionsLocked={deletionsLocked}
         />
       )}
       {tab === 'pointage' && (
@@ -6749,8 +6751,9 @@ function PersonnelView({ state, loading, updateState, notify, session, readOnly,
           onClose={() => setProfilePerson(null)}
           onCard={() => { setProfilePerson(null); setCardPerson(profilePerson); }}
           onAttest={() => { setProfilePerson(null); setAttestPerson(profilePerson); }}
-          onEdit={() => { setProfilePerson(null); setModalPerson(profilePerson); }}
+          onEdit={deletionsLocked ? null : () => { setProfilePerson(null); setModalPerson(profilePerson); }}
           onDelete={deletionsLocked ? null : () => { setProfilePerson(null); setToDelete(profilePerson); }}
+          deletionsLocked={deletionsLocked}
         />
       )}
 
@@ -8382,6 +8385,7 @@ function addStudent(student) {
 
   function saveStudentEdit(patch) {
     if (readOnly || !editStudent) return;
+    if (deletionsLocked) { notify('Modification verrouillée : impossible de modifier un élève sur cette école (GS BPEN).', true); return; }
     const next = students.map((s) => (s.id === editStudent.id ? { ...s, ...patch } : s));
     updateStudents(next);
     notify(`Informations de ${patch.prenom || ''} ${patch.nom || ''} enregistrées`);
@@ -8809,7 +8813,7 @@ function addStudent(student) {
           clsName={cls.name}
           onCard={() => { setCardStudent(ficheStudent); setFicheStudent(null); }}
           onCert={() => { setCertStudent(ficheStudent); setFicheStudent(null); }}
-          onEdit={readOnly ? null : () => { setEditStudent(ficheStudent); setFicheStudent(null); }}
+          onEdit={(readOnly || deletionsLocked) ? null : () => { setEditStudent(ficheStudent); setFicheStudent(null); }}
           onClose={() => setFicheStudent(null)}
         />
       )}
