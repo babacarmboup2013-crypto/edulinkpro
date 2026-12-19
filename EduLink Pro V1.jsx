@@ -4448,7 +4448,7 @@ return (
               />
             </div>
           </div>
-          {STAFF_LOGIN_ROLES.has(form.role) && (
+          {STAFF_LOGIN_ROLES.has(form.role) && form.role !== 'Comptable/Gestionnaire' && (
             <div className="rounded-xl p-3.5" style={{ background: 'var(--green-l)', border: '1px solid rgba(10,30,61,.25)' }}>
               <div className="flex items-center gap-2 pt-1 pb-2">
                 <span className="w-1 h-3.5 rounded-full" style={{ background: 'var(--green-d)' }} />
@@ -4480,6 +4480,17 @@ return (
               </div>
               <p className="text-[11px] mt-1.5" style={{ color: 'var(--green-d)' }}>
                 Ce code permettra à ce membre du personnel d'ouvrir son espace selon les droits de son rôle. À lui communiquer confidentiellement.
+              </p>
+            </div>
+          )}
+          {form.role === 'Comptable/Gestionnaire' && (
+            <div className="rounded-xl p-3.5" style={{ background: 'var(--gold-l)', border: '1px solid var(--line)' }}>
+              <div className="flex items-center gap-2 pt-1 pb-1">
+                <KeyRound size={14} style={{ color: 'var(--gold)' }} />
+                <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--gold)' }}>Accès Comptable/Gestionnaire</span>
+              </div>
+              <p className="text-[11px] mt-1 text-muted">
+                Le code de connexion du Comptable/Gestionnaire est <b>confidentiel</b> : il n'est pas visible par le directeur ni par les autres profils (même dans la fiche Personnel). Il est généré/conservé automatiquement.
               </p>
             </div>
           )}
@@ -4767,7 +4778,7 @@ function PersonnelListTab({ personnel, onAdd, onEdit, onDelete, onCard, onAttest
                         <div className="text-[11px] text-muted">
                           {p.genre || 'Homme'}{p.dateEmbauche ? ` · depuis ${fmtDateFr(p.dateEmbauche)}` : ''}
                         </div>
-                        {STAFF_LOGIN_ROLES.has(p.role) && p.code && (
+                        {STAFF_LOGIN_ROLES.has(p.role) && p.code && p.role !== 'Comptable/Gestionnaire' && (
                           <div className="text-[11px] flex items-center gap-1.5 mt-0.5" style={{ color: 'var(--green-d)' }}>
                             <KeyRound size={11} /> Code : <span className="font-mono font-semibold tracking-widest">{revealed[p.id] ? p.code : '••••••'}</span>
                             <button onClick={(e) => { e.stopPropagation(); setRevealed((r) => ({ ...r, [p.id]: !r[p.id] })); }} style={{ color: 'var(--muted)' }} title={revealed[p.id] ? 'Masquer le code' : 'Afficher le code'}>{revealed[p.id] ? <EyeOff size={12} /> : <Eye size={12} />}</button>
@@ -10765,10 +10776,12 @@ function MaterielAffectationReceipt({ state, affectation, item, cls }) {
    Comptabilité verrouillée (ex. GS BPEN) : seul le Comptable/Gestionnaire entre directement ;
    les autres rôles saisissent le code d'accès du comptable (vérifié côté serveur).
    --------------------------------------------------------------- */
-function ComptaLockGate({ schoolId, session, schoolName, notify, children }) {
+function ComptaLockGate({ schoolId, session, schoolName, cycle, notify, children }) {
   // Seul le Comptable/Gestionnaire entre directement : directeur, secrétariat, groupe, IEF et Super Admin
-  // doivent saisir le code. Le déverrouillage est lié à CETTE connexion (jamais hérité d'un autre utilisateur).
+  // doivent saisir le code d'accès donné par le Super Admin.
+  // Règle valable pour le préscolaire et l'élémentaire (et aussi pour les groupes explicitement verrouillés).
   const exempt = !schoolId || session.role === 'accountant';
+  const forceLock = ['prescolaire', 'elementaire'].includes(String(cycle || '').toLowerCase());
   const sessionToken = `${session.role}|${session.staffId || ''}|${session.expiresAt || ''}`;
   const okKey = `edulink_compta_ok_${schoolId}`;
   const [tries, setTries] = useState(0);
@@ -10781,6 +10794,7 @@ function ComptaLockGate({ schoolId, session, schoolName, notify, children }) {
   useEffect(() => {
     if (exempt) { setStatus('open'); return undefined; }
     if (readFlag(sessionStorage, okKey) === sessionToken) { setStatus('open'); return undefined; }
+    if (forceLock) { setStatus('locked'); return undefined; }
     let alive = true;
     setStatus('checking');
     (async () => {
@@ -10794,17 +10808,18 @@ function ComptaLockGate({ schoolId, session, schoolName, notify, children }) {
       }
     })();
     return () => { alive = false; };
-  }, [schoolId, session.role, sessionToken, tries]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [schoolId, session.role, sessionToken, tries, forceLock]); // eslint-disable-line react-hooks/exhaustive-deps
   async function unlock(e) {
     e.preventDefault();
     if (busy) return;
     const value = String(code || '').trim();
-    if (!value) { notify('Saisissez le code d\u2019accès Comptabilité', true); return; }
+    if (!value) { notify('Saisissez le code d\u2019accès donné par le Super Admin', true); return; }
     setBusy(true);
     try {
-      const ok = (await sb('POST', 'rpc/check_compta_code', '', { p_school_id: schoolId, p_code: value })) === true;
+      const res = await sb('POST', 'rpc/check_admin_code', '', { p_code: value });
+      const ok = !!(res && res.ok === true && res.ief_id == null);
       if (ok) { writeFlag(sessionStorage, okKey, sessionToken); setStatus('open'); setCode(''); }
-      else notify('Code d\u2019accès Comptabilité incorrect', true);
+      else notify('Code Super Admin incorrect (les codes IEF ne sont pas acceptés).', true);
     } catch (err) {
       const m = sbErrMsg(err);
       notify(/trop de tentatives/i.test(m) ? m : 'Vérification impossible pour le moment. Réessayez.', true);
@@ -10833,13 +10848,13 @@ function ComptaLockGate({ schoolId, session, schoolName, notify, children }) {
         </div>
       </div>
       <form onSubmit={unlock} className="space-y-3">
-        <label className="block text-xs font-bold uppercase tracking-wide text-muted" htmlFor="compta-code">Code d\u2019accès Comptabilité</label>
-        <input id="compta-code" type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} className="w-full px-3 py-2.5 rounded-lg border text-sm sygenop-input" placeholder="Code du comptable" />
+        <label className="block text-xs font-bold uppercase tracking-wide text-muted" htmlFor="compta-code">Code d\u2019accès (Super Admin)</label>
+        <input id="compta-code" type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} className="w-full px-3 py-2.5 rounded-lg border text-sm sygenop-input" placeholder="Code donné par le Super Admin" />
         <button type="submit" disabled={busy} className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-60" style={{ background: 'var(--green-d)' }}>
           {busy ? 'Vérification…' : 'Déverrouiller'}
         </button>
       </form>
-      <p className="text-xs text-muted">Demandez ce code au Comptable/Gestionnaire de l\u2019école. L\u2019accès reste ouvert jusqu\u2019à la déconnexion.</p>
+      <p className="text-xs text-muted">Seul le Comptable/Gestionnaire accède directement à la Comptabilité. Les autres profils doivent saisir le code d\u2019accès fourni par le Super Admin.</p>
     </div>
   );
 }
@@ -16650,7 +16665,7 @@ function openSchool(id, name, actif) {
     body = <BulletinView state={schoolState} loading={loadingState} teacherName={teacherName} />;
   } else if (active === 'paiements') {
     body = (
-      <ComptaLockGate schoolId={activeSchoolId} session={session} schoolName={activeSchoolName} notify={notify}>
+      <ComptaLockGate schoolId={activeSchoolId} session={session} schoolName={activeSchoolName} cycle={schoolState?.header?.cycle || LEGACY_DEFAULT_CYCLE} notify={notify}>
       <PaiementsView
         state={schoolState}
         loading={loadingState}
